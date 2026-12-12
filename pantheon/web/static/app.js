@@ -11,6 +11,7 @@
     hephaestus: { icon: 'He', label: 'Hephaestus', color: 'var(--god-hephaestus)', avatar: '/static/avatars/hephaestus.png' },
     athena:     { icon: 'A',  label: 'Athena',     color: 'var(--god-athena)',     avatar: '/static/avatars/athena.png' },
     apollo:     { icon: 'Ap', label: 'Apollo',     color: 'var(--god-apollo)',     avatar: '/static/avatars/apollo.png' },
+    iris:       { icon: 'Ir', label: 'Iris',       color: 'var(--god-iris)',       avatar: '/static/avatars/iris.png' },
     chronos:    { icon: 'C',  label: 'Chronos',    color: 'var(--god-chronos)',    avatar: '/static/avatars/chronos.png' },
     local:      { icon: 'L',  label: 'Local preview', color: 'var(--accent-3)', avatar: '' },
   };
@@ -331,6 +332,7 @@
     if (roleName === 'hephaestus') return 'Build';
     if (roleName === 'athena') return 'Research';
     if (roleName === 'apollo') return 'Creative';
+    if (roleName === 'iris') return 'Illustrate';
     if (roleName === 'chronos') return 'Schedule';
     return 'Agent';
   }
@@ -575,6 +577,10 @@
     if (currentMode.startsWith('role:')) {
       const roleName = currentMode.slice(5);
       const meta = metaFor(roleName);
+      if (roleName === 'iris') {
+        modeBriefEl.innerHTML = '<div class="mode-brief-title">Iris · Art studio</div><p>Describe a scene to generate one image. Your image provider may charge for it.</p><button class="mode-config-btn" type="button" data-iris-settings>Image settings</button>';
+        return;
+      }
       if (roleName === 'chronos') {
         modeBriefEl.innerHTML = `
           <div class="mode-brief-title">Chronos scheduling</div>
@@ -632,7 +638,7 @@
     if (inputEl) {
       inputEl.placeholder = mode === 'role:chronos'
         ? 'Ask Chronos to schedule a task…'
-        : 'Ask the Pantheon…';
+        : mode === 'role:iris' ? 'Describe your image, style, and composition…' : 'Ask the Pantheon…';
     }
     renderModeBrief();
     saveActiveSession();
@@ -781,6 +787,7 @@
   }
   if (modeBriefEl) {
     modeBriefEl.addEventListener('click', (e) => {
+      if (e.target.closest('[data-iris-settings]')) return openSettingsPane('media');
       if (!e.target.closest('[data-open-models]')) return;
       openSettings();
       activateSettingsTab('models');
@@ -855,6 +862,7 @@
     if (target === 'setup') {
       void loadSetupStatus({ quiet: true, preserveForm: true });
     }
+    if (target === 'media') void loadMedia();
     if (target === 'info') {
       void loadBudgets({preserveForm: true});
       void loadUsage();
@@ -1133,6 +1141,15 @@
     for (const r of modelRoles) {
       const meta = metaFor(r.name);
       const choice = choices[r.name] || {provider:r.provider || 'none', model:r.model || ''};
+      if (r.name === 'iris') {
+        const card = document.createElement('div');
+        card.className = 'settings-role';
+        card.dataset.role = 'iris';
+        card.innerHTML = '<div class="settings-role-head">' + avatarHtml(meta, 'sr-avatar') + '<span class="sr-name">Iris</span></div><p class="setup-muted">Iris uses a separate image model for this workspace.</p><button class="ghost-btn" type="button">Choose image model in Media</button>';
+        card.querySelector('button').onclick = () => openSettingsPane('media');
+        settingsRoles.append(card);
+        continue;
+      }
       const isChronos = r.name === 'chronos';
       const knownProviders = isChronos ? ['none'] : [...setupProviders.keys()];
       const knownModels = providerModelIds(choice.provider);
@@ -1806,20 +1823,42 @@
     if (file.size > 24 * 1024 * 1024) throw new Error('File exceeds 24 MiB');
     return mediaRequest(`/api/media/upload?filename=${encodeURIComponent(file.name)}`, {method: 'POST', body: file});
   }
+  let savedMedia;
+  let mediaRevision = 0;
+  let mediaEdited = false;
+  $('#media-settings-form')?.addEventListener('input', () => { mediaEdited = true; });
+  $('#media-image-provider')?.addEventListener('change', event => {
+    if (!savedMedia) return;
+    mediaEdited = true;
+    const provider = event.target.value;
+    $('#media-image-model').value = provider === savedMedia.settings.image_provider
+      ? savedMedia.settings.image_model : savedMedia.image_defaults[provider];
+    $('#media-action-status').textContent = 'Save media models to apply this change.';
+  });
   async function loadMedia() {
+    const revision = ++mediaRevision;
     try {
       const data = await mediaRequest('/api/media');
+      if (revision !== mediaRevision) return;
+      $('#media-status').textContent = ['gemini','openai','anthropic'].map(id =>
+        providerLabelFromSetup(id) + ' · ' + (data.configured[id] ? 'configured' : 'key needed')).join(' / ') + '. ' + data.note;
+      if (mediaEdited && savedMedia) return;
+      savedMedia = data;
+      const iris = roles.find(role => role.name === 'iris');
+      if (iris) Object.assign(iris, {provider: data.settings.image_provider, model: data.settings.image_model});
+      $('#media-image-provider').value = data.settings.image_provider;
       $('#media-provider').value = data.settings.vision_provider;
       $('#media-vision-model').value = data.settings.vision_model;
       $('#media-image-model').value = data.settings.image_model;
       $('#media-audio-model').value = data.settings.audio_model;
-      $('#media-status').textContent = `OpenAI: ${data.configured.openai ? 'configured' : 'key needed'} · Anthropic: ${data.configured.anthropic ? 'configured' : 'key needed'}. ${data.note}`;
+      $('#media-image-provider').disabled = false;
     } catch (error) { $('#media-status').textContent = error.message; }
   }
   $('#media-settings-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     try {
-      await mediaPost('/api/media/settings', {vision_provider: $('#media-provider').value, vision_model: $('#media-vision-model').value, image_model: $('#media-image-model').value, audio_model: $('#media-audio-model').value});
+      await mediaPost('/api/media/settings', {vision_provider: $('#media-provider').value, vision_model: $('#media-vision-model').value, image_provider: $('#media-image-provider').value, image_model: $('#media-image-model').value.trim(), audio_model: $('#media-audio-model').value});
+      mediaEdited = false;
       await loadMedia();
       $('#media-action-status').textContent = 'Media models saved';
     } catch (error) { $('#media-action-status').textContent = error.message; }
@@ -1835,6 +1874,8 @@
   $('#media-image-form')?.addEventListener('submit', event => {
     event.preventDefault();
     void runMediaAction(event.currentTarget, async () => {
+      if (!savedMedia || savedMedia.settings.image_provider !== $('#media-image-provider').value ||
+          savedMedia.settings.image_model !== $('#media-image-model').value.trim()) throw Error('Save media models before generating an image.');
       const data = await mediaPost('/api/media/generate', {prompt: $('#media-image-prompt').value, size: $('#media-image-size').value});
       const url = `/api/media/${encodeURIComponent(data.id)}/file`;
       const result = $('#media-image-result');
@@ -2412,6 +2453,7 @@
       hephaestus: 'Hephaestus',
       athena: 'Athena',
       apollo: 'Apollo',
+      iris: 'Iris',
       chronos: 'Chronos',
     };
     return labels[role || ''] || role || 'global';
@@ -6014,7 +6056,7 @@
             !Number.isInteger(session.createdAt) || session.createdAt < 0 ||
             !Number.isInteger(session.updatedAt) || session.updatedAt < 0 ||
             !Array.isArray(session.messages) || session.messages.length > 2000 ||
-            !session.messages.every((m) => m && ['user', 'assistant', 'error', 'hermes', 'hephaestus', 'athena', 'apollo', 'chronos'].includes(m.role) && typeof m.text === 'string' && m.text.length <= 200000)) {
+            !session.messages.every((m) => m && ['user', 'assistant', 'error', 'hermes', 'hephaestus', 'athena', 'apollo', 'iris', 'chronos'].includes(m.role) && typeof m.text === 'string' && m.text.length <= 200000)) {
           throw Error('Invalid conversation in backup');
         }
         // Imports are copies; existing conversations are never overwritten.
@@ -6283,7 +6325,8 @@
     setMode(session.mode || 'auto');
     restoreMessages(session.messages || []);
     resetWorkspace();
-    inputEl.placeholder = currentMode === 'role:chronos' ? 'Ask Chronos to schedule a task…' : 'Ask the Pantheon…';
+    inputEl.placeholder = currentMode === 'role:chronos' ? 'Ask Chronos to schedule a task…'
+      : currentMode === 'role:iris' ? 'Describe your image, style, and composition…' : 'Ask the Pantheon…';
     renderSettingsModels();
     isRestoringSession = false;
     renderSessions();
@@ -6327,7 +6370,7 @@
     // Build a compact role switcher from the loaded roles.
     const godCards = roles.map((r) => {
       const meta = metaFor(r.name);
-      const tagline = r.note ? 'Scheduling' : roleKind(r.name);
+      const tagline = r.name === 'chronos' ? 'Scheduling' : roleKind(r.name);
       return `
         <div class="welcome-god" style="--god-color: ${meta.color}" title="${escapeHtml(r.description || meta.label)}">
           ${avatarHtml(meta, 'wg-icon')}
@@ -7425,6 +7468,7 @@
       hephaestus: ['/he', '/build', '/code'],
       athena: ['/ath', '/research'],
       apollo: ['/apo', '/creative'],
+      iris: ['/draw', '/illustrate'],
       chronos: ['/schedule', '/timer'],
     };
     return aliases[roleName] || [];
@@ -8076,6 +8120,7 @@
       || inputEl.value.trim()
       || (attachments.length ? '请根据我上传的附件进行分析。' : '');
     if (!text) return;
+    if (currentMode === 'role:iris' && !window.confirm('Generate one image with Iris? This sends the brief to your saved image provider and may incur charges.')) return;
     const localHtml = standaloneHtmlInput(text);
     if (localHtml && !attachments.length) {
       inputEl.value = ''; autoResize(); clearPendingAttachments();

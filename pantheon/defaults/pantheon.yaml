@@ -85,6 +85,11 @@ pantheon:
       tools: []
       enabled: true
 
+    iris:
+      name: "Iris (彩虹女神)"
+      description: "Generates an image from a visual brief"
+      enabled: true  # Select an independent image model under Media.
+
     chronos:
       name: "Chronos (时间之神)"
       description: "Schedules and runs periodic tasks (no LLM)"

@@ -68,12 +68,12 @@
 .setup-card #onboarding-steps{margin:15px 18px 18px;padding-left:23px;gap:7px}
 #welcome .setup-card #onboarding-steps li{font-size:12px;line-height:1.7;padding-left:4px}
 #welcome .setup-card #onboarding-steps [data-state=optional]{font-size:11px}
-.welcome-council{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.welcome-council{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
 .welcome-council>div{position:relative;padding-left:17px;min-width:0}
 .welcome-council strong{font-size:11px;font-weight:600}
 .welcome-council small{display:block;font-size:10px;line-height:1.6;margin-top:4px;color:var(--muted)}
 .welcome-role-dot{position:absolute;width:6px;height:6px;left:0;top:5px;border-radius:50%;background:var(--gold)}
-.welcome-role-dot.hephaestus{background:#b58c72}.welcome-role-dot.athena{background:var(--green)}.welcome-role-dot.apollo{background:#a18bb5}.welcome-role-dot.chronos{background:#7b9eb1}
+.welcome-role-dot.hephaestus{background:#b58c72}.welcome-role-dot.athena{background:var(--green)}.welcome-role-dot.apollo{background:#a18bb5}.welcome-role-dot.iris{background:#8473ce}.welcome-role-dot.chronos{background:#7b9eb1}
 #project-name{padding:9px 8px;gap:9px;background:color-mix(in srgb,var(--accent-soft) 40%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:9px}
 #project-name:hover{background:var(--accent-soft)}
 #project-label{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500}

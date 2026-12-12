@@ -33,9 +33,9 @@ result = p.ask("Explain this chart", attachments=[Path("chart.png")])
 
 ## Image generation and transcription
 
-Configure the OpenAI image/audio model IDs in Media. Defaults reflect official documentation checked for this release; IDs remain editable and access depends on the account.
+Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Choose **Save media models**. Existing workspaces keep their OpenAI image model until you change it. Chat assignments stay independent. For the CLI, set the appropriate API key in the workspace, then use a JSON file containing `{"image_provider":"gemini"}` with `pantheon media --settings media.json`.
 
-Generate creates one PNG with preview/download. Apollo can also invoke native generation when explicitly asked for an actual image. Transcribe accepts WAV/MP3/M4A/MP4/WebM up to 24 MiB. Download the result or prepare it in the composer for review; transcription does not automatically send a chat.
+Select Iris or use `pantheon ask --role iris "A watercolour temple"` to generate one image. A direct Iris request uses the current brief. Use Apollo to draft a prompt first if needed. The CLI prints the private file path. In the UI, you can preview and save your result. Gemini uses the selected aspect ratio and may return different pixel dimensions. Transcribe accepts WAV/MP3/M4A/MP4/WebM up to 24 MiB. Download the result or prepare it in the composer for review; transcription does not automatically send a chat.
 
 These are paid provider requests. DeepSeek credentials are never reused for OpenAI. Audio/video generation and image editing are not bundled.
 

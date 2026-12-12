@@ -47,7 +47,7 @@ Pantheon 把一个需求变成可观察、可控制的本地协作流程。使�
 | 扩展 | 6 个内置 Skills、本地 Skills、Plugin prompt packs、MCP 工具和 Webhook |
 | 本地配置 | Provider/模型向导、配置检查、API 测试、登录锁和可选自动启动服务 |
 
-新增能力：图片/PDF 理解、Apollo 原生图片生成、音频转文字、Telegram/Slack/Discord 回调、任务检查点与完整归档、工作区预算、系统凭据存储和原生 Windows 安装。CLI、Web、SDK 共用这些能力。
+新增能力：图片/PDF 理解、Iris 图片生成（Gemini 或 OpenAI）、音频转文字、Telegram/Slack/Discord 回调、任务检查点与完整归档、工作区预算、系统凭据存储和原生 Windows 安装。CLI、Web、SDK 共用这些能力。
 
 Pantheon 以本地为中心：配置、Memory、定时任务、扩展状态和 Web 会话保存在所选工作区；浏览器还保留会话缓存和显示偏好。只有在执行任务时，相关内容才会发送给你启用的模型 Provider 或外部集成。
 
@@ -253,7 +253,7 @@ Web UI 可将 API key 保存到 `.env` 或受支持的系统凭据存储，Provi
 
 ## 神祇角色
 
-Pantheon 用神祇身份表达清晰的职责边界：Hermes 负责编排，Hephaestus 负责构建，Athena 负责研究，Apollo 负责创意，Chronos 负责时间与调度。
+Pantheon 用神祇身份表达清晰的职责边界：Hermes 负责编排，Hephaestus 负责构建，Athena 负责研究，Apollo 负责创意文案，Iris 负责绘图，Chronos 负责时间与调度。
 
 <p align="center">
   <a href="docs/images/posters/pantheon.webp">
@@ -286,6 +286,7 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 | **Hephaestus** | 代码生成、调试、重构和审查 | 按角色配置 | 文件或终端改动通过 Workspace 或已授权 MCP 完成 |
 | **Athena** | 调研整理、对比、事实核查和摘要 | 按角色配置 | 实时联网需要已授权的 MCP 或 Provider 工具 |
 | **Apollo** | 创意策划、写作、图片提示词和分镜 | 按角色配置 | 真正生成图片、音频或视频需要外部工具 |
+| **Iris** | 根据描述生成图片 | 在 Media 单独选择 Gemini 或 OpenAI 绘图模型 | 每次生成一张，受账户权限和预算限制 |
 | **Chronos** | 单次和周期本地任务 | 无 LLM | 仅在 Pantheon Web 服务运行时执行 |
 
 角色 Prompt 本身不会自动获得外部工具。第三方工具必须先连接，再分配给对应神，并通过 MCP 策略授权后，Pantheon 才会执行。
@@ -356,11 +357,11 @@ GitHub、Context7 和 Figma Desktop 是连接表单预设，不是 Pantheon 内�
 
 在 **Settings → Info** 设置独立步骤并发数、失败恢复次数和预算；CLI 的 `pantheon workflow`、`pantheon budgets` 及 SDK 的 `p.services` 共用这些设置。额度为 0 表示不限；金额额度需要用户提供模型单价或每次媒体请求的费用估算。
 
-在 **Settings → Media** 配置视觉、图片生成和音频转写模型。对话框可上传图片/PDF；生成图片和音频转写有单独按钮。配置 OpenAI 后也可直接让 Apollo 生成实际图片。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
+在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Image provider**，选择绘图供应商并点击 **Save media models**。桌面版入口是 **Capabilities → Media**。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
 
 ```sh
 pantheon ask --file report.pdf "总结这个文件中的关键证据"
-pantheon image "星空下的蓝色玻璃神殿"
+pantheon ask --role iris "星空下的蓝色玻璃神殿"
 pantheon transcribe recording.wav
 pantheon tasks --resume TASK_ID
 pantheon tasks --archive TASK_ID > result.json
@@ -433,7 +434,7 @@ Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以
 
 - 安全的独立步骤可并行，默认 3 个、最多 4 个；依赖步骤和有外部操作的步骤保持顺序。模型响应目前按完整消息返回，不是供应商逐 token 流式输出。
 - 失败恢复默认最多 1 轮，可设置 0–2 轮；仅修复原计划内失败指令，不扩大任务、不改变角色或依赖、不静默重跑外部操作。
-- 图片/PDF 理解使用配置的 OpenAI 或 Anthropic 视觉模型；图片生成与音频转写需要 OpenAI API 权限。上传只保存在本地，发送任务或明确点击媒体操作才调用供应商。其他二进制格式暂不支持。
+- 图片/PDF 理解使用配置的 OpenAI 或 Anthropic 视觉模型。Iris 支持 Gemini 或 OpenAI 绘图，音频转写需要 OpenAI API 权限。上传只保存在本地，发送任务或明确点击媒体操作才调用供应商。其他二进制格式暂不支持。
 - 聊天平台支持文本任务，Web 或后台服务需要运行。本版不转发平台附件，也不为每个平台线程维护独立连续对话。
 - 浏览器语音输入仍依赖 SpeechRecognition。音频文件可在 Settings → Media 使用 API 转文字。
 - HTML Preview 使用沙箱，但仍应把生成页面视为不可信内容。
@@ -456,7 +457,7 @@ Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以
               │               │                │
               └───────────────┼────────────────┘
                               │
-       Hephaestus · Athena · Apollo · Chronos
+       Hephaestus · Athena · Apollo · Iris · Chronos
                               │
                     已配置的 LLM Provider
 
@@ -478,8 +479,8 @@ pantheon/
 │   ├── extensions.py      # Skills、Plugins 与 MCP
 │   ├── memory.py          # SQLite Memory
 │   └── scheduler.py       # 持久化 Chronos 任务
-├── llm/                   # OpenAI-compatible、Anthropic、Ollama 客户端
-├── roles/                 # Hermes、Hephaestus、Athena、Apollo、Chronos
+├── llm/                   # OpenAI-compatible、Gemini、Anthropic、Ollama 客户端
+├── roles/                 # Hermes、Hephaestus、Athena、Apollo、Iris、Chronos
 ├── skills/                # 6 个内置标准 Skills
 └── web/
     ├── app.py             # FastAPI、SSE、Setup、Auth 与本地 API

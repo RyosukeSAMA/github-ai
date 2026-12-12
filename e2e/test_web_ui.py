@@ -689,3 +689,27 @@ def test_legacy_model_unknown_and_long_history_remains_bounded(page: Page, live_
     assert 'HEAD' in history[-1]['content'] and 'TAIL' in history[-1]['content']
     assert '[Excerpt:' in history[-1]['content']
     assert not any(0xD800 <= ord(char) <= 0xDFFF for char in history[-1]['content'])
+
+
+def test_iris_has_independent_gemini_image_settings(page: Page, live_server_url: str) -> None:
+    page.goto(live_server_url)
+    page.locator('#gods-list [data-role="iris"]').click()
+    expect(page.locator('#topbar-mode-name')).to_have_text('Iris')
+    page.locator('[data-iris-settings]').click()
+    expect(page.locator('#settings-media')).to_be_visible()
+    page.locator('#media-image-provider').select_option('gemini')
+    expect(page.locator('#media-image-model')).to_have_value('gemini-2.5-flash-image')
+    page.locator('#media-settings-form button').click()
+    expect(page.locator('#media-action-status')).to_contain_text('Media models saved')
+    page.reload()
+    page.locator('#toggle-settings').click()
+    page.locator('[data-tab="models"]').click()
+    page.locator('.settings-role[data-role="iris"] button').click()
+    expect(page.locator('#media-image-provider')).to_have_value('gemini')
+    expect(page.locator('#media-image-model')).to_have_value('gemini-2.5-flash-image')
+    page.locator('#toggle-settings').click()
+    page.locator('#gods-list [data-role="iris"]').click()
+    page.locator('#input').fill('A violet garden')
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    page.locator('#send-btn').click()
+    expect(page.locator('#input')).to_have_value('A violet garden')

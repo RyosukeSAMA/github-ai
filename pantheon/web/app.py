@@ -693,7 +693,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             role = p.get_role(role_name)
             if role is None and role_name != 'hermes':
                 raise ValueError(f"Unknown role: {role_name}")
-            if role_name == 'chronos':
+            if role_name in {'chronos', 'iris'}:
                 continue
             provider_id = str(override.get("provider") or "").strip().lower()
             if provider_id:
@@ -933,7 +933,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         history: list[dict[str, str]] | None = None,
         acceptance: str = '',
     ) -> dict[str, Any]:
-        p = request_pantheon(overrides)
+        # A direct Iris request uses only the workspace image connection.
+        p = request_pantheon(None if mode == 'role:iris' else overrides)
         result = p.ask(content, mode=mode, skill=skill,
                        **({'attachments': attachments} if attachments else {}),
                        **({'history': history} if history else {}), **({'acceptance': acceptance} if acceptance else {}))
@@ -1774,6 +1775,11 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         )
         setup_ready = bool(role_count and ready_count == role_count)
         verified_count = sum(item["api_health"]["state"] == "verified" for item in counted_roles)
+        media = workspace_services.media.settings()
+        image_provider = media['image_provider']
+        image_profile = connection_config(config, image_provider)
+        image_configured = bool(image_profile.get('enabled', True) and not image_profile.get('deleted')
+                                and provider_catalog_connection(image_provider, config)[1])
         return {
             "message": message,
             "provider": provider_key,
@@ -1789,6 +1795,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             "env_path": str(env_file),
             "config_exists": config_file.exists(),
             "env_exists": env_file.exists(),
+            "image": {"provider": image_provider, "model": media['image_model'], "configured": image_configured},
             "setup_ready": setup_ready,
             "ready_count": ready_count,
             "role_count": role_count,
@@ -2739,7 +2746,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         chats = [item['id'] for item in conversation_store.get()['sessions'] if any(
             choice.get('provider') == provider for choice in item.get('overrides', {}).values())]
         settings = workspace_services.media.settings()
-        media = [kind for kind, selected in [('vision',settings['vision_provider']), ('image','openai'), ('audio','openai')] if selected == provider]
+        media = [kind for kind, selected in [('vision',settings['vision_provider']), ('image',settings['image_provider']), ('audio','openai')] if selected == provider]
         return {'saved_roles':saved_roles, 'chats':chats, 'media':media}
 
     @app.get('/api/connections/{provider}/references')
@@ -2985,14 +2992,18 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                     provider = "deepseek"
                 elif m in ("none", "", "placeholder"):
                     provider = "none"
-            # Special-case: Chronos is a scheduling role (no LLM by design)
-            note = ""
+            model = getattr(role, 'model', '')
+            note = ''
+            if name == 'iris':
+                settings = workspace_services.media.settings()
+                provider, model = settings['image_provider'], settings['image_model']
+                note = 'One image per brief. Choose the image provider in Settings → Media.'
             if name == "chronos":
                 note = "⏰ scheduling role — handles cron / recurring tasks. No LLM by design."
             roles.append({
                 "name": name,
                 "description": getattr(role, "description", ""),
-                "model": getattr(role, "model", ""),
+                "model": model,
                 "provider": provider,
                 "note": note,
             })
@@ -3140,14 +3151,11 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
           data: {"message": "..."}
         """
         acceptance = check_project_review(req)
+        mode = f"role:{req.role}" if req.role else req.mode
         try:
-            p = request_pantheon(req.overrides)
+            p = request_pantheon(None if mode == 'role:iris' else req.overrides)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) from e
-
-        mode = req.mode
-        if req.role:
-            mode = f"role:{req.role}"
 
         async def event_generator():
             # We run Hermes in a thread so the SSE loop stays responsive

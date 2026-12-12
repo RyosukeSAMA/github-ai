@@ -35,9 +35,9 @@ result = p.ask("解释这个图表", attachments=[Path("chart.png")])
 
 ## 生成图片和转写音频
 
-在 Media 设置 OpenAI 的图片和音频模型。默认值来自本版核对的官方文档，供应商模型更新后可填写新 ID；模型访问和账单以你的 API 账号为准。
+保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，点击 **Save media models**。原有工作区继续使用已保存的 OpenAI 绘图模型，聊天角色的设置独立保留。CLI 用户可以在工作区配置对应密钥，将 `{"image_provider":"gemini"}` 写入 media.json，运行 `pantheon media --settings media.json`。
 
-- 图片：填写描述，选择尺寸，点击 Generate。生成一张 PNG，可预览并下载。也可明确让 Apollo “生成一张实际图片”；原生工具成功后才显示图片链接。
+- 选择 Iris 并提交当前画面描述，或使用 `pantheon ask --role iris "水彩神殿"` 生成一张图片。网页和桌面端可预览和保存，CLI 会显示本地路径。Gemini 采用所选宽高比，实际像素由模型决定。只需要创意提示词时选 Apollo。
 - 音频：上传 WAV、MP3、M4A、MP4 或 WebM，最大 24 MiB，点击 Transcribe。转写结果可以下载，也可点击 Use transcript in composer，核对后自行发送，不会自动发出聊天。
 - 图片、PDF、音频发送给所选供应商，可能产生费用。不会将 DeepSeek key 发给 OpenAI。音频生成、视频生成、图片编辑不属于本版内置能力。
 

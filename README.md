@@ -45,7 +45,7 @@ Pantheon turns a request into an observable, controllable local workflow. Use **
 | Memory | Local SQLite storage, per-role scope, natural-language detection, and save suggestions |
 | Chronos | Persistent one-time and recurring jobs with run history |
 | Extensions | Shared CLI/Web/SDK Memory, Skills, plugins, MCP approvals and scheduling |
-| Multimodal | Image/PDF understanding, native Apollo image generation, audio transcription and private artifacts |
+| Multimodal | Image/PDF understanding, Iris image generation with Gemini or OpenAI, audio transcription and private artifacts |
 | Chat platforms | Verified Telegram, Slack and Discord callbacks, allowlists, deduplication and optional replies |
 | Task control | Checkpoints, resume failed steps, full JSON archives, request and cost estimate limits |
 | Local setup | Provider/model wizard, configuration checks, API tests, login lock, and optional auto-start service |
@@ -254,7 +254,7 @@ The Web UI saves API keys to `.env` or supported system credential storage, and 
 
 ## Agent Roles
 
-Pantheon uses god identities to make responsibilities explicit: Hermes orchestrates, Hephaestus builds, Athena researches, Apollo creates, and Chronos schedules.
+Hermes coordinates the work, Hephaestus builds, Athena researches, Apollo writes, Iris illustrates, and Chronos schedules.
 
 <p align="center">
   <a href="docs/images/posters/pantheon.webp">
@@ -287,6 +287,7 @@ Hermes, Hephaestus, Athena, and Apollo can each use a different provider and mod
 | **Hephaestus** | Code generation, debugging, refactoring, and review | Configured per role | File or terminal changes go through Workspace or approved MCP tools |
 | **Athena** | Research, comparison, fact checking, and summarization | Configured per role | Live web access requires an approved MCP or provider tool |
 | **Apollo** | Creative planning, writing, image prompts, and storyboards | Configured per role | Image, audio, or video generation requires an external tool |
+| **Iris** | Generates an image from a visual brief | Separate Gemini or OpenAI image model in Media | One image per request, subject to provider access and budget |
 | **Chronos** | One-time and recurring local jobs | No LLM required | Runs only while the Pantheon Web service is active |
 
 A role prompt does not grant external capabilities by itself. Third-party tools must be connected, assigned to a god, and allowed by an MCP policy before Pantheon can execute them.
@@ -357,11 +358,11 @@ Configure Telegram, Slack or Discord in **Settings → Integrations → Channels
 
 In **Settings → Info**, set simultaneous independent steps, recovery attempts and workspace budgets. The same controls are available through `pantheon workflow`, `pantheon budgets` and `p.services`. A zero budget disables that limit; USD limits require your own model/media cost estimates.
 
-In **Settings → Media**, choose the vision, image generation and audio models. Attach images/PDFs in the composer; use the explicit generation/transcription forms, or ask Apollo for an actual image once OpenAI is configured. See [multimodal and recovery guide](docs/workflows.md).
+Save a Gemini or OpenAI connection in **Settings → Setup**. Choose **Settings → Media → Iris · Image provider** and **Save media models**. On desktop, use **Capabilities → Media**. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
 
 ```sh
 pantheon ask --file report.pdf "Summarize the evidence in this document"
-pantheon image "A blue glass temple under the stars"
+pantheon ask --role iris "A blue glass temple under the stars"
 pantheon transcribe recording.wav
 pantheon tasks --resume TASK_ID
 pantheon tasks --archive TASK_ID > result.json
@@ -434,7 +435,7 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
 
 - Independent safe steps run concurrently (default 3, maximum 4); dependencies and side-effecting steps retain order. Model responses arrive as complete messages, not token streams.
 - Recovery repairs failed instructions within the original plan (default 1 round, maximum 2). It cannot expand scope, change roles/dependencies or silently repeat external actions.
-- Image/PDF understanding uses a configured OpenAI or Anthropic vision model; image generation and audio transcription require OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
+- Image/PDF understanding uses a configured OpenAI or Anthropic vision model. Iris supports Gemini and OpenAI image generation. Audio transcription requires OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
 - Chat platforms accept text tasks through verified callbacks while Web/service runs. This release does not forward platform file attachments or maintain a separate conversational transcript per platform thread.
 - Browser dictation still depends on SpeechRecognition support. Uploaded audio can instead use Settings → Media transcription.
 - HTML Preview is sandboxed, but generated pages should still be treated as untrusted content.
@@ -457,7 +458,7 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
               |               |                |
               +---------------+----------------+
                               |
-       Hephaestus | Athena | Apollo | Chronos
+       Hephaestus | Athena | Apollo | Iris | Chronos
                               |
                    Configured LLM providers
 
@@ -479,8 +480,8 @@ pantheon/
 |   |-- extensions.py      # Skills, Plugins, and MCP
 |   |-- memory.py          # SQLite Memory
 |   `-- scheduler.py       # Persistent Chronos jobs
-|-- llm/                   # OpenAI-compatible, Anthropic, and Ollama clients
-|-- roles/                 # Hermes, Hephaestus, Athena, Apollo, and Chronos
+|-- llm/                   # OpenAI-compatible, Gemini, Anthropic, and Ollama clients
+|-- roles/                 # Hermes, Hephaestus, Athena, Apollo, Iris, and Chronos
 |-- skills/                # 6 bundled standard Skills
 `-- web/
     |-- app.py             # FastAPI, SSE, Setup, Auth, and local APIs

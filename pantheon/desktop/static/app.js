@@ -8,8 +8,8 @@ const state = {info:null, sessions:[], runs:[], artifacts:[], coreTasks:[], setu
 const activeStatuses = new Set(['queued','running','stopping']);
 state.serviceLost=false;state.connectionPanelRequest=0;
 const roleNames = ['hermes','hephaestus','athena','apollo'];
-const councilRoles={hermes:{name:'Hermes',purpose:'Plan & coordinate'},hephaestus:{name:'Hephaestus',purpose:'Build & refine'},athena:{name:'Athena',purpose:'Research & reason'},apollo:{name:'Apollo',purpose:'Create & imagine'},chronos:{name:'Chronos',purpose:'Schedule & deliver'}};
-const councilModes=[['auto','Auto route','Hermes selects the right specialist for your task.','route'],['multi','Multi-role council','Hermes plans a collaboration across several roles.','council'],['role:hephaestus','Hephaestus','Work directly with your coding and engineering specialist.','build'],['role:athena','Athena','Work directly with your research and reasoning specialist.','search'],['role:apollo','Apollo','Work directly with your creative specialist.','capabilities'],['role:chronos','Chronos','Create a schedule with your local scheduling specialist.','clock']];
+const councilRoles={hermes:{name:'Hermes',purpose:'Plan & coordinate'},hephaestus:{name:'Hephaestus',purpose:'Build & refine'},athena:{name:'Athena',purpose:'Research & reason'},apollo:{name:'Apollo',purpose:'Create & imagine'},iris:{name:'Iris',purpose:'Design & illustrate'},chronos:{name:'Chronos',purpose:'Schedule & deliver'}};
+const councilModes=[['auto','Auto route','Hermes selects the right specialist for your task.','route'],['multi','Multi-role council','Hermes plans a collaboration across several roles.','council'],['role:hephaestus','Hephaestus','Work directly with your coding and engineering specialist.','build'],['role:athena','Athena','Work directly with your research and reasoning specialist.','search'],['role:apollo','Apollo','Work directly with your creative specialist.','capabilities'],['role:iris','Iris','Generate one image per brief. Review the image model in Capabilities → Media.','capabilities'],['role:chronos','Chronos','Create a schedule with your local scheduling specialist.','clock']];
 const currentSession = () => state.sessions.find(item => item.id === state.selected);
 const latestRun = id => state.runs.filter(run => run.session_id === (id || state.selected)).sort((a,b)=>b.created-a.created)[0];
 const activeRun = id => state.offline?undefined:state.runs.find(run => run.session_id === (id || state.selected) && activeStatuses.has(run.status));
@@ -125,6 +125,17 @@ function markdown(text){
     const line=lines[i];
     if(line.startsWith('```')){flush();list=null;if(code){container.append(codeBlock(code,language));code=null;}else{code=[];language=line.slice(3).trim().match(/^[a-z0-9_+-]{1,24}$/i)?.[0]||'';}continue;}
     if(code){code.push(line);continue;}
+    const generated=/^!\[Generated image\]\(\/api\/media\/([a-f0-9]{32})\/file\)$/.exec(line);
+    if(generated){
+      flush();list=null;
+      const image=element('img','generated-media'),save=element('button','','Save image…');
+      image.alt='Generated image';
+      native.mediaFile(generated[1],false).then(url=>{image.src=url;}).catch(()=>{image.alt='Image preview unavailable';});
+      action(save,()=>native.mediaFile(generated[1],true));
+      container.append(image,save);
+      if(lines[i+1]===''&&lines[i+2]==='[Download image](/api/media/'+generated[1]+'/file?download=true)')i+=2;
+      continue;
+    }
     if(line.includes('|')&&/^\s*\|?\s*:?-{3,}:?\s*\|/.test(lines[i+1]||'')){flush();list=null;const table=element('table'),head=element('thead'),row=element('tr'),cells=value=>value.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());for(const cell of cells(line)){const value=element('th');value.append(inlineMarkdown(cell));row.append(value);}head.append(row);table.append(head);i++;const body=element('tbody');while(i+1<lines.length&&lines[i+1].includes('|')&&lines[i+1].trim()){const row=element('tr');for(const cell of cells(lines[++i])){const value=element('td');value.append(inlineMarkdown(cell));row.append(value);}body.append(row);}table.append(body);const wrapper=element('div','table-scroll');wrapper.append(table);container.append(wrapper);continue;}
     const heading=/^(#{1,3})\s+(.+)$/.exec(line),bullet=/^\s*([-*+]|\d+[.)])\s+(.+)$/.exec(line);
     if(heading){flush();list=null;appendText('h'+heading[1].length,heading[2]);}
@@ -142,7 +153,7 @@ async function confirmChoice(title,text,button='Continue') {
   const accept=element('button','primary',button),cancel=element('button','','Cancel');controls.append(cancel,accept);content.append(controls);info(title,content);
   return new Promise(resolve=>{let accepted=false;accept.onclick=()=>{accepted=true;closeDialog('#info-dialog');};cancel.onclick=()=>closeDialog('#info-dialog');$('#info-dialog').addEventListener('close',()=>resolve(accepted),{once:true});});
 }
-async function refreshSetup(){state.setup=await api('/api/setup/status');renderRoles();renderOnboarding();}
+async function refreshSetup(){state.setup=await api('/api/setup/status');renderRoles();renderOnboarding();renderJourneyReadiness();}
 function projectFeedback(phase,title,path='',detail='') {
   const card=$('#project-feedback');card.hidden=phase==='connected'&&!!state.selected;card.dataset.phase=phase;
   $('#project-feedback-title').textContent=title;
@@ -373,12 +384,18 @@ function resizeComposer() {
   input.style.height=Math.min(limit,Math.max(minimum,input.scrollHeight))+'px';input.style.overflowY=input.scrollHeight>limit?'auto':'hidden';input.scrollTop=scroll;
 }
 function rolePortrait(role) {
+  if(role==='iris'){
+    const image=element('img','role-portrait');
+    image.src='role-iris.png';image.alt='';image.width=image.height=34;
+    return image;
+  }
   const crops={hermes:[364,505,151,151],hephaestus:[593,505,151,151],athena:[821,505,151,151],apollo:[1055,505,151,151],chronos:[1294,505,151,151]};
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),image=document.createElementNS('http://www.w3.org/2000/svg','image');
   svg.classList.add('role-portrait');svg.setAttribute('viewBox',(crops[role]||crops.hermes).join(' '));svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('width','34');svg.setAttribute('height','34');
   image.setAttribute('href','council-watercolor.png');image.setAttribute('width','1586');image.setAttribute('height','992');svg.append(image);return svg;
 }
 function renderCouncilMode() {
+  renderJourneyReadiness();
   const mode=$('#mode').value,choice=councilModes.find(item=>item[0]===mode)||councilModes[0];
   if($('#mode-trigger').dataset.mode!==choice[0]){$('#mode-trigger').dataset.mode=choice[0];$('#mode-icon').replaceChildren(desktopIcon(choice[3]));$('#mode-label').textContent=choice[1];$('#mode-description').textContent=choice[2];}
   $('#mode-trigger').setAttribute('aria-label','Council mode: '+choice[1]);
@@ -440,6 +457,12 @@ async function runTask(resume) {
   const running=activeRun();if(running){await api('/api/desktop/runs/'+running.id+'/stop',{});toast('Stop requested. Completed work is retained.');await refresh();return;}
   state.sending=true;updateComposerState();
   try{if(!state.selected)await newTask();await flushDrafts();const prompt=resume?.prompt || $('#prompt').value.trim();if(!prompt){$('#prompt').focus();return;}
+    if(currentSession().mode==='role:iris'&&!resume){
+      await refreshSetup();
+      const image=state.setup.image;
+      if(!image?.configured)throw new Error('Choose a configured Iris image provider in Capabilities → Media.');
+      if(!await confirmChoice('Create one image with Iris?',image.provider+' · '+image.model+' will receive this brief. Charges may apply.','Generate image'))return;
+    }
     const session=currentSession();if(session.title==='New task')await patchSession({title:prompt.split(/\r?\n/)[0].trim().slice(0,80)});
     const projectReview=await nativeProject.checkReview(prompt);
     const deliveryContract=await desktopDelivery.prepareRequest();
@@ -689,7 +712,7 @@ function bind() {
   $('#prompt').oninput=()=>{updateComposerState();const id=state.selected;state.edits.set(id,(state.edits.get(id)||0)+1);state.dirty.add(id);try{localStorage.setItem('pantheon-draft:'+state.info.workspace.workspace+':'+id,JSON.stringify({value:$('#prompt').value,updated:Date.now()}));}catch{}$('#draft-state').textContent='Unsaved';clearTimeout(state.draftTimer);const draft=$('#prompt').value;state.draftTimer=setTimeout(()=>patchSession({draft},id).catch(error=>toast(errorText(error))),450);};
   $('#file-editor').oninput=()=>{state.edits.set(state.selected,(state.edits.get(state.selected)||0)+1);state.dirty.add(state.selected);clearTimeout(state.editorTimer);const id=state.selected,draft={...state.file,content:$('#file-editor').value};state.editorTimer=setTimeout(()=>patchSession({editor_draft:draft},id).catch(error=>toast(errorText(error))),600);};
   action($('#older-messages'),async()=>{const older=await api('/api/desktop/sessions/'+state.selected+'?before='+state.detail.message_start);state.detail.messages=[...older.messages,...state.detail.messages];state.detail.message_start=older.message_start;renderMessages();});
-  action($('#models-open'),openModels);action($('#models-edit'),openModels);action($('#assign-open'),async()=>{closeDialog('#connections-dialog');await openModels();});
+  action($('#models-open'),()=>$('#mode').value==='role:iris'?openIrisSettings():openModels());action($('#models-edit'),openModels);action($('#assign-open'),async()=>{closeDialog('#connections-dialog');await openModels();});
   document.querySelectorAll('[name="model-mode"]').forEach(input=>{input.onchange=renderModels;});
   action($('#model-plans-open'),openModelPlans);
   action($('#save-models'),async()=>{const overrides={};$('#model-rows').querySelectorAll('.model-row').forEach(row=>{overrides[row.dataset.role]={provider:row.querySelector('select').value,model:row.querySelector('input').value.trim()};});await patchSession({overrides});closeDialog('#models-dialog');renderRoles();finishSetup('Task models saved','These model assignments apply to this conversation only. Other tasks and future-task defaults are unchanged.',currentSession()?.title||'Current task');});

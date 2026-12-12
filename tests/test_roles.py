@@ -1,4 +1,4 @@
-"""Tests for individual roles (Hephaestus, Athena, Apollo, Chronos)."""
+"""Tests for individual roles (Hephaestus, Athena, Apollo, Iris, Chronos)."""
 
 
 from pantheon.core.base import Task
@@ -12,11 +12,12 @@ from pantheon.roles import (
 from tests.conftest import MockLLMClient
 
 
-def test_register_default_roles_returns_all_four():
+def test_register_default_roles_returns_all_five():
     roles = register_default_roles()
     assert "hephaestus" in roles
     assert "athena" in roles
     assert "apollo" in roles
+    assert "iris" in roles
     assert "chronos" in roles
 
 

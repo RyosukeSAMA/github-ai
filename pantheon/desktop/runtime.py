@@ -173,7 +173,7 @@ class DesktopRuntime:
         for key in ('pinned', 'archived'):
             if key in body and type(body[key]) is not bool:
                 raise HTTPException(400, f'Invalid {key}')
-        if 'mode' in body and body['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos'})}:
+        if 'mode' in body and body['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos', 'iris'})}:
             raise HTTPException(400, 'Unsupported task mode')
         if 'editor_draft' in body:
             editor = body['editor_draft']
@@ -214,7 +214,7 @@ class DesktopRuntime:
         for key in ('pinned', 'archived'):
             if key in changes and type(changes[key]) is not bool:
                 raise HTTPException(400, 'Invalid task flag')
-        if 'mode' in changes and changes['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos'})}:
+        if 'mode' in changes and changes['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos', 'iris'})}:
             raise HTTPException(400, 'Unsupported task mode')
         revision = body.get('expected_revision')
         if revision is not None and (not isinstance(revision, str) or not re.fullmatch(r'[a-f0-9]{64}', revision)):

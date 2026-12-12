@@ -33,7 +33,7 @@ def validate_sessions(value: Any) -> list[dict[str, Any]]:
         if not isinstance(messages, list) or len(messages) > MAX_MESSAGES:
             raise ValueError("Conversation has too many messages")
         for message in messages:
-            if not isinstance(message, dict) or message.get("role") not in {"user", "assistant", "error", "hermes", "hephaestus", "athena", "apollo", "chronos"}:
+            if not isinstance(message, dict) or message.get("role") not in {"user", "assistant", "error", "hermes", "hephaestus", "athena", "apollo", "iris", "chronos"}:
                 raise ValueError("Invalid message")
             if not isinstance(message.get("text"), str) or len(message["text"]) > 200_000:
                 raise ValueError("Invalid message text")

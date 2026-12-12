@@ -63,7 +63,24 @@ async function main() {
     await screenshot('model-menu-light'); await page.keyboard.press('Escape');
     await expect(page.locator('#connections-dialog')).toBeVisible();
     await page.locator('#use-provider').click(); await page.getByRole('button', {name: 'Update defaults', exact: true}).click();
-    await page.locator('#new-task').click(); await page.locator('#models-open').click(); await expect(page.locator('#models-dialog')).toBeVisible();
+    await page.locator('#new-task').click();
+    await page.locator('[data-council=iris]').click();
+    await expect(page.locator('#mode')).toHaveValue('role:iris');
+    await expect(page.locator('#mode-label')).toHaveText('Iris');
+    await expect(page.locator('[data-council=iris] img')).toHaveJSProperty('complete', true);
+    await expect(page.locator('#task-readiness')).toContainText('OpenAI');
+    await page.locator('#models-open').click();
+    await expect(page.locator('#capability-content')).toContainText('Iris · Art studio');
+    const irisProvider=page.getByLabel('Iris · Image provider');
+    await irisProvider.selectOption('gemini');
+    await expect(page.getByLabel('Image generation model')).toHaveValue('gemini-2.5-flash-image');
+    await page.getByRole('button',{name:'Save media models'}).click();
+    await expect(page.getByText('Media models saved.',{exact:true})).toBeVisible();
+    await page.locator('[data-view=work]').click();
+    await expect(page.locator('#task-readiness')).toContainText('Gemini');
+    await screenshot('iris-council');
+    await page.locator('[data-council=hermes]').click();
+    await page.locator('#models-open').click(); await expect(page.locator('#models-dialog')).toBeVisible();
     await page.locator('[name=model-mode][value=mixed]').check();
     for (const [role, provider] of mixedRoles) {
       await page.locator('[data-role=' + role + '] select').selectOption(provider);

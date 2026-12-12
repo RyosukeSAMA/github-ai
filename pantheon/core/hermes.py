@@ -17,6 +17,7 @@ from pantheon.core.calls import call_scope
 from pantheon.core.context import bounded_history, conversation_task
 from pantheon.core.results import result_payload
 from pantheon.core.router import Router
+from pantheon.roles.iris import requests_image
 
 CURRENT_STEP: ContextVar[int] = ContextVar('pantheon_step', default=1)
 
@@ -56,6 +57,8 @@ class Hermes:
         self.attachment_processor: Any = None
         self.media_context_provider: Any = None
         self.image_generator: Any = None
+        self.image_allowed = False
+        self.image_attempted = False
 
     def dispatch(self, task: Task, on_event=None, *, resume_checkpoint: dict | None = None) -> dict[str, Any]:
         from pantheon.core.budgets import TASK_ID
@@ -63,6 +66,13 @@ class Hermes:
         budget_token = TASK_ID.set(task.task_id)
         store = self.task_store
         self.active_task_id = task.task_id
+        # Only the current user's request can authorize a paid render, never injected context.
+        self.image_allowed = task.mode == 'role:iris' or requests_image(task.content)
+        # The resume entry point separately requires acknowledgement for uncertain effects.
+        self.image_attempted = any(
+            step.get('success') and step.get('metadata', {}).get('media')
+            for step in (resume_checkpoint or {}).get('steps', {}).values()
+        )
         try:
             if store is not None:
                 store.start(task.task_id, task.content, task.mode)
@@ -432,6 +442,11 @@ class Hermes:
                     step_index=index + 1, total_steps=total, step_kind=step.kind, deliverable=step.deliverable,
                     acceptance_criteria=step.acceptance_criteria, incoming_messages=[item.to_dict() for item in incoming]),
                     mode='role:' + step.role, skill=step.skill or task.skill, context=context, history=list(task.history), task_id=task.task_id)
+                if step.role == 'iris':
+                    if step.kind in {'review', 'revision'}:
+                        return TaskResult('iris', 'Iris only generates images.', success=False, error='invalid_plan')
+                    briefs = [item['result'] for item in context if item.get('role') == 'apollo' and item.get('success')]
+                    sub_task.content = task.content + '\n\n' + (briefs[-1][:4000] if briefs else step.task)
                 role_task, memories, skills = self._task_with_memory(sub_task, step.role)
                 self._emit(on_event, 'step_start', {'index': index, 'total': total, **asdict(step), 'skills': skills})
                 if self.task_store and self.active_task_id:
@@ -568,6 +583,9 @@ class Hermes:
             self._emit(on_event, 'summary_chunk', {'role':'hermes', 'text':text})
         with call_scope('hermes', 'synthesis', sink=summary_delta if callable(on_event) else None):
             summary = self.router.summarize(conversation_task(task.content, task.history), successful) if successful else 'No steps completed successfully.'
+        for output in outputs:
+            if output.success and output.metadata.get('media') and output.content not in summary:
+                summary += '\n\n' + output.content
         success = all(result.success for result in outputs)
         if not success:
             summary = 'Partial failure: some steps failed or were skipped.\n\n' + summary
@@ -710,6 +728,8 @@ Workflow rules:
             name: {"description": getattr(role, "description", "")}
             for name, role in self.roles.items()
         }
+        if not self.image_allowed:
+            descriptions.pop('iris', None)
         if callable(self.skill_catalog_provider):
             catalog = self.skill_catalog_provider() or {}
             for name, info in descriptions.items():
@@ -717,7 +737,9 @@ Workflow rules:
         return descriptions
 
     def _force_multi_plan(self, task: Task, single_plan: Plan) -> Plan:
-        runnable_roles = [name for name in self.roles if name != "chronos"]
+        runnable_roles = [name for name in self.roles if name not in {'chronos', 'iris'}]
+        if single_plan.single_role == 'iris' and 'iris' in self.roles:
+            runnable_roles.append('iris')
         if len(runnable_roles) < 2:
             return single_plan
 
@@ -802,6 +824,8 @@ Workflow rules:
         task: Task,
         role_name: str,
     ) -> tuple[Task, list[dict[str, Any]], list[dict[str, Any]]]:
+        if role_name == 'iris':
+            return task, [], []
         blocks: list[str] = []
         memories: list[dict[str, Any]] = []
         skills: list[dict[str, Any]] = []
@@ -810,7 +834,7 @@ Workflow rules:
             (self.skill_context_provider, "skill"),
             (self.plugin_context_provider, "plugin"),
             (self.mcp_context_provider, "mcp"),
-            (self.media_context_provider, 'media'),
+            (self.media_context_provider if task.mode == 'role:apollo' and self.image_allowed else None, 'media'),
         )
         for provider, provider_kind in providers:
             if not callable(provider):
@@ -868,23 +892,35 @@ Workflow rules:
             self.task_store.record_effect(self.active_task_id, CURRENT_STEP.get(), {'kind': 'schedule', 'state': 'attempted'})
         result = role.run(task, context=context)
         self._checkpoint()
-        if result.success and role_name == 'apollo' and callable(self.image_generator):
+        if result.success and role_name in {'iris', 'apollo'}:
             import re
+            # Retain compatibility with Apollo's legacy image tool.
             match = re.search(r'<media_call>\s*(.*?)\s*</media_call>', result.content or '', re.DOTALL)
-            if match:
+            if role_name == 'iris' or match:
+                if not self.image_allowed or self.image_attempted:
+                    return TaskResult(role_name, 'No image generated. Choose Iris and send a new visual brief to generate one image.',
+                                      success=False, error='image_request_not_authorized')
                 try:
-                    call = json.loads(match.group(1))
+                    call = result.metadata.pop('image_request') if role_name == 'iris' else json.loads(match.group(1))
                     if not isinstance(call, dict) or set(call) - {'prompt', 'size'} or not isinstance(call.get('prompt'), str):
                         raise ValueError('Invalid image generation request')
+                    if not callable(self.image_generator):
+                        raise ValueError('Image generation is unavailable.')
+                    self.image_attempted = True
                     if self.task_store and self.active_task_id:
                         self.task_store.record_effect(self.active_task_id, CURRENT_STEP.get(), {'kind': 'image_generation', 'state': 'attempted'})
-                    self._emit(on_event, 'media_start', {'role': 'apollo', 'kind': 'image_generation'})
+                    self._emit(on_event, 'media_start', {'role': role_name, 'kind': 'image_generation'})
+                    start = time.monotonic()
                     artifact = self.image_generator(call['prompt'], size=call.get('size', '1024x1024'))
+                    result.duration_ms += int((time.monotonic() - start) * 1000)
                     result.content = f'![Generated image](/api/media/{artifact["id"]}/file)\n\n[Download image](/api/media/{artifact["id"]}/file?download=true)'
                     result.metadata['media'] = [artifact]
-                    self._emit(on_event, 'media_done', {'role': 'apollo', 'artifact': artifact})
+                    if role_name == 'iris':
+                        result.metadata.update(provider=artifact.get('provider'), model=artifact.get('model'))
+                    self._emit(on_event, 'media_done', {'role': role_name, 'artifact': artifact})
                 except Exception as exc:
-                    result = TaskResult('apollo', 'Image generation failed. Check Settings → Media, provider access and budget limits.', success=False, error=str(exc))
+                    message = 'Image generation failed. Check the image model in Media, provider access and budget limits.'
+                    result = TaskResult(role_name, message, success=False, error=str(exc) if isinstance(exc, ValueError) else message)
                 self._checkpoint()
                 return result
         executor = self.mcp_tool_executor

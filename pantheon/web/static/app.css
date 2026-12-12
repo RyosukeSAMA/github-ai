@@ -34,6 +34,7 @@
   --god-hephaestus: #d08770;
   --god-athena:     #7aa2f7;
   --god-apollo:     #b48ead;
+  --god-iris:       #a284e8;
   --god-chronos:    #48b685;
 
   --radius-sm: 6px;
@@ -3198,6 +3199,9 @@ body.auth-locked :is(.sidebar, .main, .workspace, .settings-panel, .modal-backdr
   border-radius: 12px;
   margin-bottom: 12px;
 }
+.provider-connection-card { min-width: 0; }
+.provider-connection-card .setup-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); }
+.provider-connection-card .ghost-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .provider-connection-card small { overflow-wrap: anywhere; }
 .connection-ok { color: var(--teal, #54cfc7); }
 .connection-muted { color: var(--text-muted, #8991ac); }

@@ -11,7 +11,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
 
-  <link rel="stylesheet" href="/static/app.css?v=0.4.0-fresco.2" /><link rel="stylesheet" href="/project-assets/project-overview.css" /><link rel="stylesheet" href="/project-assets/delivery-checks.css" />
+  <link rel="stylesheet" href="/static/app.css?v=0.4.0-iris.1" /><link rel="stylesheet" href="/project-assets/project-overview.css" /><link rel="stylesheet" href="/project-assets/delivery-checks.css" />
   <style>
     html.file-open body {
       display: block;
@@ -592,7 +592,7 @@
       <!-- Models tab -->
       <div class="settings-pane" data-pane="models" id="settings-models">
         <p class="settings-hint">
-          Choose one provider for all AI roles or mix providers by role. Role skills stay the same.
+          Choose one provider for all four chat roles or mix providers by role. Set up Iris separately in Media.
           Costs depend on model prices, tokens and the number of calls; additional providers are optional.
         </p>
         <label class="setting-row setting-row-stack">Apply model choices to
@@ -603,13 +603,13 @@
         </label>
         <p class="setup-muted" id="models-scope-note">Choices are saved automatically for this chat. Other chats keep their models.</p>
         <div class="models-shared-controls">
-          <strong>Use one model for all AI roles</strong>
+          <strong>Use one model for all chat roles</strong>
           <label>Provider <select class="setting-select" id="models-shared-provider"></select></label>
           <label>Model <select class="setting-select" id="models-shared-model"></select></label>
           <details><summary>Use a custom model ID</summary>
             <label>Custom model ID (optional)<input class="setting-input" id="models-shared-custom-model" maxlength="200" placeholder="Overrides the model selected above"></label>
           </details>
-          <button class="ghost-btn" id="models-apply-all" type="button">Apply to all AI roles</button>
+          <button class="ghost-btn" id="models-apply-all" type="button">Apply to all chat roles</button>
         </div>
         <div class="setup-status"><div><span class="setup-kicker" id="models-status-scope">Current chat</span><strong id="models-status-title">Loading...</strong></div></div>
         <div class="settings-roles" id="settings-roles">
@@ -817,17 +817,18 @@
           <form class="setup-form" id="media-settings-form">
             <label>Image/PDF provider <select class="setting-input" id="media-provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></label>
             <label>Image/PDF model <input class="setting-input" id="media-vision-model" required /></label>
-            <label>Image generation model · OpenAI <input class="setting-input" id="media-image-model" required /></label>
+            <label>Iris · Image provider <select class="setting-input" id="media-image-provider" disabled><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></label>
+            <label>Image generation model <input class="setting-input" id="media-image-model" required /></label>
             <label>Audio transcription model · OpenAI <input class="setting-input" id="media-audio-model" required /></label>
             <p class="info-note">Configure the provider key in Setup. Upload PNG/JPEG/WebP/PDF in the chat composer; the selected vision model reads them when you send. Maximum 8 MiB each, 20 MiB combined, six files. Files and results stay in this workspace. Sending them to a provider may incur charges.</p>
             <button class="primary-btn" type="submit">Save media models</button>
           </form>
         </section>
         <section class="info-card">
-          <span class="setup-kicker">Generate an image</span>
+          <span class="setup-kicker">Iris · Art studio</span>
           <form class="setup-form" id="media-image-form">
             <label>Describe your image <textarea class="setting-input" id="media-image-prompt" rows="4" maxlength="12000" required></textarea></label>
-            <label>Size <select class="setting-input" id="media-image-size"><option>1024x1024</option><option>1536x1024</option><option>1024x1536</option></select></label>
+            <label>Size (Gemini uses the aspect ratio) <select class="setting-input" id="media-image-size"><option>1024x1024</option><option>1536x1024</option><option>1024x1536</option></select></label>
             <button class="primary-btn" type="submit">Generate · paid request</button>
           </form>
           <div id="media-image-result"></div>
@@ -1075,6 +1076,6 @@
     </div>
   </div>
 
-  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/static/app.js?v=0.4.0"></script>
+  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/static/app.js?v=0.4.0-iris.1"></script>
 </body>
 </html>
