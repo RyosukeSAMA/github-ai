@@ -33,6 +33,7 @@ from pantheon.core.budgets import BudgetExceededError
 from pantheon.core.calls import stage
 from pantheon.core.channels import CHANNELS, ChannelAuthError, ChannelQueueFullError
 from pantheon.core.connections import (
+    PROVIDERS,
     connection_config,
     normalized_config,
     provider_identity,
@@ -63,6 +64,7 @@ from pantheon.core.scheduler import ScheduleParseError, parse_schedule_request
 from pantheon.core.services import WorkspaceServices
 from pantheon.core.usage import UsageStore
 from pantheon.llm import get_llm_client
+from pantheon.llm.gemini_client import GEMINI_BASE_URL, GEMINI_DEFAULT_MODEL, GEMINI_PROBE_OPTIONS
 from pantheon.llm.openai_client import is_responses_api_model
 from pantheon.web.conversations import ConversationStore
 from pantheon.web.delivery_api import install_delivery_routes
@@ -84,6 +86,7 @@ OFFICIAL_MODEL_CATALOG_BASE_URLS = {
     "deepseek": {"https://api.deepseek.com", "https://api.deepseek.com/v1"},
     "openai": {"https://api.openai.com/v1"},
     "anthropic": {"https://api.anthropic.com", "https://api.anthropic.com/v1"},
+    "gemini": {GEMINI_BASE_URL},
     "ollama": {
         "http://localhost:11434",
         "http://localhost:11434/v1",
@@ -372,6 +375,18 @@ SETUP_PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
             "Official Anthropic and compatible Claude Messages gateways. "
             "Change the Base URL only when your provider supplies one."
         ),
+    },
+    "gemini": {
+        **PROVIDERS["gemini"],
+        "label": "Gemini",
+        "model": GEMINI_DEFAULT_MODEL,
+        "models": [
+            {"id": GEMINI_DEFAULT_MODEL, "label": "Gemini 4 Hydrogen"},
+            {"id": "gemini-4-neon", "label": "Gemini 4 Neon"},
+            {"id": "gemini-4-carbon", "label": "Gemini 4 Carbon"},
+        ],
+        "requires_key": True,
+        "note": "Use a Google AI Studio API key. Refresh to load models available to this key.",
     },
     "ollama": {
         "label": "Ollama",
@@ -1321,6 +1336,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         return safe
 
     def setup_test_kwargs(adapter: str, base_url: str, model: str) -> dict[str, Any]:
+        if adapter == "gemini":
+            return GEMINI_PROBE_OPTIONS
         if adapter == "anthropic":
             return {"max_tokens": 8}
         if (
@@ -2496,6 +2513,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                 asyncio.to_thread(run_test),
                 timeout=25,
             )
+            if provider_id == "gemini" and not response_text.strip():
+                raise ValueError("Gemini returned no text during the connection test.")
         except Exception as e:
             tested = not isinstance(e, BudgetExceededError)
             if tested:

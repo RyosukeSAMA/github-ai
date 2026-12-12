@@ -63,6 +63,7 @@ def live_server_url(e2e_workspace: Path) -> str:
         "OPENAI_API_KEY",
         "ANTHROPIC_API_KEY",
         "DEEPSEEK_API_KEY",
+        "GEMINI_API_KEY",
         "PANTHEON_CONFIG",
         "PANTHEON_UI_PASSWORD",
         "PANTHEON_UI_PASSWORD_HASH",

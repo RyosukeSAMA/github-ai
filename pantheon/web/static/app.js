@@ -906,6 +906,16 @@
       note: 'Official Anthropic and compatible Claude Messages gateways. Change the Base URL only when your provider supplies one.',
     },
     {
+      id: 'gemini',
+      label: 'Gemini',
+      model: '',
+      models: [],
+      base_url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      env_var: 'GEMINI_API_KEY',
+      requires_key: true,
+      note: 'Use a Google AI Studio API key.',
+    },
+    {
       id: 'ollama',
       label: 'Ollama',
       model: '',

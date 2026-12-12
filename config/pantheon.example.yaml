@@ -37,6 +37,10 @@
 #     provider: anthropic, base_url: https://api.anthropic.com
 #     model: claude-sonnet-4-6
 #
+#   Google Gemini:
+#     provider: gemini
+#     model: gemini-4-hydrogen
+#
 #   Ollama (fully local, free, requires a running Ollama server):
 #     provider: ollama, base_url: http://localhost:11434
 #     model: llama3.1
@@ -107,6 +111,11 @@ llm_providers:
     api_key: ${OPENAI_API_KEY}
     base_url: https://api.openai.com/v1
     enabled: true
+
+  # Uncomment to use Gemini in one or more roles:
+  # gemini:
+  #   api_key: ${GEMINI_API_KEY}
+  #   enabled: true
 
   ollama:
     api_key: ""

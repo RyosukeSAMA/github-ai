@@ -115,16 +115,24 @@ def test_save_connections_keeps_role_defaults_and_chat_choices(page: Page, live_
     before = page.request.get(f'{live_server_url}/api/setup/status').json()['role_statuses']
     page.goto(live_server_url)
     page.locator('#toggle-settings').click()
-    expect(page.locator('#provider-connections .provider-connection-card')).to_have_count(4)
+    expect(page.locator('#provider-connections .provider-connection-card')).to_have_count(5)
     expect(page.locator('#setup-apply-roles')).to_have_count(0)
-    for provider, key in [('anthropic', 'fake-e2e-anthropic'), ('openai', 'fake-e2e-openai'), ('deepseek', 'fake-e2e-deepseek')]:
+    for provider in ('anthropic', 'openai', 'deepseek', 'gemini'):
         page.locator(f'[data-edit-provider="{provider}"]').click()
-        page.locator('#setup-api-key').fill(key)
+        if provider == 'gemini':
+            expect(page.locator('#setup-model option[value="gemini-4-hydrogen"]')).to_have_text('Gemini 4 Hydrogen')
+        page.locator('#setup-api-key').fill(f'fake-e2e-{provider}')
         page.locator('#setup-save').click()
         expect(page.locator('#setup-check-result')).to_contain_text('Provider connection saved')
         expect(page.locator('#setup-api-key')).to_have_value('')
     after = page.request.get(f'{live_server_url}/api/setup/status').json()['role_statuses']
     assert [(i['role'],i['provider'],i['model']) for i in after] == [(i['role'],i['provider'],i['model']) for i in before]
+    page.locator('[data-tab="models"]').click()
+    athena = page.locator('.settings-role[data-role="athena"]')
+    athena.locator('.sr-provider').select_option('gemini')
+    athena.locator('.sr-model').select_option('gemini-4-neon')
+    overrides = page.evaluate("JSON.parse(localStorage.getItem('pantheon:chat-sessions'))[0].overrides")
+    assert overrides['athena'] == {'provider': 'gemini', 'model': 'gemini-4-neon'}
     assert not errors
 
 

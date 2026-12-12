@@ -17,7 +17,7 @@ Pantheon itself is free and runs on your computer. Model execution needs one of 
 
 | Choice | What you need | Best for |
 |---|---|---|
-| Cloud provider | An API key from OpenAI, Anthropic, or DeepSeek | Easiest first installation |
+| Cloud provider | An API key from OpenAI, Anthropic, DeepSeek, or Gemini | Easiest first installation |
 | Local Ollama | Ollama plus enough memory and disk for the selected model | Users who want local inference |
 
 An account or chat subscription is not necessarily an API account. In particular, a ChatGPT subscription does not include OpenAI API credits. Create and fund an API account in the official console of the provider you choose.
@@ -29,6 +29,7 @@ If you do not have an API key yet, use the provider's own instructions:
 | OpenAI | [API quickstart](https://platform.openai.com/docs/quickstart/make-your-first-api-request) |
 | Anthropic | [Claude API key instructions](https://platform.claude.com/docs/en/manage-claude/authentication) |
 | DeepSeek | [DeepSeek Platform](https://platform.deepseek.com/) |
+| Gemini | [Google AI Studio API keys](https://aistudio.google.com/apikey) |
 | Ollama | [Official download](https://ollama.com/download) (no cloud API key needed for a local model) |
 
 Create a regular project or personal API key, copy it once, and paste it into Pantheon's **Settings → Setup** page in step 6. Provider billing and available models depend on that account.
@@ -230,7 +231,7 @@ Keep this terminal window open. Open <http://127.0.0.1:8000/> in a current versi
 
 ## 6. Configure a provider and assign role models
 
-1. Open **Settings → Setup**. Select DeepSeek, OpenAI, Anthropic, or a locally running Ollama.
+1. Open **Settings → Setup**. Select DeepSeek, OpenAI, Anthropic, Gemini, or a locally running Ollama.
 2. Enter that provider's key and keep the official Base URL. Choose a model for the connection test.
 3. Click **Test API**. This sends one short request and may incur a charge. **API connected** confirms that exact key, endpoint and model combination.
 4. Choose private `.env` or available **System credential storage**, then **Save provider connection**. This does not change any role's model or make another API call.
@@ -456,6 +457,8 @@ cp config/pantheon.example.yaml config/pantheon.yaml
 ```
 
 Add keys to `.env`, then set matching providers, models, and Base URLs in `config/pantheon.yaml`. Never commit either file.
+
+For Gemini from the CLI, set `GEMINI_API_KEY` in your local environment or `.env`. Add `gemini: {api_key: '${GEMINI_API_KEY}'}` under `llm_providers` in `pantheon.yaml`. Set `provider: gemini` and `model: gemini-4-hydrogen` for the roles you want to use Gemini. To verify Athena's saved connection, run `pantheon provider-test --role athena --live`. The test sends a real request and may incur usage.
 
 Pantheon refreshes configured official model catalogs in the background and caches results in `.pantheon/model_catalog.json`. After a successful refresh, the model menus show only models returned for that API key. A saved model that is absent from the list remains visible with a warning so you can test or change it; refreshing never rewrites your saved configuration. A model-list result alone does not prove that a generation request will succeed, so use **Test API** before saving a new choice. If refresh fails, Pantheon keeps the cached list or the built-in recommendations.
 

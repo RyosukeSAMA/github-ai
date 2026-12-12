@@ -17,7 +17,7 @@ Pantheon 本身免费并运行在本机，但模型执行需要以下方式之�
 
 | 方式 | 需要准备 | 适合用户 |
 |---|---|---|
-| 云端 Provider | OpenAI、Anthropic 或 DeepSeek 的 API key | 第一次安装最简单 |
+| 云端 Provider | OpenAI、Anthropic、DeepSeek 或 Gemini 的 API key | 第一次安装最简单 |
 | 本地 Ollama | Ollama，以及足够运行所选模型的内存和磁盘 | 希望在本地运行模型的用户 |
 
 普通聊天账号或订阅不一定包含 API。特别是 ChatGPT 订阅不包含 OpenAI API 额度。请在所选 Provider 的官方 API 控制台创建 key，并按需要开通 API 计费。
@@ -29,6 +29,7 @@ Pantheon 本身免费并运行在本机，但模型执行需要以下方式之�
 | OpenAI | [API 入门指南](https://platform.openai.com/docs/quickstart/make-your-first-api-request) |
 | Anthropic | [Claude API key 说明](https://platform.claude.com/docs/en/manage-claude/authentication) |
 | DeepSeek | [DeepSeek 开放平台](https://platform.deepseek.com/) |
+| Gemini | [Google AI Studio API 密钥](https://aistudio.google.com/apikey) |
 | Ollama | [官方下载页面](https://ollama.com/download)（本地模型不需要云端 API key） |
 
 创建普通的项目或个人 API key，复制后在第六步的 Pantheon **Settings → Setup** 页面粘贴。计费方式和可用模型取决于对应服务商账户。
@@ -230,7 +231,7 @@ Uvicorn running on http://127.0.0.1:8000
 
 ## 六、配置连接并分配角色模型
 
-1. 打开 **Settings → Setup**，选择 DeepSeek、OpenAI、Anthropic，或本机已运行的 Ollama。
+1. 打开 **Settings → Setup**，选择 DeepSeek、OpenAI、Anthropic、Gemini，或本机已运行的 Ollama。
 2. 填写该供应商的 API key，保留官方 Base URL，选择用于连接测试的模型。
 3. 点击 **Test API**，确认出现 **API connected**。测试会发送一次短请求，可能产生少量费用，验证结果绑定这组密钥、地址和模型。
 4. 选择私有 `.env` 或可用的 **System credential storage**，点击 **Save provider connection**。这一步不会改变任何角色模型，也不会再次调用 API。
@@ -446,6 +447,8 @@ pantheon service uninstall
 如果需要保留设置、定时任务或 Memory，请先备份 `.env`、`config/pantheon.yaml` 和 `.pantheon/`。然后离开项目目录，通过文件管理器删除 `github-ai` 文件夹。删除项目目录也会删除其中的虚拟环境和本地 Pantheon 数据。
 
 ## 十四、高级手动配置
+
+在 CLI 使用 Gemini 时，把 `GEMINI_API_KEY` 放在本地环境变量或 `.env` 中。在 `pantheon.yaml` 的 `llm_providers` 下添加 `gemini: {api_key: '${GEMINI_API_KEY}'}`，再把要使用 Gemini 的角色设为 `provider: gemini` 和 `model: gemini-4-hydrogen`。如果给 Athena 分配了 Gemini，可运行 `pantheon provider-test --role athena --live` 验证连接。该命令会发送真实请求，可能产生用量。
 
 新手推荐使用浏览器 Setup。需要手动配置时执行：
 
