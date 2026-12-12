@@ -72,6 +72,7 @@ from pantheon.web.model_catalog import (
     ModelDiscoveryError,
     discover_documented_models,
     discover_provider_models,
+    is_nano_banana,
 )
 from pantheon.web.project_api import ProjectReview, install_project_routes
 from pantheon.web.updates import UpdateChecker
@@ -1108,6 +1109,10 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         entry = read_model_cache().get("catalogs", {}).get(key)
         if not isinstance(entry, dict) or not isinstance(entry.get("models"), list):
             return None
+        # Pre-Iris catalogs may include image-only Gemini models in the chat list.
+        if provider_id == "gemini":
+            entry["models"] = [item for item in entry["models"]
+                               if isinstance(item, dict) and not is_nano_banana(str(item.get("id", "")))]
         return entry
 
     def write_model_cache(

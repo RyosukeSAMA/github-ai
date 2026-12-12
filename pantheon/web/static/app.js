@@ -1827,12 +1827,9 @@
   let mediaRevision = 0;
   let mediaEdited = false;
   $('#media-settings-form')?.addEventListener('input', () => { mediaEdited = true; });
-  $('#media-image-provider')?.addEventListener('change', event => {
-    if (!savedMedia) return;
+  let irisImageModel;
+  $('#media-settings-form')?.addEventListener('change', () => {
     mediaEdited = true;
-    const provider = event.target.value;
-    $('#media-image-model').value = provider === savedMedia.settings.image_provider
-      ? savedMedia.settings.image_model : savedMedia.image_defaults[provider];
     $('#media-action-status').textContent = 'Save media models to apply this change.';
   });
   async function loadMedia() {
@@ -1846,10 +1843,10 @@
       savedMedia = data;
       const iris = roles.find(role => role.name === 'iris');
       if (iris) Object.assign(iris, {provider: data.settings.image_provider, model: data.settings.image_model});
-      $('#media-image-provider').value = data.settings.image_provider;
+      irisImageModel = window.irisModelPicker($('#media-image-provider'), $('#media-image-model'), $('#media-custom-image-model'), data);
+      $('#media-image-model').disabled = false;
       $('#media-provider').value = data.settings.vision_provider;
       $('#media-vision-model').value = data.settings.vision_model;
-      $('#media-image-model').value = data.settings.image_model;
       $('#media-audio-model').value = data.settings.audio_model;
       $('#media-image-provider').disabled = false;
     } catch (error) { $('#media-status').textContent = error.message; }
@@ -1857,7 +1854,8 @@
   $('#media-settings-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     try {
-      await mediaPost('/api/media/settings', {vision_provider: $('#media-provider').value, vision_model: $('#media-vision-model').value, image_provider: $('#media-image-provider').value, image_model: $('#media-image-model').value.trim(), audio_model: $('#media-audio-model').value});
+      if (!irisImageModel) throw Error('Wait for media settings to load.');
+      await mediaPost('/api/media/settings', {vision_provider: $('#media-provider').value, vision_model: $('#media-vision-model').value, image_provider: $('#media-image-provider').value, image_model: irisImageModel(), audio_model: $('#media-audio-model').value});
       mediaEdited = false;
       await loadMedia();
       $('#media-action-status').textContent = 'Media models saved';
@@ -1875,7 +1873,7 @@
     event.preventDefault();
     void runMediaAction(event.currentTarget, async () => {
       if (!savedMedia || savedMedia.settings.image_provider !== $('#media-image-provider').value ||
-          savedMedia.settings.image_model !== $('#media-image-model').value.trim()) throw Error('Save media models before generating an image.');
+          savedMedia.settings.image_model !== irisImageModel()) throw Error('Save media models before generating an image.');
       const data = await mediaPost('/api/media/generate', {prompt: $('#media-image-prompt').value, size: $('#media-image-size').value});
       const url = `/api/media/${encodeURIComponent(data.id)}/file`;
       const result = $('#media-image-result');

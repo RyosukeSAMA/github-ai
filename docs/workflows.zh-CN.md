@@ -35,7 +35,16 @@ result = p.ask("解释这个图表", attachments=[Path("chart.png")])
 
 ## 生成图片和转写音频
 
-保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，点击 **Save media models**。原有工作区继续使用已保存的 OpenAI 绘图模型，聊天角色的设置独立保留。CLI 用户可以在工作区配置对应密钥，将 `{"image_provider":"gemini"}` 写入 media.json，运行 `pantheon media --settings media.json`。
+保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，点击 **Save media models**。Iris 会在当前工作区分别记住两家供应商上次保存的绘图模型，不影响聊天角色。
+
+| 供应商 | 默认绘图模型 | 其他选项 |
+| --- | --- | --- |
+| Google Gemini | Nano Banana 3（`gemini-nano-banana-3`） | 自定义模型 ID |
+| OpenAI | GPT Image 2.6 Flare（`gpt-image-2.6-flare`） | GPT Image 2.6 Sunburst（`gpt-image-2.6-sunburst`）或自定义模型 ID |
+
+已保存的旧模型会保留，选择新模型并保存即可升级。Google 官方连接通过 Gemini 原生接口调用 Nano Banana，自定义网关需支持 OpenAI 兼容绘图接口。
+
+使用 CLI 时，在工作区配置相应密钥，将 `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` 写入 `media.json`，运行 `pantheon media --settings media.json`。省略 `image_model` 时，优先使用该供应商上次保存的模型，首次使用时才采用默认值。
 
 - 选择 Iris 并提交当前画面描述，或使用 `pantheon ask --role iris "水彩神殿"` 生成一张图片。网页和桌面端可预览和保存，CLI 会显示本地路径。Gemini 采用所选宽高比，实际像素由模型决定。只需要创意提示词时选 Apollo。
 - 音频：上传 WAV、MP3、M4A、MP4 或 WebM，最大 24 MiB，点击 Transcribe。转写结果可以下载，也可点击 Use transcript in composer，核对后自行发送，不会自动发出聊天。

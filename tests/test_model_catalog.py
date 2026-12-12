@@ -55,6 +55,8 @@ async def test_gemini_discovery_keeps_chat_models() -> None:
             {"id": "models/gemini-4-neon", "display_name": "Gemini 4 Neon"},
             {"id": "gemini-4-neon"},
             {"id": "gemini-4-live"},
+            {"id": "models/gemini-nano-banana-3"},
+            {"id": "gemini-nano-banana-2.1"},
             {"id": "gemini-3.8-flash-tts"},
             {"id": "gemini-embedding-2"},
             {"id": "gemini-omni-flash"},

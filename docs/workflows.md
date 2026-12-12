@@ -33,7 +33,16 @@ result = p.ask("Explain this chart", attachments=[Path("chart.png")])
 
 ## Image generation and transcription
 
-Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Choose **Save media models**. Existing workspaces keep their OpenAI image model until you change it. Chat assignments stay independent. For the CLI, set the appropriate API key in the workspace, then use a JSON file containing `{"image_provider":"gemini"}` with `pantheon media --settings media.json`.
+Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Choose **Save media models**. Iris remembers the last saved model for each provider in this workspace. Switching providers leaves chat assignments unchanged.
+
+| Provider | Default image model | Alternate |
+| --- | --- | --- |
+| Google Gemini | Nano Banana 3 (`gemini-nano-banana-3`) | Custom model ID |
+| OpenAI | GPT Image 2.6 Flare (`gpt-image-2.6-flare`) | GPT Image 2.6 Sunburst (`gpt-image-2.6-sunburst`) or a custom ID |
+
+Existing IDs remain selected. To upgrade, choose a preset and save it. The official Google connection uses the native Gemini API for Nano Banana. A custom gateway must support the OpenAI-compatible image endpoint.
+
+For the CLI, configure the provider key in your workspace. Save `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` in `media.json`, then run `pantheon media --settings media.json`. Omit `image_model` to reuse the saved choice or the provider default.
 
 Select Iris or use `pantheon ask --role iris "A watercolour temple"` to generate one image. A direct Iris request uses the current brief. Use Apollo to draft a prompt first if needed. The CLI prints the private file path. In the UI, you can preview and save your result. Gemini uses the selected aspect ratio and may return different pixel dimensions. Transcribe accepts WAV/MP3/M4A/MP4/WebM up to 24 MiB. Download the result or prepare it in the composer for review; transcription does not automatically send a chat.
 

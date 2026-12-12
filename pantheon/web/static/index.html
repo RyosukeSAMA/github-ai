@@ -818,7 +818,8 @@
             <label>Image/PDF provider <select class="setting-input" id="media-provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></label>
             <label>Image/PDF model <input class="setting-input" id="media-vision-model" required /></label>
             <label>Iris · Image provider <select class="setting-input" id="media-image-provider" disabled><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></label>
-            <label>Image generation model <input class="setting-input" id="media-image-model" required /></label>
+            <label>Image generation model <select class="setting-input" id="media-image-model" disabled></select></label>
+            <label hidden>Custom image model ID <input class="setting-input" id="media-custom-image-model" disabled /></label>
             <label>Audio transcription model · OpenAI <input class="setting-input" id="media-audio-model" required /></label>
             <p class="info-note">Configure the provider key in Setup. Upload PNG/JPEG/WebP/PDF in the chat composer; the selected vision model reads them when you send. Maximum 8 MiB each, 20 MiB combined, six files. Files and results stay in this workspace. Sending them to a provider may incur charges.</p>
             <button class="primary-btn" type="submit">Save media models</button>
@@ -1076,6 +1077,6 @@
     </div>
   </div>
 
-  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/static/app.js?v=0.4.0-iris.1"></script>
+  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/project-assets/iris-models.js"></script><script src="/static/app.js?v=0.4.0-iris.2"></script>
 </body>
 </html>

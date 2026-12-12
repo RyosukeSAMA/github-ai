@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
 
 import pytest
@@ -613,7 +614,12 @@ def test_background_model_refresh_checks_configured_official_catalog_once_per_tt
     assert first == {"refreshed": [provider], "fresh": [], "failed": []}
     assert second == {"refreshed": [], "fresh": [provider], "failed": []}
     assert calls == [(provider, endpoint, "sk-background-secret")]
-    assert (tmp_path / ".pantheon" / "model_catalog.json").exists()
+    cache_path = tmp_path / ".pantheon" / "model_catalog.json"
+    assert cache_path.exists()
+    if provider == "gemini":
+        cache = json.loads(cache_path.read_text())
+        next(iter(cache["catalogs"].values()))["models"].append({"id": "gemini-nano-banana-3"})
+        cache_path.write_text(json.dumps(cache))
 
     response = TestClient(app).get("/api/setup/status")
     updated = next(
@@ -623,6 +629,7 @@ def test_background_model_refresh_checks_configured_official_catalog_once_per_tt
     )
     assert updated["catalog_source"] == "cache"
     assert any(item["id"] == model and item["available"] is True for item in updated["models"])
+    assert all(item["id"] != "gemini-nano-banana-3" for item in updated["models"])
 
 
 def test_background_model_refresh_never_contacts_custom_base_url(

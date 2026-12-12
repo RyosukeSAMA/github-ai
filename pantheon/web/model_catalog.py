@@ -26,6 +26,10 @@ def _models_url(provider: str, base_url: str) -> str:
     return f"{base}/models"
 
 
+def is_nano_banana(model_id: str) -> bool:
+    return model_id.strip().lower().removeprefix("models/").startswith("gemini-nano-banana-")
+
+
 def _is_chat_model(provider: str, model_id: str) -> bool:
     value = model_id.strip().lower()
     if not value:
@@ -53,7 +57,8 @@ def _is_chat_model(provider: str, model_id: str) -> bool:
     if provider == "deepseek":
         return value.startswith("deepseek-")
     if provider == "gemini":
-        return value.startswith("gemini-") and {"live", "omni", "robotics"}.isdisjoint(value.split("-"))
+        return (value.startswith("gemini-") and not is_nano_banana(value)
+                and {"live", "omni", "robotics"}.isdisjoint(value.split("-")))
     if provider == "ollama":
         return "embed" not in value
     return False

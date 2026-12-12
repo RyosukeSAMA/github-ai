@@ -97,7 +97,7 @@ def test_generation_transcription_outputs_and_no_foreign_provider_key(tmp_path, 
     transcript = media.transcribe(media.upload('voice.wav', WAV)['id'])
     assert transcript['text'] == 'a useful transcript'
     assert media.get(transcript['artifact']['id'])[1].read_text() == transcript['text']
-    assert calls[0]['model'] == 'gpt-image-2.5-flare'
+    assert calls[0]['model'] == 'gpt-image-2.6-flare'
     media.services.budget.save_policy({'daily_usd': 1})
     with pytest.raises(BudgetExceededError, match='No price'):
         media.generate_image('a temple')
