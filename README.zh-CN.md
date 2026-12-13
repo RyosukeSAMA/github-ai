@@ -357,7 +357,7 @@ GitHub、Context7 和 Figma Desktop 是连接表单预设，不是 Pantheon 内�
 
 在 **Settings → Info** 设置独立步骤并发数、失败恢复次数和预算；CLI 的 `pantheon workflow`、`pantheon budgets` 及 SDK 的 `p.services` 共用这些设置。额度为 0 表示不限；金额额度需要用户提供模型单价或每次媒体请求的费用估算。
 
-在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
+在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。命令行用 `pantheon media status` 查看状态，用 `pantheon media setup` 逐项设置。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
 
 ```sh
 pantheon ask --file report.pdf "总结这个文件中的关键证据"

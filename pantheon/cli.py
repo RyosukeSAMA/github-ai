@@ -25,6 +25,7 @@ from rich.text import Text
 from pantheon.core.hermes import ExecutionStoppedError
 from pantheon.core.pantheon import Pantheon
 from pantheon.core.results import result_exit_code, result_payload
+from pantheon.media_cli import media_app
 
 app = typer.Typer(
     name="pantheon",
@@ -369,15 +370,7 @@ def channels(platform: str | None = typer.Option(None, '--platform'),
         raise typer.BadParameter(str(exc)) from exc
 
 
-@app.command('media')
-def media(settings: Path | None = typer.Option(None, '--settings', help='JSON file with media model IDs.')):
-    """View multimodal configuration or save model choices."""
-    p = Pantheon()
-    try:
-        result = p.services.media.save_settings(json.loads(settings.read_text())) if settings else p.services.media.status()
-        console.print_json(data=result)
-    except (ValueError, OSError) as exc:
-        raise typer.BadParameter(str(exc)) from exc
+app.add_typer(media_app, name='media')
 
 
 def _show_image_files(p, payload, *, raw=False):
@@ -1218,6 +1211,9 @@ def provider_test(
     ),
 ) -> None:
     """Run an opt-in, minimal live request against one saved provider."""
+    if role.lower() == "iris":
+        typer.echo("For Iris, run pantheon media test image. No request sent.")
+        raise typer.Exit(2)
     if not live and os.environ.get("PANTHEON_LIVE_TEST") != "1":
         console.print(
             "[yellow]Live request not sent.[/yellow] Add [bold]--live[/bold] or set "

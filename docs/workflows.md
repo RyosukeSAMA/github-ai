@@ -35,7 +35,7 @@ result = p.ask("Explain this chart", attachments=[Path("chart.png")])
 
 Web saves each section independently without calling a model. To verify generation, enter a prompt and click **Generate · paid request**. For audio, save an OpenAI connection, choose **Save audio settings**, select a recording and click **Transcribe · paid request**. Each check sends one request to the selected provider. Chat tests and media checks are tracked separately for 24 hours, per capability, model, endpoint and key.
 
-Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Click **Save Iris settings** on the Web or **Save media models** on desktop. Iris remembers the last saved model for each provider in this workspace. Switching providers leaves chat assignments unchanged.
+Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Click **Save Iris settings**. On desktop, use **Save image & PDF settings** and **Save audio settings** to update the other two capabilities independently. Iris remembers the last saved model for each provider in this workspace. Switching providers leaves chat assignments unchanged.
 
 | Provider | Default image model | Alternate |
 | --- | --- | --- |
@@ -44,7 +44,17 @@ Save a Gemini or OpenAI connection and select an image model in Web **Settings �
 
 Existing IDs remain selected. To upgrade, choose a preset and save it. The official Google connection uses the native Gemini API for Nano Banana. A custom gateway must support the OpenAI-compatible image endpoint.
 
-For the CLI, configure the provider key in your workspace. Save `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` in `media.json`, then run `pantheon media --settings media.json`. Omit `image_model` to reuse the saved choice or the provider default.
+For the CLI, configure the provider key in your workspace. Run `pantheon media status` to see each saved model, test result and time. Run `pantheon media setup` to change one selection. Neither command contacts a provider.
+
+Each check below sends one request after confirmation. It may incur charges and does not start a chat. Supply your own file or prompt, or omit the option to enter it interactively. Use `--live` only to explicitly authorize a paid check without a prompt for confirmation.
+
+```sh
+pantheon media test vision --file report.pdf
+pantheon media test image --prompt "A watercolour iris"
+pantheon media test audio --file recording.wav
+```
+
+For scripts, `pantheon media` and `pantheon media status --json` print JSON. Save `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` in `media.json`, then run `pantheon media --settings media.json`. Omit `image_model` to reuse the saved choice or the provider default.
 
 Select Iris or use `pantheon ask --role iris "A watercolour temple"` to generate one image. A direct Iris request uses the current brief. Use Apollo to draft a prompt first if needed. The CLI prints the private file path. In the UI, you can preview and save your result. Gemini uses the selected aspect ratio and may return different pixel dimensions. Transcribe accepts WAV/MP3/M4A/MP4/WebM up to 24 MiB. Download the result or prepare it in the composer for review; transcription does not automatically send a chat.
 

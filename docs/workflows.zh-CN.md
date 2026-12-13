@@ -37,7 +37,7 @@ result = p.ask("解释这个图表", attachments=[Path("chart.png")])
 
 网页端每张卡片独立保存，保存时不会调用模型。要验证绘图，输入提示词并点击 **Generate · paid request**。要转写音频，先保存 OpenAI 连接，点 **Save audio settings**，选择录音后点 **Transcribe · paid request**。每次测试会向所选供应商发送一次可能收费的请求。聊天、读图、绘图、转写各自记录验证结果，按模型、地址和密钥区分，有效期为 24 小时。
 
-保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，网页端点击 **Save Iris settings**，桌面端点击 **Save media models**。Iris 会在当前工作区分别记住两家供应商上次保存的绘图模型，不影响聊天角色。
+保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，点击 **Save Iris settings**。桌面端的 **Save image & PDF settings** 和 **Save audio settings** 分别保存读图与转写设置。Iris 会在当前工作区分别记住两家供应商上次保存的绘图模型，不影响聊天角色。
 
 | 供应商 | 默认绘图模型 | 其他选项 |
 | --- | --- | --- |
@@ -46,7 +46,17 @@ result = p.ask("解释这个图表", attachments=[Path("chart.png")])
 
 已保存的旧模型会保留，选择新模型并保存即可升级。Google 官方连接通过 Gemini 原生接口调用 Nano Banana，自定义网关需支持 OpenAI 兼容绘图接口。
 
-使用 CLI 时，在工作区配置相应密钥，将 `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` 写入 `media.json`，运行 `pantheon media --settings media.json`。省略 `image_model` 时，优先使用该供应商上次保存的模型，首次使用时才采用默认值。
+先在工作区配置相应密钥。用 `pantheon media status` 查看各项模型、验证状态和上次测试时间，用 `pantheon media setup` 单独修改一项。这两条命令不会调用模型。
+
+以下测试每次确认后会向所选供应商发送一次请求，可能产生费用，不会新建聊天。请换成自己的文件路径或描述，也可以省略参数，按提示输入。只有明确同意跳过确认并付费测试时才使用 `--live`。
+
+```sh
+pantheon media test vision --file report.pdf
+pantheon media test image --prompt "一朵水彩鸢尾花"
+pantheon media test audio --file recording.wav
+```
+
+脚本可以用 `pantheon media` 或 `pantheon media status --json` 获取 JSON。将 `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` 写入 `media.json`，运行 `pantheon media --settings media.json`。省略 `image_model` 时，优先使用该供应商上次保存的模型，首次使用时才采用默认值。
 
 - 选择 Iris 并提交当前画面描述，或使用 `pantheon ask --role iris "水彩神殿"` 生成一张图片。网页和桌面端可预览和保存，CLI 会显示本地路径。Gemini 采用所选宽高比，实际像素由模型决定。只需要创意提示词时选 Apollo。
 - 音频：上传 WAV、MP3、M4A、MP4 或 WebM，最大 24 MiB，点击 Transcribe。转写结果可以下载，也可点击 Use transcript in composer，核对后自行发送，不会自动发出聊天。
