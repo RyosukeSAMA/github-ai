@@ -862,7 +862,9 @@
     if (target === 'setup') {
       void loadSetupStatus({ quiet: true, preserveForm: true });
     }
-    if (target === 'media') void loadMedia();
+    settingsPanel.querySelector('.workspace-body').scrollTop = 0;
+    if (target === 'media' || target === 'models') void loadMedia();
+    if (target === 'models') void refreshRoleModelStatus();
     if (target === 'info') {
       void loadBudgets({preserveForm: true});
       void loadUsage();
@@ -1020,6 +1022,8 @@
   }
 
   function updateRoleChoice(name, choice) {
+    $('#models-feedback').textContent = '';
+    roleTests.delete(name);
     if (name === 'hermes' && modelScope === 'chat') invalidatePromptEnhancement();
     if (modelScope === 'defaults') {
       defaultModelDraft = {...(defaultModelDraft || defaultRoleChoices()), [name]:choice};
@@ -1073,7 +1077,9 @@
         body:JSON.stringify({action, acknowledge_references:true, delete_saved_key:deletingKey})});
       const data = await response.json();
       if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : data.detail?.message || 'Could not update connection');
+      roleTests.clear();
       applySetupStatus(data, {preserveForm:true});
+      void loadMedia();
       $('#models-feedback').textContent = data.message || 'Connection updated';
     } catch(error) { $('#models-feedback').textContent = error.message; }
     finally { button.disabled = false; }
@@ -1084,42 +1090,88 @@
     const choices = selectedRoleChoices();
     try {
       const response = await fetch('/api/models/status', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({overrides:choices})});
-      if (!response.ok) return;
+      if (!response.ok) throw Error('Connection status unavailable');
       const data = await response.json();
       if (revision !== modelStatusRevision) return;
       let configured = 0, verified = 0;
       for (const item of data.role_statuses || []) {
-        if (item.role === 'chronos') continue;
-        configured += item.key_configured ? 1 : 0;
+        if (!item.counts_toward_ready) continue;
+        configured += item.ready ? 1 : 0;
         verified += item.status === 'verified' ? 1 : 0;
         const label = settingsRoles.querySelector(`[data-role="${item.role}"] .sr-connection-status`);
         if (label) {
-          label.textContent = item.status_label;
+          const when = item.api_health?.checked_at ? ' · ' + new Date(item.api_health.checked_at * 1000).toLocaleString() : '';
+          const status = item.status === 'expired' ? 'Last test over 24h ago' : item.status_label;
+          const result = roleTests.get(item.role);
+          if (result?.tone === 'ok' && result.key === roleTestKey(item.role, item) && item.status !== 'verified') {
+            roleTests.delete(item.role);
+            label.closest('.settings-role').querySelector('.sr-feedback').textContent = '';
+          }
+          label.textContent = item.provider_label + ' · ' + status + when;
           label.className = `sr-connection-status setup-role-status ${item.status}`;
         }
       }
       const providers = new Set(Object.values(choices).map(item => item.provider));
       $('#models-status-title').textContent = `${providers.size} provider${providers.size === 1 ? '' : 's'} · ${configured}/4 configured · ${verified} verified`;
-    } catch (_) { $('#models-status-title').textContent = 'Connection status unavailable'; }
+    } catch (_) {
+      if (revision !== modelStatusRevision) return;
+      $('#models-status-title').textContent = 'Connection status unavailable';
+      settingsRoles.querySelectorAll('.sr-connection-status').forEach(node => {
+        node.className = 'sr-connection-status setup-role-status';
+        node.textContent = 'Status unavailable. Retry this role.';
+      });
+    }
   }
 
-  async function testRoleModel(name, button) {
+  const roleTests = new Map();
+
+  function roleTestKey(name, choice) {
+    return JSON.stringify([modelScope === 'defaults' ? 'defaults' : activeSessionId, name, choice.provider, choice.model]);
+  }
+
+  function renderRoleTest(name, choice, reveal = false) {
+    const card = settingsRoles.querySelector('[data-role="' + name + '"]');
+    if (!card || !choice) return;
+    const result = roleTests.get(name);
+    if (!result || result.key !== roleTestKey(name, choice)) return;
+    const button = card.querySelector('.sr-test');
+    button.disabled = result.tone === 'info';
+    button.textContent = button.disabled ? 'Testing…' : 'Test this role';
+    showFeedback(card.querySelector('.sr-feedback'), result.message, result.tone, reveal);
+  }
+
+  function chatProbeInfo(data) {
+    const duration = Number.isFinite(data.duration_ms) ? ' · ' + data.duration_ms + ' ms' : '';
+    return providerLabelFromSetup(data.tested_provider) + ' · ' + data.tested_model + duration;
+  }
+
+  async function testRoleModel(name) {
     const choice = selectedRoleChoices()[name];
     if (!choice) return;
-    button.disabled = true;
-    const feedback = button.closest('.settings-role').querySelector('.sr-feedback');
-    feedback.textContent = 'Testing the selected model…';
-    $('#models-feedback').textContent = `Testing ${metaFor(name).label}…`;
+    const defaults = modelScope === 'defaults';
+    const label = metaFor(name).label;
+    const detail = providerLabelFromSetup(choice.provider) + ' · ' + choice.model;
+    const result = {key: roleTestKey(name, choice), message: 'Testing ' + label + '…\n' + detail, tone: 'info'};
+    roleTests.set(name, result);
+    renderRoleTest(name, choice, true);
     try {
       const response = await fetch('/api/setup/test', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(choice)});
       const data = await response.json();
       if (!response.ok || !data.ok) throw Error(data.problem || data.detail || 'API test failed');
+      if (roleTests.get(name) !== result) return;
+      result.message = label + ' · Chat API verified\n' + chatProbeInfo(data) + '\n' +
+        (defaults ? 'Save new chat defaults below to apply your choices.' : 'This chat uses the selected model.');
+      result.tone = 'ok';
       applySetupStatus(data, {preserveForm:true, announce:false});
-      $('#models-feedback').textContent = `${metaFor(name).label}: API connected (${choice.model}).`;
-      const updated = settingsRoles.querySelector(`[data-role="${name}"] .sr-feedback`);
-      if (updated) updated.textContent = `API connected: ${choice.model}`;
-    } catch (error) { $('#models-feedback').textContent = error.message; feedback.textContent = error.message; }
-    finally { button.disabled = false; void refreshRoleModelStatus(); }
+    } catch (error) {
+      result.tone = 'error';
+      result.message = label + ' · Chat test unsuccessful\n' + detail + '\n' + error.message;
+    } finally {
+      if (roleTests.get(name) === result) {
+        renderRoleTest(name, selectedRoleChoices()[name], true);
+        void refreshRoleModelStatus();
+      }
+    }
   }
 
   function renderSettingsModels() {
@@ -1145,9 +1197,10 @@
         const card = document.createElement('div');
         card.className = 'settings-role';
         card.dataset.role = 'iris';
-        card.innerHTML = '<div class="settings-role-head">' + avatarHtml(meta, 'sr-avatar') + '<span class="sr-name">Iris</span></div><p class="setup-muted">Iris uses a separate image model for this workspace.</p><button class="ghost-btn" type="button">Choose image model in Media</button>';
+        card.innerHTML = '<div class="settings-role-head">' + avatarHtml(meta, 'sr-avatar') + '<span class="sr-name">Iris</span></div><p class="setup-muted sr-iris-status">Iris uses a separate image model for this workspace.</p><button class="ghost-btn" type="button">Choose image model in Media</button>';
         card.querySelector('button').onclick = () => openSettingsPane('media');
         settingsRoles.append(card);
+        renderIrisSummary();
         continue;
       }
       const isChronos = r.name === 'chronos';
@@ -1165,7 +1218,7 @@
         <label class="settings-role-row"><span class="sr-key">Model</span><select class="sr-model" ${isChronos ? 'disabled' : ''}>
           ${knownModels.map(id => `<option value="${escapeHtml(id)}" ${id === choice.model ? 'selected' : ''}>${escapeHtml(modelLabel(choice.provider,id))}</option>`).join('')}</select></label>
         ${isChronos ? '' : '<details class="sr-custom"><summary>Use a custom model ID</summary><label class="setup-muted">Custom model ID<input class="setting-input sr-custom-model" maxlength="200" placeholder="Exact model ID from your provider"></label><button type="button" class="ghost-btn sr-use-custom">Use ID for this role</button></details>'}
-        ${isChronos ? '' : '<span class="sr-connection-status setup-role-status">Checking connection…</span><div class="setup-actions"><button class="ghost-btn sr-test" type="button">Test this role</button><button class="ghost-btn sr-edit-key" type="button">Configure connection</button></div><small class="sr-feedback setup-muted" role="status"></small>'}`;
+        ${isChronos ? '' : '<span class="sr-connection-status setup-role-status">Checking connection…</span><div class="setup-actions"><button class="ghost-btn sr-test" type="button">Test this role</button><button class="ghost-btn sr-edit-key" type="button">Configure connection</button></div><small class="sr-feedback settings-feedback" role="status"></small>'}`;
       settingsRoles.appendChild(card);
       if (isChronos) continue;
       const customInput = card.querySelector('.sr-custom-model');
@@ -1193,7 +1246,8 @@
         if (model) updateRoleChoice(r.name, {provider:choice.provider, model});
       });
       card.querySelector('.sr-edit-key').addEventListener('click', () => editProviderConnection(choice.provider));
-      card.querySelector('.sr-test').addEventListener('click', event => void testRoleModel(r.name,event.target));
+      renderRoleTest(r.name, choice);
+      card.querySelector('.sr-test').addEventListener('click', () => void testRoleModel(r.name));
     }
     const sharedProvider = $('#models-shared-provider');
     const sharedDraft = sharedModelDrafts.get(context);
@@ -1224,11 +1278,14 @@
   });
   $('#models-shared-model').addEventListener('change', () => { $('#models-shared-custom-model').value = ''; });
   $('#models-scope').addEventListener('change', event => {
+    $('#models-feedback').textContent = '';
     modelScope = event.target.value;
     if (modelScope === 'defaults') defaultModelDraft = cloneJSON(defaultRoleChoices(), {});
     renderSettingsModels();
   });
   $('#models-apply-all').addEventListener('click', () => {
+    $('#models-feedback').textContent = '';
+    roleTests.clear();
     if (modelScope === 'chat') invalidatePromptEnhancement();
     const choice = {provider:$('#models-shared-provider').value, model:$('#models-shared-custom-model').value.trim() || $('#models-shared-model').value};
     if (!choice.model) return;
@@ -1241,15 +1298,18 @@
   });
   $('#models-save-defaults').addEventListener('click', async event => {
     event.target.disabled = true;
+    const feedback = $('#models-feedback');
+    showFeedback(feedback, 'Saving new chat defaults…', 'info', true);
     pinChatModels();
     try {
       const response = await fetch('/api/models/defaults', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({models:defaultModelDraft})});
       const data = await response.json();
       if (!response.ok) throw Error(data.detail || 'Could not save defaults');
+      roleTests.clear();
       applySetupStatus(data, {preserveForm:true});
       await loadRoles();
-      $('#models-feedback').textContent = 'New chat defaults saved. Existing chat choices are unchanged.';
-    } catch(error) { $('#models-feedback').textContent = error.message; }
+      showFeedback(feedback, 'New chat defaults saved. Existing chat choices are unchanged.', 'ok', true);
+    } catch(error) { showFeedback(feedback, 'Defaults not saved. ' + error.message, 'error', true); }
     finally { event.target.disabled = false; }
   });
 
@@ -1823,79 +1883,198 @@
     if (file.size > 24 * 1024 * 1024) throw new Error('File exceeds 24 MiB');
     return mediaRequest(`/api/media/upload?filename=${encodeURIComponent(file.name)}`, {method: 'POST', body: file});
   }
-  let savedMedia;
+  let savedMedia, irisImageModel;
   let mediaRevision = 0;
-  let mediaEdited = false;
-  $('#media-settings-form')?.addEventListener('input', () => { mediaEdited = true; });
-  let irisImageModel;
-  $('#media-settings-form')?.addEventListener('change', () => {
-    mediaEdited = true;
-    $('#media-action-status').textContent = 'Save media models to apply this change.';
-  });
+  const mediaCards = [...document.querySelectorAll('[data-media]')];
+  const mediaNames = {image: 'Iris', vision: 'Image & PDF', audio: 'Audio'};
+  const mediaStates = {
+    missing: 'API key missing. Add it in Setup.',
+    disabled: 'Connection disabled. Enable it in Setup.',
+    unsupported: 'Use the Google AI Studio endpoint in Setup.',
+    untested: 'Key configured · no recent media check',
+    verified: 'Verified',
+    failed: 'Last request failed',
+    expired: 'Check older than 24h',
+  };
+
+  function showFeedback(node, message, tone, reveal = false) {
+    node.dataset.tone = tone;
+    node.textContent = message;
+    if (reveal && node.getClientRects().length) node.scrollIntoView({block: 'nearest'});
+  }
+
+  function mediaChoice(kind) {
+    if (kind === 'image') return {image_provider: $('#media-image-provider').value, image_model: irisImageModel()};
+    if (kind === 'vision') return {vision_provider: $('#media-provider').value, vision_model: $('#media-vision-model').value.trim()};
+    return {audio_model: $('#media-audio-model').value.trim()};
+  }
+
+  function savedChoice(kind) {
+    const settings = savedMedia.settings;
+    return {provider: settings[kind + '_provider'] || 'openai', model: settings[kind + '_model']};
+  }
+
+  function mediaSummary(kind) {
+    const {provider, model} = savedChoice(kind);
+    const health = savedMedia.health?.[kind] || {};
+    const state = health.state || (savedMedia.configured[provider] ? 'untested' : 'missing');
+    const time = health.checked_at ? ' · ' + new Date(health.checked_at * 1000).toLocaleString() : '';
+    const label = savedMedia.image_choices?.[provider]?.[model] || model;
+    return {state, text: providerLabelFromSetup(provider) + ' · ' + label + '\n' + mediaStates[state] + time};
+  }
+
+  function renderIrisSummary() {
+    const node = settingsRoles.querySelector('.sr-iris-status');
+    if (node && savedMedia) node.textContent = mediaSummary('image').text;
+  }
+
+  function syncMediaControls(card) {
+    const kind = card.dataset.media;
+    const form = card.querySelector('form');
+    const run = card.querySelector('.media-run button');
+    const dirty = card.dataset.dirty === 'true';
+    const busy = card.getAttribute('aria-busy') === 'true';
+    const {state, text} = mediaSummary(kind);
+    const health = card.querySelector('.media-health');
+    health.textContent = (dirty ? 'Saved · ' : '') + text;
+    health.dataset.tone = state === 'verified' ? 'ok' : state === 'failed' ? 'error' : 'info';
+    const provider = mediaChoice(kind)[kind + '_provider'] || 'openai';
+    card.querySelector('.media-setup').textContent = 'Manage ' + providerLabelFromSetup(provider) + ' connection';
+    form.querySelector('button').disabled = busy;
+    run.disabled = busy || dirty || ['missing', 'disabled', 'unsupported'].includes(state);
+    for (const field of card.querySelectorAll('input, select, textarea')) {
+      field.disabled = busy || (field.id === 'media-custom-image-model' && field.parentElement.hidden);
+    }
+  }
+
+  function applyMediaStatus(data) {
+    const previous = savedMedia;
+    savedMedia = data;
+    $('#media-status').textContent = 'Save each section separately. Saving is free. A paid action sends your prompt or file to that provider and checks only that capability.';
+    for (const card of mediaCards) {
+      const kind = card.dataset.media;
+      if (card.getAttribute('aria-busy') === 'true') continue;
+      const changed = !previous || ['_provider', '_model'].some(key =>
+        previous.settings[kind + key] !== data.settings[kind + key]);
+      if (changed && card.dataset.dirty !== 'true') {
+        if (kind === 'image') {
+          irisImageModel = window.irisModelPicker($('#media-image-provider'), $('#media-image-model'), $('#media-custom-image-model'), data);
+        } else if (kind === 'vision') {
+          $('#media-provider').value = data.settings.vision_provider;
+          $('#media-vision-model').value = data.settings.vision_model;
+        } else {
+          $('#media-audio-model').value = data.settings.audio_model;
+        }
+        for (const node of card.querySelectorAll('.settings-feedback')) node.textContent = '';
+      }
+      syncMediaControls(card);
+    }
+    renderIrisSummary();
+  }
+
   async function loadMedia() {
     const revision = ++mediaRevision;
     try {
       const data = await mediaRequest('/api/media');
-      if (revision !== mediaRevision) return;
-      $('#media-status').textContent = ['gemini','openai','anthropic'].map(id =>
-        providerLabelFromSetup(id) + ' · ' + (data.configured[id] ? 'configured' : 'key needed')).join(' / ') + '. ' + data.note;
-      if (mediaEdited && savedMedia) return;
-      savedMedia = data;
-      const iris = roles.find(role => role.name === 'iris');
-      if (iris) Object.assign(iris, {provider: data.settings.image_provider, model: data.settings.image_model});
-      irisImageModel = window.irisModelPicker($('#media-image-provider'), $('#media-image-model'), $('#media-custom-image-model'), data);
-      $('#media-image-model').disabled = false;
-      $('#media-provider').value = data.settings.vision_provider;
-      $('#media-vision-model').value = data.settings.vision_model;
-      $('#media-audio-model').value = data.settings.audio_model;
-      $('#media-image-provider').disabled = false;
-    } catch (error) { $('#media-status').textContent = error.message; }
+      if (revision === mediaRevision) applyMediaStatus(data);
+    } catch (error) {
+      if (revision === mediaRevision) $('#media-status').textContent = 'Could not load media settings. ' + error.message;
+    }
   }
-  $('#media-settings-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
-    try {
-      if (!irisImageModel) throw Error('Wait for media settings to load.');
-      await mediaPost('/api/media/settings', {vision_provider: $('#media-provider').value, vision_model: $('#media-vision-model').value, image_provider: $('#media-image-provider').value, image_model: irisImageModel(), audio_model: $('#media-audio-model').value});
-      mediaEdited = false;
-      await loadMedia();
-      $('#media-action-status').textContent = 'Media models saved';
-    } catch (error) { $('#media-action-status').textContent = error.message; }
+
+  $('#media-provider').addEventListener('change', event => {
+    const provider = event.target.value;
+    $('#media-vision-model').value = savedMedia.settings.vision_provider === provider
+      ? savedMedia.settings.vision_model : savedMedia.vision_defaults[provider];
   });
-  async function runMediaAction(form, action) {
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    $('#media-action-status').textContent = 'Working…';
-    try { await action(); $('#media-action-status').textContent = 'Completed · saved in this workspace'; }
-    catch (error) { $('#media-action-status').textContent = error.message; }
-    finally { button.disabled = false; void loadBudgets({preserveForm: true}); }
+
+  async function runMedia(kind, choice) {
+    if (kind === 'image') {
+      const data = await mediaPost('/api/media/generate', {...choice, prompt: $('#media-image-prompt').value, size: $('#media-image-size').value});
+      const url = '/api/media/' + encodeURIComponent(data.id) + '/file';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'Generated image';
+      const link = document.createElement('a');
+      link.href = url + '?download=true';
+      link.textContent = 'Download image';
+      $('#media-image-result').replaceChildren(img, link);
+      return 'Image generated and saved in this workspace.';
+    }
+    const file = $('#media-' + kind + '-file').files[0];
+    if (!file) throw Error('Choose a file first.');
+    if (kind === 'vision' && file.size > savedMedia.max_vision_bytes) throw Error('Choose a file up to 8 MiB.');
+    const uploaded = await uploadMedia(file);
+    if (kind === 'vision') {
+      const data = await mediaPost('/api/media/inspect', {...choice, id: uploaded.id});
+      $('#media-vision-result').textContent = data.text;
+      return 'File analyzed. No chat message was sent.';
+    }
+    const data = await mediaPost('/api/media/transcribe', {...choice, id: uploaded.id});
+    $('#media-transcript').value = data.text;
+    $('#media-transcript').hidden = false;
+    $('#media-use-transcript').hidden = false;
+    $('#media-transcript-download').href = '/api/media/' + encodeURIComponent(data.artifact.id) + '/file?download=true';
+    $('#media-transcript-download').hidden = false;
+    return 'Transcript saved in this workspace.';
   }
-  $('#media-image-form')?.addEventListener('submit', event => {
-    event.preventDefault();
-    void runMediaAction(event.currentTarget, async () => {
-      if (!savedMedia || savedMedia.settings.image_provider !== $('#media-image-provider').value ||
-          savedMedia.settings.image_model !== irisImageModel()) throw Error('Save media models before generating an image.');
-      const data = await mediaPost('/api/media/generate', {prompt: $('#media-image-prompt').value, size: $('#media-image-size').value});
-      const url = `/api/media/${encodeURIComponent(data.id)}/file`;
-      const result = $('#media-image-result');
-      result.replaceChildren();
-      const img = document.createElement('img'); img.src = url; img.alt = 'Generated image'; img.style.width = '100%';
-      const link = document.createElement('a'); link.href = url + '?download=true'; link.textContent = 'Download image';
-      result.append(img, link);
+
+  for (const card of mediaCards) {
+    const kind = card.dataset.media;
+    const form = card.querySelector('form');
+    const run = card.querySelector('.media-run');
+    const feedback = form.querySelector('.settings-feedback');
+    card.querySelector('.media-setup').onclick = () => {
+      if (savedMedia) editProviderConnection(mediaChoice(kind)[kind + '_provider'] || 'openai');
+    };
+    function markEdited() {
+      if (!savedMedia) return;
+      const dirty = Object.entries(mediaChoice(kind)).some(([key, value]) => savedMedia.settings[key] !== value);
+      card.dataset.dirty = String(dirty);
+      showFeedback(feedback, dirty ? 'Unsaved changes. Save to use this selection.' : '', 'info');
+      run.querySelector('.settings-feedback').textContent = '';
+      syncMediaControls(card);
+    }
+    form.addEventListener('input', markEdited);
+    form.addEventListener('change', markEdited);
+    card.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!savedMedia || card.getAttribute('aria-busy') === 'true') return;
+      const save = event.target === form;
+      const node = event.target.querySelector('.settings-feedback');
+      const button = event.target.querySelector('button');
+      if (button.disabled) return;
+      const label = button.textContent;
+      const pending = save ? 'Saving…' : 'Working…';
+      const selection = mediaChoice(kind);
+      const choice = savedChoice(kind);
+      card.setAttribute('aria-busy', 'true');
+      syncMediaControls(card);
+      button.textContent = pending;
+      showFeedback(node, pending, 'info', true);
+      try {
+        if (save) {
+          const data = await mediaPost('/api/media/settings', selection);
+          ++mediaRevision;
+          card.dataset.dirty = 'false';
+          applyMediaStatus(data);
+          const model = savedChoice(kind);
+          const detail = providerLabelFromSetup(model.provider) + ' · ' + model.model;
+          showFeedback(node, mediaNames[kind] + ' settings saved\n' + detail + '\nNo API request was made.', 'ok', true);
+        } else {
+          const message = await runMedia(kind, choice);
+          showFeedback(node, message + '\n' + providerLabelFromSetup(choice.provider) + ' · ' + choice.model, 'ok', true);
+        }
+      } catch (error) {
+        showFeedback(node, (save ? 'Could not save settings. ' : 'Request failed. ') + error.message, 'error', true);
+      } finally {
+        card.setAttribute('aria-busy', 'false');
+        button.textContent = label;
+        syncMediaControls(card);
+        if (!save) void loadMedia();
+      }
     });
-  });
-  $('#media-audio-form')?.addEventListener('submit', event => {
-    event.preventDefault();
-    void runMediaAction(event.currentTarget, async () => {
-      const file = $('#media-audio-file').files[0];
-      if (!file) throw new Error('Choose an audio file');
-      const uploaded = await uploadMedia(file);
-      const data = await mediaPost('/api/media/transcribe', {id: uploaded.id});
-      $('#media-transcript').value = data.text; $('#media-transcript').hidden = false;
-      $('#media-use-transcript').hidden = false;
-      $('#media-transcript-download').href = `/api/media/${encodeURIComponent(data.artifact.id)}/file?download=true`;
-      $('#media-transcript-download').hidden = false;
-    });
-  });
+  }
   $('#media-use-transcript')?.addEventListener('click', () => {
     inputEl.value = $('#media-transcript').value;
     inputEl.dispatchEvent(new Event('input', {bubbles: true}));
@@ -2097,12 +2276,16 @@
       if (!resp.ok) throw data;
       applySetupStatus(data, { preserveForm: true, announce: false });
       if (data.ok) {
-        renderSetupCheckResult('API connected', [], 'ok');
+        renderSetupCheckResult('API connected · Chat verified', [
+          chatProbeInfo(data),
+          'Save a new or changed connection, then assign chat roles in Models.',
+          'Check Iris and file analysis separately in Media.',
+        ], 'ok');
         setSetupPill('test passed', 'ok');
         setComposerStatus('API connection works', 'ok');
       } else {
         const problem = data.problem || 'API test failed';
-        renderSetupCheckResult('API test failed', [problem], 'error');
+        renderSetupCheckResult('Chat API test failed', [data.tested_model && chatProbeInfo(data), problem], 'error');
         setSetupPill('api failed', 'error');
         setComposerStatus(shortSetupProblem(problem), 'error', true);
       }
@@ -2115,6 +2298,7 @@
       setComposerStatus(shortSetupProblem(message), 'error', true);
     } finally {
       setSetupBusy(false);
+      if (setupCheckResult.getClientRects().length) setupCheckResult.scrollIntoView({block:'nearest'});
     }
   }
 
@@ -2188,19 +2372,27 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw data;
+      roleTests.clear();
       applySetupStatus(data, {preserveForm:true});
+      void loadMedia();
       setupApiKeyInput.value = '';
       await loadRoles();
-      renderSetupCheckResult('Provider connection saved', ['Role models were not changed. Open Models to assign roles.'], 'ok');
+      const verified = setupProviders.get(body.provider)?.api_health?.state === 'verified';
+      renderSetupCheckResult('Provider connection saved', [
+        providerLabelFromSetup(body.provider) + ' · ' + body.model + (verified ? ' · Chat verified' : ''),
+        'Open Models to assign chat roles. Configure Iris and file analysis in Media.',
+      ], 'ok');
       setComposerStatus('Provider connection saved', 'ok');
     } catch (e) {
       console.error(e);
       const message = setupErrorMessage(e);
       if (setupKeyStatus) setupKeyStatus.textContent = message;
       setSetupPill('error', 'error');
+      renderSetupCheckResult('Connection could not be saved', [message], 'error');
       setComposerStatus(message, 'error', true);
     } finally {
       setSetupBusy(false);
+      if (setupCheckResult.getClientRects().length) setupCheckResult.scrollIntoView({block:'nearest'});
     }
   }
 

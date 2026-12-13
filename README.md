@@ -358,7 +358,7 @@ Configure Telegram, Slack or Discord in **Settings → Integrations → Channels
 
 In **Settings → Info**, set simultaneous independent steps, recovery attempts and workspace budgets. The same controls are available through `pantheon workflow`, `pantheon budgets` and `p.services`. A zero budget disables that limit; USD limits require your own model/media cost estimates.
 
-Save a Gemini or OpenAI connection in **Settings → Setup**. Choose **Settings → Media → Iris · Image provider** and **Save media models**. On desktop, use **Capabilities → Media**. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
+Save a Gemini or OpenAI connection in **Settings → Setup**. In **Settings → Media → Iris · Art studio**, choose the image provider and click **Save Iris settings**. Save a reader separately under **Read images & PDFs**. A Google AI Studio key can serve both features and Gemini chat. Each has its own access check. On desktop, use **Capabilities → Media**. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
 
 ```sh
 pantheon ask --file report.pdf "Summarize the evidence in this document"
@@ -435,7 +435,7 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
 
 - Independent safe steps run concurrently (default 3, maximum 4); dependencies and side-effecting steps retain order. Model responses arrive as complete messages, not token streams.
 - Recovery repairs failed instructions within the original plan (default 1 round, maximum 2). It cannot expand scope, change roles/dependencies or silently repeat external actions.
-- Image/PDF understanding uses a configured OpenAI or Anthropic vision model. Iris supports Gemini and OpenAI image generation. Audio transcription requires OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
+- Image/PDF understanding uses a configured Gemini, OpenAI or Anthropic vision model. Iris supports Gemini and OpenAI image generation. Audio transcription requires OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
 - Chat platforms accept text tasks through verified callbacks while Web/service runs. This release does not forward platform file attachments or maintain a separate conversational transcript per platform thread.
 - Browser dictation still depends on SpeechRecognition support. Uploaded audio can instead use Settings → Media transcription.
 - HTML Preview is sandboxed, but generated pages should still be treated as untrusted content.

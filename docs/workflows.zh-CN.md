@@ -12,8 +12,8 @@ Web 普通追问会携带当前聊天的近期文字，最多 16 条用户/助�
 
 ## 图片和 PDF 理解
 
-1. 在 Setup 保存 OpenAI 或 Anthropic 的 API key；聊天用 DeepSeek 时，也要单独配置视觉供应商的 key。
-2. 打开 Settings → Media，选择视觉供应商和有图片/PDF 能力的模型 ID，点击 Save media models。保存表示配置完成，不保证账号已有该模型权限。
+1. 在 **Settings → Setup** 保存 Gemini、OpenAI 或 Anthropic 连接。聊天、读图和 Iris 绘图可以共用同一把 Google AI Studio 密钥。使用 Gemini 读取文件时，请保留 Google AI Studio 的默认地址。
+2. 打开 **Settings → Media → Read images & PDFs**，选择供应商和模型，例如 Google Gemini 和 gemini-4-hydrogen。点击 **Save image & PDF settings**。要单独测试，可选择一个文件并点击 **Analyze file · paid request**，结果直接显示在卡片内，无需开启对话。
 3. 回到对话，使用回形针或拖拽上传 PNG、JPEG、WebP、PDF。每个最大 8 MiB，合计最大 20 MiB，最多六个；文件扩展名和签名需要匹配。
 4. 输入“总结关键证据”或具体问题并发送。上传阶段不调用模型；发送后文件会交给视觉供应商识别，再由 Pantheon 执行任务。
 5. 缺少 key、文件类型不支持、模型无权限或预算不足会明确失败，不会把文件名当成已读内容。
@@ -35,7 +35,9 @@ result = p.ask("解释这个图表", attachments=[Path("chart.png")])
 
 ## 生成图片和转写音频
 
-保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，点击 **Save media models**。Iris 会在当前工作区分别记住两家供应商上次保存的绘图模型，不影响聊天角色。
+网页端每张卡片独立保存，保存时不会调用模型。要验证绘图，输入提示词并点击 **Generate · paid request**。要转写音频，先保存 OpenAI 连接，点 **Save audio settings**，选择录音后点 **Transcribe · paid request**。每次测试会向所选供应商发送一次可能收费的请求。聊天、读图、绘图、转写各自记录验证结果，按模型、地址和密钥区分，有效期为 24 小时。
+
+保存 Gemini 或 OpenAI 连接，进入网页端 **Settings → Media** 或桌面端 **Capabilities → Media**，为 Iris 选择绘图模型，网页端点击 **Save Iris settings**，桌面端点击 **Save media models**。Iris 会在当前工作区分别记住两家供应商上次保存的绘图模型，不影响聊天角色。
 
 | 供应商 | 默认绘图模型 | 其他选项 |
 | --- | --- | --- |

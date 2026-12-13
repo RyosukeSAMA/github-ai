@@ -56,7 +56,8 @@ function openIrisSettings(){
 async function loadMedia(target){
   const value=await api('/api/media');target.append(element('p','',value.note));
   const form=element('form','feature-form'),settings=value.settings;
-  const provider=formSelect(form,'Images / PDF understanding provider',[['openai','OpenAI'],['anthropic','Anthropic']],settings.vision_provider),vision=formField(form,'Understanding model',settings.vision_model),imageProvider=formSelect(form,'Iris · Image provider',[['openai','OpenAI'],['gemini','Google Gemini']],settings.image_provider),image=formSelect(form,'Image generation model',[],''),custom=formField(form,'Custom image model ID'),audio=formField(form,'Transcription model (OpenAI)',settings.audio_model);
+  const provider=formSelect(form,'Images / PDF understanding provider',[['openai','OpenAI'],['anthropic','Anthropic'],['gemini','Google Gemini']],settings.vision_provider),vision=formField(form,'Understanding model',settings.vision_model),imageProvider=formSelect(form,'Iris · Image provider',[['openai','OpenAI'],['gemini','Google Gemini']],settings.image_provider),image=formSelect(form,'Image generation model',[],''),custom=formField(form,'Custom image model ID'),audio=formField(form,'Transcription model (OpenAI)',settings.audio_model);
+  provider.onchange=()=>{vision.value=provider.value===settings.vision_provider ? settings.vision_model : value.vision_defaults[provider.value];};
   const imageModel=window.irisModelPicker(imageProvider,image,custom,value);
   const connect=element('button','','Manage provider connections');
   action(connect,openConnections);target.append(connect);

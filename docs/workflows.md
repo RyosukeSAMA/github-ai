@@ -12,8 +12,8 @@ Use `pantheon chat --session my-project` for an explicit continuous CLI conversa
 
 ## Images and PDFs
 
-1. Save OpenAI or Anthropic credentials in Setup, even if your ordinary chat provider is DeepSeek.
-2. Open Settings → Media, select the vision provider and a model with image/PDF support, then Save media models. Configuration does not prove account access.
+1. Save a Gemini, OpenAI or Anthropic connection in **Settings → Setup**. A single Google AI Studio key can be used for chat, reading files and Iris. Gemini file analysis requires the default Google AI Studio endpoint.
+2. In **Settings → Media → Read images & PDFs**, select the provider and model (for example, Google Gemini and `gemini-4-hydrogen`). Click **Save image & PDF settings**. To check access with a real file, choose one and click **Analyze file · paid request**. The result appears here without starting a chat.
 3. Attach PNG/JPEG/WebP/PDF in the composer: 8 MiB per file, 20 MiB combined, up to six files. File signatures must match their extensions.
 4. Write a question and send. Uploading only saves locally; sending invokes the vision provider and passes its interpretation into the task.
 5. Missing credentials, unsupported inputs, unavailable models and exceeded budgets produce an error; file metadata is never presented as successfully read content.
@@ -33,7 +33,9 @@ result = p.ask("Explain this chart", attachments=[Path("chart.png")])
 
 ## Image generation and transcription
 
-Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Choose **Save media models**. Iris remembers the last saved model for each provider in this workspace. Switching providers leaves chat assignments unchanged.
+Web saves each section independently without calling a model. To verify generation, enter a prompt and click **Generate · paid request**. For audio, save an OpenAI connection, choose **Save audio settings**, select a recording and click **Transcribe · paid request**. Each check sends one request to the selected provider. Chat tests and media checks are tracked separately for 24 hours, per capability, model, endpoint and key.
+
+Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Click **Save Iris settings** on the Web or **Save media models** on desktop. Iris remembers the last saved model for each provider in this workspace. Switching providers leaves chat assignments unchanged.
 
 | Provider | Default image model | Alternate |
 | --- | --- | --- |

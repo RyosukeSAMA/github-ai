@@ -54,6 +54,7 @@ def test_gemini_image_wire_and_disabled_connection(tmp_path, monkeypatch, size, 
     monkeypatch.setattr(httpx.HTTPTransport, 'handle_request', respond)
     artifact = media.generate_image('a garden', size=size)
     assert artifact['provider'] == 'gemini'
+    assert media.status()['health']['image']['state'] == 'verified'
     assert media.get(artifact['id'])[1].read_bytes() == PNG
     profile['enabled'] = False
     assert not media.status()['configured']['gemini']
@@ -136,6 +137,7 @@ def test_iris_no_fallback_for_missing_gemini_image(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='no image data'):
         media.generate_image('a temple')
     assert len(calls) == 1
+    assert media.status()['health']['image']['state'] == 'failed'
     assert not media.root.exists()
     assert media.usage.details()['calls'][0]['status'] == 'failed'
 

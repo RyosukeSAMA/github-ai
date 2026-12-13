@@ -11,7 +11,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
 
-  <link rel="stylesheet" href="/static/app.css?v=0.4.0-iris.1" /><link rel="stylesheet" href="/project-assets/project-overview.css" /><link rel="stylesheet" href="/project-assets/delivery-checks.css" />
+  <link rel="stylesheet" href="/static/app.css?v=0.4.0-iris.3" /><link rel="stylesheet" href="/project-assets/project-overview.css" /><link rel="stylesheet" href="/project-assets/delivery-checks.css" />
   <style>
     html.file-open body {
       display: block;
@@ -573,7 +573,7 @@
             <button class="ghost-btn" type="button" id="credentials-migrate">Migrate saved API keys and channel tokens to system storage</button>
           </div>
 
-          <div class="setup-check-result" id="setup-check-result" hidden></div>
+          <div class="setup-check-result" id="setup-check-result" role="status" hidden></div>
 
           <div class="setup-actions">
             <button class="ghost-btn" type="button" id="setup-check">Check setup</button>
@@ -616,7 +616,7 @@
           <!-- Populated by JS -->
         </div>
         <button class="primary-btn" id="models-save-defaults" type="button" hidden>Save new chat defaults</button>
-        <p class="setup-muted" id="models-feedback" role="status"></p>
+        <p class="settings-feedback" id="models-feedback" role="status"></p>
         <details class="setup-model-details" id="setup-model-details">
           <summary>Saved default model details <span class="setup-model-review-count" id="setup-model-review-count" hidden></span></summary>
           <p class="setup-muted">Defaults are used for new chats. Existing chats keep their choices. Catalog updates do not change assigned models.</p>
@@ -809,44 +809,72 @@
         </dl>
       </div>
 
-      <!-- Display tab -->
+      <!-- Media tab -->
       <div class="settings-pane" data-pane="media" id="settings-media">
-        <section class="info-card">
-          <span class="setup-kicker">Images, PDFs and audio</span>
-          <p class="info-note" id="media-status">Loading media configuration...</p>
+        <p class="info-note" id="media-status" role="status">Loading media settings…</p>
+        <section class="info-card media-card" data-media="image">
+          <span class="setup-kicker">Iris · Art studio</span>
+          <h3>Generate images</h3>
+          <p class="media-health"></p>
+          <button type="button" class="media-setup ghost-btn">Manage connection</button>
           <form class="setup-form" id="media-settings-form">
-            <label>Image/PDF provider <select class="setting-input" id="media-provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></label>
-            <label>Image/PDF model <input class="setting-input" id="media-vision-model" required /></label>
-            <label>Iris · Image provider <select class="setting-input" id="media-image-provider" disabled><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></label>
+            <label>Image provider <select class="setting-input" id="media-image-provider" disabled><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></label>
             <label>Image generation model <select class="setting-input" id="media-image-model" disabled></select></label>
             <label hidden>Custom image model ID <input class="setting-input" id="media-custom-image-model" disabled /></label>
-            <label>Audio transcription model · OpenAI <input class="setting-input" id="media-audio-model" required /></label>
-            <p class="info-note">Configure the provider key in Setup. Upload PNG/JPEG/WebP/PDF in the chat composer; the selected vision model reads them when you send. Maximum 8 MiB each, 20 MiB combined, six files. Files and results stay in this workspace. Sending them to a provider may incur charges.</p>
-            <button class="primary-btn" type="submit">Save media models</button>
+            <button class="primary-btn" type="submit" disabled>Save Iris settings</button>
+            <div class="settings-feedback" id="media-action-status" role="status"></div>
           </form>
-        </section>
-        <section class="info-card">
-          <span class="setup-kicker">Iris · Art studio</span>
-          <form class="setup-form" id="media-image-form">
-            <label>Describe your image <textarea class="setting-input" id="media-image-prompt" rows="4" maxlength="12000" required></textarea></label>
+          <form class="setup-form media-run" id="media-image-form">
+            <label>Describe your image <textarea class="setting-input" id="media-image-prompt" rows="3" placeholder="A marble temple at sunrise in watercolor" maxlength="12000" required></textarea></label>
             <label>Size (Gemini uses the aspect ratio) <select class="setting-input" id="media-image-size"><option>1024x1024</option><option>1536x1024</option><option>1024x1536</option></select></label>
-            <button class="primary-btn" type="submit">Generate · paid request</button>
+            <button class="ghost-btn" type="submit" disabled>Generate · paid request</button>
+            <div class="settings-feedback" role="status"></div>
           </form>
           <div id="media-image-result"></div>
         </section>
-        <section class="info-card">
-          <span class="setup-kicker">Transcribe audio</span>
-          <form class="setup-form" id="media-audio-form">
-            <label>Audio · maximum 24 MiB <input class="setting-input" id="media-audio-file" type="file" accept=".wav,.mp3,.m4a,.mp4,.webm" required /></label>
-            <button class="primary-btn" type="submit">Transcribe · paid request</button>
+
+        <section class="info-card media-card" data-media="vision">
+          <span class="setup-kicker">Chat attachments</span>
+          <h3>Read images &amp; PDFs</h3>
+          <p class="media-health"></p>
+          <button type="button" class="media-setup ghost-btn">Manage connection</button>
+          <form class="setup-form" id="media-vision-settings">
+            <label>Image/PDF provider <select class="setting-input" id="media-provider" disabled><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option></select></label>
+            <label>Image/PDF model <input class="setting-input" id="media-vision-model" required disabled /></label>
+            <button class="primary-btn" type="submit" disabled>Save image &amp; PDF settings</button>
+            <div class="settings-feedback" role="status"></div>
           </form>
-          <textarea class="setting-input" id="media-transcript" rows="6" readonly hidden></textarea>
+          <form class="setup-form media-run" id="media-vision-form">
+            <p class="info-note">Test one file here, or attach up to six files in chat (20 MiB combined). The model reads chat attachments when you send.</p>
+            <label>PNG, JPEG, WebP or PDF · up to 8 MiB <input class="setting-input" id="media-vision-file" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" required /></label>
+            <button class="ghost-btn" type="submit" disabled>Analyze file · paid request</button>
+            <div class="settings-feedback" role="status"></div>
+          </form>
+          <div id="media-vision-result"></div>
+        </section>
+
+        <section class="info-card media-card" data-media="audio">
+          <span class="setup-kicker">OpenAI · Speech to text</span>
+          <h3>Transcribe audio</h3>
+          <p class="media-health"></p>
+          <button type="button" class="media-setup ghost-btn">Manage connection</button>
+          <form class="setup-form" id="media-audio-settings">
+            <label>Audio transcription model <input class="setting-input" id="media-audio-model" required disabled /></label>
+            <button class="primary-btn" type="submit" disabled>Save audio settings</button>
+            <div class="settings-feedback" role="status"></div>
+          </form>
+          <form class="setup-form media-run" id="media-audio-form">
+            <label>Audio · up to 24 MiB <input class="setting-input" id="media-audio-file" type="file" accept=".wav,.mp3,.m4a,.mp4,.webm" required /></label>
+            <button class="ghost-btn" type="submit" disabled>Transcribe · paid request</button>
+            <div class="settings-feedback" role="status"></div>
+          </form>
+          <textarea class="setting-input" aria-label="Transcript" id="media-transcript" rows="6" readonly hidden></textarea>
           <button class="ghost-btn" id="media-use-transcript" type="button" hidden>Use transcript in composer</button>
           <a id="media-transcript-download" hidden>Download transcript</a>
-          <p class="info-note" id="media-action-status" role="status"></p>
         </section>
       </div>
 
+      <!-- Display tab -->
       <div class="settings-pane" data-pane="display" id="settings-display">
         <p class="settings-hint">
           Display preferences are saved locally in your browser.
@@ -1077,6 +1105,6 @@
     </div>
   </div>
 
-  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/project-assets/iris-models.js"></script><script src="/static/app.js?v=0.4.0-iris.2"></script>
+  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/project-assets/iris-models.js"></script><script src="/static/app.js?v=0.4.0-iris.3"></script>
 </body>
 </html>

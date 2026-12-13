@@ -2581,6 +2581,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     @app.post('/api/media/settings')
     async def save_media_settings(value: dict):
+        get_pantheon()
         try:
             return workspace_services.media.save_settings(value)
         except ValueError as exc:
@@ -2607,25 +2608,47 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         except ValueError as exc:
             raise HTTPException(404, str(exc)) from exc
 
+    def expected_media(value):
+        if 'provider' in value or 'model' in value:
+            return {'expected': (value.get('provider'), value.get('model'))}
+        return {}
+
+    def media_failure(exc, capability):
+        status = getattr(exc, 'status_code', None) or getattr(getattr(exc, 'response', None), 'status_code', None)
+        hint = {401: 'Check the API key in Setup.', 403: 'Check model permissions and billing.',
+                404: 'Check the model ID and endpoint.', 429: 'Check the provider quota and rate limits.'}
+        return HTTPException(502, f"{capability} request failed. " + hint.get(status, 'Check the API key, model access and provider status.'))
+
+    @app.post('/api/media/inspect')
+    async def inspect_media(value: dict):
+        get_pantheon()
+        try:
+            return await asyncio.to_thread(workspace_services.media.inspect_files, [str(value.get('id') or '')],
+                                           'Briefly summarize this file in two sentences.', **expected_media(value))
+        except (ValueError, BudgetExceededError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except Exception as exc:
+            raise media_failure(exc, 'Image/PDF analysis') from exc
+
     @app.post('/api/media/generate')
     async def generate_media(value: dict):
         get_pantheon()
         try:
-            return await asyncio.to_thread(workspace_services.media.generate_image, str(value.get('prompt') or ''), size=str(value.get('size') or '1024x1024'))
+            return await asyncio.to_thread(workspace_services.media.generate_image, str(value.get('prompt') or ''), size=str(value.get('size') or '1024x1024'), **expected_media(value))
         except (ValueError, BudgetExceededError) as exc:
             raise HTTPException(400, str(exc)) from exc
         except Exception as exc:
-            raise HTTPException(502, 'Image provider request failed. Check the API key, model access and provider status.') from exc
+            raise media_failure(exc, 'Image') from exc
 
     @app.post('/api/media/transcribe')
     async def transcribe_media(value: dict):
         get_pantheon()
         try:
-            return await asyncio.to_thread(workspace_services.media.transcribe, str(value.get('id') or ''))
+            return await asyncio.to_thread(workspace_services.media.transcribe, str(value.get('id') or ''), **expected_media(value))
         except (ValueError, BudgetExceededError) as exc:
             raise HTTPException(400, str(exc)) from exc
         except Exception as exc:
-            raise HTTPException(502, 'Audio provider request failed. Check the API key, model access and provider status.') from exc
+            raise media_failure(exc, 'Audio') from exc
 
     @app.get('/api/workflow')
     async def workflow_status():
@@ -2843,7 +2866,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                     raise HTTPException(400, f'Choose a provider and model for {name}.')
                 _endpoint, key = provider_catalog_connection(provider, config)
                 if SETUP_PROVIDER_PRESETS[provider]['requires_key'] and not key:
-                    raise HTTPException(400, f"Add the {SETUP_PROVIDER_PRESETS[provider]['label']} API key in Connections first.")
+                    raise HTTPException(400, f"{name.title()} needs a key. Add the {SETUP_PROVIDER_PRESETS[provider]['label']} API key in Connections first.")
             # Pin legacy chats before changing defaults, including chats from other tabs.
             previous = {item['role']: {'provider': item['provider'], 'model': item['model']}
                         for item in role_setup_statuses(config)
@@ -2883,7 +2906,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         for name, choice in req.overrides.items():
             if name not in {'hermes', 'hephaestus', 'athena', 'apollo'}:
                 continue
-            cfg = role_config(config, name)
+            pantheon = config.setdefault('pantheon', {})
+            cfg = pantheon.setdefault('hermes', {}) if name == 'hermes' else pantheon.setdefault('roles', {}).setdefault(name, {})
             if choice.get('provider') in SETUP_PROVIDER_PRESETS:
                 cfg.update({'provider': choice['provider'], 'provider_id': choice['provider']})
             if choice.get('model'):

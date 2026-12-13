@@ -861,3 +861,26 @@ def test_keyless_public_sync_updates_recommendations_without_claiming_access(tmp
         assert not provider['key_configured']
         assert provider['models'][0]['available'] is None
         assert provider['models'][0]['label'] == 'new release'
+
+
+def test_gemini_verified_choice_is_independent_of_other_role_keys(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PANTHEON_WORKSPACE", str(tmp_path))
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    (tmp_path / 'config').mkdir()
+    (tmp_path / 'config/pantheon.yaml').write_text("pantheon:\n  roles: {}\n")
+    monkeypatch.setattr(GeminiClient, "complete", lambda *args, **kwargs: "ok")
+    client = TestClient(create_app())
+    choice = {"provider": "gemini", "model": "gemini-4-hydrogen"}
+    assert client.post("/api/connections/save", json={**choice, "api_key": "test-only"}).status_code == 200
+    assert client.post("/api/setup/test", json=choice).json()["ok"]
+    roles = {name: choice for name in ("hermes", "hephaestus", "athena", "apollo")}
+    roles["athena"] = {"provider": "openai", "model": "gpt-6.1-sol"}
+    resp = client.post("/api/models/status", json={"overrides": roles})
+    statuses = {item["role"]: item for item in resp.json()["role_statuses"]}
+    assert statuses["hermes"]["status"] == "verified"
+    assert statuses["athena"]["status"] == "missing_key"
+    resp = client.post("/api/models/defaults", json={"models": roles})
+    assert resp.status_code == 400
+    assert "Athena" in resp.text and "OpenAI" in resp.text
+    assert client.post("/api/media/settings", json={"vision_provider": "gemini"}).json()["health"]["vision"]["state"] == "untested"

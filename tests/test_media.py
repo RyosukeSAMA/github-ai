@@ -148,6 +148,7 @@ def test_media_web_upload_and_auth_without_paid_requests(tmp_path, monkeypatch):
     assert client.post('/api/media/upload?filename=sample.pdf', content=PDF).status_code == 401
     assert client.post('/api/media/generate', json={'prompt': 'temple'}).status_code == 401
     assert client.post('/api/media/transcribe', json={'id': identity}).status_code == 401
+    assert client.post('/api/media/inspect', json={'id': identity}).status_code == 401
 
 
 def test_apollo_native_image_is_real_artifact_and_checkpoints_side_effect(tmp_path):
@@ -171,3 +172,103 @@ def test_apollo_native_image_is_real_artifact_and_checkpoints_side_effect(tmp_pa
     assert result['steps'][0].metadata['media'][0]['id'] == 'a' * 32
     checkpoint = hermes.task_store.get(task.task_id)['data']['checkpoint']
     assert checkpoint['effects']['1'][0]['kind'] == 'image_generation'
+
+
+def test_gemini_vision_uses_stateless_files_and_separate_evidence(tmp_path, monkeypatch):
+    import json
+
+    import httpx
+
+    from pantheon.llm.gemini_client import GEMINI_BASE_URL, GEMINI_DEFAULT_MODEL
+
+    media = service(tmp_path)
+    profile = {'api_key': 'unit-gemini-only'}
+    media.connection_provider = lambda: {'provider_connections': {'gemini': profile}}
+    media.save_settings({'image_provider': 'gemini'})
+    saved = media.save_settings({'vision_provider': 'gemini'})
+    assert saved['settings']['vision_model'] == GEMINI_DEFAULT_MODEL
+    assert saved['settings']['image_model'] == 'gemini-nano-banana-3'
+    assert saved['health']['vision']['state'] == 'untested'
+    assert 'unit-gemini-only' not in json.dumps(saved)
+    media.services.readiness.record('gemini', GEMINI_DEFAULT_MODEL, GEMINI_BASE_URL, profile['api_key'], True)
+    assert media.status()['health']['vision']['state'] == 'untested'
+    assert media.status()['health']['image']['state'] == 'untested'
+    files = [media.upload('photo.png', PNG)['id'], media.upload('memo.pdf', PDF)['id']]
+    calls = []
+
+    def reply(self, request):
+        assert request.url == 'https://generativelanguage.googleapis.com/v1beta/interactions'
+        assert request.headers['x-goog-api-key'] == 'unit-gemini-only'
+        assert request.headers['api-revision'] == '2026-05-20'
+        body = json.loads(request.content)
+        calls.append(body)
+        assert body['store'] is False and body['model'] == GEMINI_DEFAULT_MODEL
+        assert [entry['type'] for entry in body['input']] == ['image', 'document', 'text']
+        assert body['input'][0]['mime_type'] == 'image/png'
+        assert body['input'][1]['mime_type'] == 'application/pdf'
+        assert base64.b64decode(body['input'][1]['data']) == PDF
+        assert body['input'][2]['text'] == 'summarize'
+        return httpx.Response(200, json={'status': 'completed', 'steps': [
+            {'type': 'thought', 'content': [{'type': 'text', 'text': 'private'}]},
+            {'type': 'model_output', 'content': [{'type': 'text', 'text': 'visible evidence'}]},
+        ], 'usage': {'total_input_tokens': 12, 'total_output_tokens': 4, 'total_thought_tokens': 3}})
+
+    monkeypatch.setattr(httpx.HTTPTransport, 'handle_request', reply)
+    text = media.understand(Task('summarize', attachments=files))
+    assert 'visible evidence' in text and 'private' not in text
+    health = media.status()['health']
+    assert health['vision']['state'] == 'verified' and health['vision']['checked_at']
+    assert health['image']['state'] == 'untested'
+    usage = media.usage.details()['calls'][0]
+    assert (usage['phase'], usage['input_tokens'], usage['output_tokens']) == ('vision', 12, 7)
+    profile['api_key'] = 'changed'
+    assert media.status()['health']['vision']['state'] == 'untested'
+    profile['enabled'] = False
+    assert media.status()['health']['vision']['state'] == 'disabled'
+    profile.update(enabled=True, base_url='https://example.invalid/v1')
+    with pytest.raises(ValueError, match='endpoint'):
+        media.inspect_files(files, 'summarize')
+    assert len(calls) == 1
+
+
+def test_media_web_gemini_file_check_guard_and_partial_saves(tmp_path, monkeypatch):
+    import httpx
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('PANTHEON_WORKSPACE', str(tmp_path))
+    (tmp_path / 'config').mkdir()
+    (tmp_path / 'config/pantheon.yaml').write_text('pantheon:\n  roles: {}\n')
+    client = TestClient(create_app())
+    choice = {'provider': 'gemini', 'model': 'gemini-4-hydrogen'}
+    resp = client.post('/api/connections/save', json={**choice, 'api_key': 'test-fake-key'})
+    assert resp.status_code == 200
+    statuses = client.post('/api/models/status', json={'overrides': {'athena': choice}}).json()['role_statuses']
+    assert next(r for r in statuses if r['role'] == 'athena')['provider'] == 'gemini'
+    assert client.post('/api/media/settings', json={'audio_model': 'test-audio'}).status_code == 200
+    saved = client.post('/api/media/settings', json={'vision_provider': 'gemini'}).json()
+    assert saved['settings']['audio_model'] == 'test-audio'
+    assert saved['health']['vision']['state'] == 'untested'
+    for invalid in [{'vision_model': 'gemini-nano-banana-3'}, {'vision_provider': []}]:
+        assert client.post('/api/media/settings', json=invalid).status_code == 400
+    file = client.post('/api/media/upload?filename=sample.pdf', content=PDF).json()
+    body = {**choice, 'id': file['id']}
+    calls = []
+
+    def respond(self, request):
+        calls.append(request.url.path)
+        if len(calls) == 1:
+            return httpx.Response(429, json={'error': 'test-fake-key'})
+        return httpx.Response(200, json={'status': 'completed', 'steps': [
+            {'type': 'model_output', 'content': [{'type': 'text', 'text': 'A sample PDF.'}]}]})
+
+    monkeypatch.setattr(httpx.HTTPTransport, 'handle_request', respond)
+    stale = client.post('/api/media/inspect', json={**body, 'provider': 'openai'})
+    assert stale.status_code == 400 and 'changed' in stale.text
+    assert client.post('/api/media/generate', json={**choice, 'prompt': 'test'}).status_code == 400
+    assert not calls
+    error = client.post('/api/media/inspect', json=body)
+    assert error.status_code == 502 and 'quota' in error.text and 'test-fake-key' not in error.text
+    assert client.get('/api/media').json()['health']['vision']['state'] == 'failed'
+    assert client.post('/api/media/inspect', json=body).json()['text'] == 'A sample PDF.'
+    assert client.get('/api/media').json()['health']['vision']['state'] == 'verified'
+    assert len(calls) == 2
