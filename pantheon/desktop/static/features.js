@@ -53,18 +53,182 @@ async function editChannel(item){
 function openIrisSettings(){
   state.cap='media';setView('capabilities');
 }
+const mediaPanels = {
+  image: {title:'Iris · Art studio', save:'Save Iris settings', run:'Generate image', endpoint:'generate',
+    detail:'Create one image from a prompt. Gemini uses the aspect ratio.'},
+  vision: {title:'Images & PDF', save:'Save image & PDF settings', run:'Test with a file', endpoint:'inspect',
+    detail:'Summarize a PNG, JPEG, WebP or PDF without starting a chat. Up to 8 MiB.'},
+  audio: {title:'Audio transcription', save:'Save audio settings', run:'Choose audio to transcribe', endpoint:'transcribe',
+    detail:'Transcribe one WAV, MP3, M4A, MP4 or WebM file with OpenAI. Up to 24 MiB.'},
+};
+const mediaProviderNames={gemini:'Google Gemini',openai:'OpenAI',anthropic:'Anthropic'};
+
 async function loadMedia(target){
-  const value=await api('/api/media');target.append(element('p','',value.note));
-  const form=element('form','feature-form'),settings=value.settings;
-  const provider=formSelect(form,'Images / PDF understanding provider',[['openai','OpenAI'],['anthropic','Anthropic'],['gemini','Google Gemini']],settings.vision_provider),vision=formField(form,'Understanding model',settings.vision_model),imageProvider=formSelect(form,'Iris · Image provider',[['openai','OpenAI'],['gemini','Google Gemini']],settings.image_provider),image=formSelect(form,'Image generation model',[],''),custom=formField(form,'Custom image model ID'),audio=formField(form,'Transcription model (OpenAI)',settings.audio_model);
-  provider.onchange=()=>{vision.value=provider.value===settings.vision_provider ? settings.vision_model : value.vision_defaults[provider.value];};
-  const imageModel=window.irisModelPicker(imageProvider,image,custom,value);
+  const root=element('div','media-studio');
+  target.append(root);
+  const value=await api('/api/media');
+  if(!target.contains(root))return;
+  if(!value.health?.vision || !value.health?.image || !value.health?.audio || !value.image_choices || !value.vision_defaults){
+    root.append(element('p','','Update the Pantheon host to use separate media settings. Your saved models are unchanged.'));
+    return;
+  }
   const connect=element('button','','Manage provider connections');
-  action(connect,openConnections);target.append(connect);
-  const save=element('button','primary','Save media models');form.append(save);form.onsubmit=event=>{event.preventDefault();api('/api/media/settings',{vision_provider:provider.value,vision_model:vision.value,image_provider:imageProvider.value,image_model:imageModel(),audio_model:audio.value}).then(async result=>{Object.assign(settings,result.settings);await refreshSetup();toast('Media models saved.');}).catch(error=>toast(errorText(error)));};target.append(form);
-  const prompt=element('textarea');prompt.rows=3;prompt.placeholder='Describe the image you want to create…';prompt.setAttribute('aria-label','Image prompt');const generate=element('button','','Generate image');action(generate,async()=>{if(!prompt.value.trim())throw new Error('Describe an image first.');if(imageProvider.value!==settings.image_provider||imageModel()!==settings.image_model)throw new Error('Save media models before generating an image.');if(!await confirmChoice('Generate an image?',settings.image_provider+' · '+settings.image_model+' will receive this prompt and use your shared budget.','Generate image'))return;generate.disabled=true;try{const item=await api('/api/media/generate',{prompt:prompt.value});await showMediaOutput(item);}finally{generate.disabled=false;}});target.append(element('h3','','Iris · Art studio'),prompt,generate);
-  const upload=element('button','','Choose audio to transcribe');action(upload,async()=>{const files=await native.pickFiles('audio');for(const file of files){const item=await api('/api/desktop/attachments',file);if(!item.type.startsWith('audio/'))throw new Error('Choose an audio file for transcription.');if(!await confirmChoice('Transcribe audio?','This sends the selected audio to OpenAI and uses your shared budget.','Transcribe'))return;const result=await api('/api/media/transcribe',{id:item.id});const panel=element('div');panel.append(markdown(result.text));const insert=element('button','primary','Use in task draft');action(insert,async()=>{if(!state.selected)await newTask();$('#prompt').value=result.text;await patchSession({draft:result.text});closeDialog('#info-dialog');setView('work');});panel.append(insert);info('Transcription',panel);}});target.append(element('h3','','Audio transcription'),upload);
+  action(connect,openConnections);
+  root.append(element('p','','Save each model separately. Chat and media share provider keys, but each model needs its own test. Saving is free.'),connect);
+  for(const kind of Object.keys(mediaPanels))root.append(mediaPanel(kind,value));
 }
+
+async function refreshMediaConnections(){
+  const root=$('#capability-content .media-studio');
+  if(!root)return;
+  try{
+    const data=await api('/api/media');
+    if(root.isConnected)for(const card of root.querySelectorAll('.media-panel')){
+      card.dispatchEvent(new CustomEvent('media-health',{detail:data}));
+    }
+  }catch{toast('Reopen Media to refresh connection status.');}
+}
+
+function mediaPanel(kind,value){
+  const spec=mediaPanels[kind], card=element('section','media-panel');
+  card.dataset.media=kind;
+  const header=element('div','media-heading'),badge=element('span','health-badge');
+  const fields=element('div','media-fields'), mark=element('span');
+  header.append(mark,element('h3','',spec.title),badge);
+  const saved=element('small','media-saved'), status=element('div','media-notice');
+  status.setAttribute('role','status');
+  const save=element('button','primary',spec.save),run=element('button','',spec.run+' · paid');
+  const controls=element('div','media-controls');
+  card.append(header,saved,fields,save,status,element('p','',spec.detail),controls);
+  const key=kind+'_model', source=kind+'_provider';
+  let baseline=value.settings, health=value.health[kind], busy=false;
+  let provider, model, prompt, size;
+  if(kind==='image'){
+    provider=formSelect(fields,'Iris · Image provider',[['openai','OpenAI'],['gemini','Google Gemini']],baseline.image_provider);
+    const image=formSelect(fields,'Image generation model',[],'');
+    const custom=formField(fields,'Custom image model ID');
+    model=window.irisModelPicker(provider,image,custom,value);
+    prompt=formField(controls,'Image prompt','','textarea');
+    prompt.rows=2;prompt.maxLength=12000;
+    prompt.placeholder='Describe an image to test Iris…';
+    size=formSelect(controls,'Image size',[['1024x1024','Square · 1:1'],['1536x1024','Landscape · 3:2'],['1024x1536','Portrait · 2:3']],'1024x1024');
+  }else if(kind==='vision'){
+    provider=formSelect(fields,'Images / PDF understanding provider',Object.entries(mediaProviderNames),baseline.vision_provider);
+    const vision=formField(fields,'Understanding model',baseline.vision_model);
+    const drafts={...value.vision_defaults};
+    let previous=provider.value;
+    provider.onchange=()=>{
+      drafts[previous]=vision.value;
+      previous=provider.value;
+      vision.value=drafts[previous]||'';
+    };
+    model=()=>vision.value.trim();
+  }else{
+    const audio=formField(fields,'Transcription model (OpenAI)',baseline.audio_model);
+    model=()=>audio.value.trim();
+  }
+  controls.append(run);
+  const choice=()=>({provider:provider?.value||'openai',model:model()});
+  const dirty=()=>model()!==baseline[key] || (provider && provider.value!==baseline[source]);
+  function notice(message='',tone=''){
+    status.textContent=message;
+    status.dataset.tone=tone;
+  }
+  function render(){
+    const changed=dirty(), active=baseline[source]||'openai';
+    const labels={missing:'Key needed',disabled:'Disabled',unsupported:'Unsupported endpoint',untested:'Not tested',failed:'Test failed',expired:'Test expired',verified:'Verified'};
+    mark.replaceChildren(providerMark(choice().provider));
+    badge.dataset.state=changed?'untested':health.state;
+    badge.textContent=changed?'Unsaved':labels[health.state]||'Not tested';
+    saved.textContent='Saved · '+mediaProviderNames[active]+' · '+baseline[key]+
+      (health.checked_at?' · Checked '+new Date(health.checked_at*1000).toLocaleString():'');
+    const blocked=['missing','disabled','unsupported'].includes(health.state);
+    save.disabled=busy||!changed||!model();
+    run.disabled=busy||!!changed||blocked;
+    for(const field of card.querySelectorAll('input,select,textarea'))field.disabled=busy||field.parentElement.hidden;
+    if(busy)return;
+    if(changed)notice(model()?'Save these changes before testing.':'Enter a model ID before saving.');
+    else if(blocked)notice(health.state==='unsupported'?'Use the Google Gemini endpoint for file analysis.':'Set up and enable '+mediaProviderNames[active]+' in provider connections to test this model.');
+    else notice();
+  }
+  card.addEventListener('media-health',({detail})=>{
+    if(busy)return;
+    baseline=detail.settings;
+    health=detail.health[kind];
+    render();
+  });
+  fields.addEventListener('input',event=>{if(event.target.tagName!=='SELECT')render();});
+  fields.addEventListener('change',render);
+  action(save,async()=>{
+    if(busy || !dirty() || !model())return;
+    const changes={[key]:model()};
+    if(provider)changes[source]=provider.value;
+    busy=true;render();notice('Saving settings…');
+    try{
+      const data=await api('/api/media/settings',changes);
+      baseline=data.settings;health=data.health[kind];
+    }catch(error){
+      busy=false;render();notice('Could not save. '+errorText(error),'error');return;
+    }
+    busy=false;render();
+    notice('Saved '+baseline[key]+'. '+(status.textContent||'Other media and chat models are unchanged.'),'success');
+    if(kind==='image')await refreshSetup();
+  });
+  action(run,async()=>{
+    if(busy||dirty()||run.disabled)return;
+    const body=choice();
+    if(prompt && !prompt.value.trim()){
+      notice('Describe the image you want to create.','error');prompt.focus();return;
+    }
+    busy=true;render();
+    let result,problem,refreshFailed=false;
+    try{
+      const file=prompt?null:(await native.pickFiles(kind==='vision'?'inspection':'audio'))[0];
+      if(!prompt&&!file)return;
+      const content=file?'the file “'+file.name+'”':'your image prompt';
+      if(!await confirmChoice(spec.run+'?', 'Send '+content+' to '+mediaProviderNames[body.provider]+' · '+body.model+'? This uses your shared budget and may incur charges. No chat will be started.','Confirm paid request'))return;
+      if(!card.isConnected||state.view!=='capabilities')return;
+      notice('Testing '+body.model+'…');
+      if(file)body.id=(await api('/api/desktop/attachments',file)).id;
+      else Object.assign(body,{prompt:prompt.value.trim(),size:size.value});
+      result=await api('/api/media/'+spec.endpoint,body);
+    }catch(error){
+      problem=errorText(error);
+    }finally{
+      if(result||problem){
+        try{
+          const data=await api('/api/media');
+          baseline=data.settings;health=data.health[kind];
+        }catch{refreshFailed=true;health={state:'untested'};}
+      }
+      busy=false;render();
+    }
+    if(!card.isConnected||state.view!=='capabilities')return;
+    const hint=refreshFailed?' Reopen Media to refresh status.':dirty()?' Settings changed. Review the saved model.':'';
+    if(problem){notice(problem+hint,'error');return;}
+    notice('Test passed · '+body.model+'.'+hint,'success');
+    if(kind==='image')await showMediaOutput(result);
+    else showMediaText(kind,result.text);
+  });
+  render();
+  return card;
+}
+
+function showMediaText(kind,text){
+  const panel=element('div');
+  panel.append(element('div','media-output',text));
+  if(kind==='audio'){
+    const insert=element('button','primary','Use in task draft');
+    action(insert,async()=>{
+      if(!state.selected)await newTask();
+      $('#prompt').value=text;await patchSession({draft:text});
+      closeDialog('#info-dialog');setView('work');
+    });
+    panel.append(insert);
+  }
+  info(kind==='vision'?'File summary':'Transcription',panel);
+}
+
 async function showMediaOutput(item){const panel=element('div');if(item.type.startsWith('image/')){const image=element('img','generated-media');image.alt='Generated image';image.src=await native.mediaFile(item.id,false);panel.append(image);}const save=element('button','primary','Save output…');action(save,()=>native.mediaFile(item.id,true));panel.append(save);info('Generated output',panel);}
 
 async function resolveDraftConflict(id){
@@ -82,7 +246,7 @@ async function manageConnection(){
   const provider=providerChoice(),refs=await api('/api/connections/'+provider.id+'/references'),panel=element('div');
   panel.append(element('p','','Saved roles: '+(refs.saved_roles.join(', ')||'none')),element('p','','Conversations using this provider: '+refs.chats.length),element('p','','Media references: '+(refs.media.join(', ')||'none')),element('p','','Assignments are kept. Disabled or removed connections cannot run until configured again.'));
   const erase=formCheck(panel,'Also delete the saved API key when removing',false),toggle=element('button','',provider.enabled?'Disable connection':'Enable connection'),remove=element('button','','Remove saved connection');
-  const change=async actionName=>{state.setup=await api('/api/connections/'+provider.id+'/manage',{action:actionName,acknowledge_references:true,delete_saved_key:actionName==='remove'&&erase.checked});closeDialog('#info-dialog');renderConnectionSummary();fillProvider();};
+  const change=async actionName=>{state.setup=await api('/api/connections/'+provider.id+'/manage',{action:actionName,acknowledge_references:true,delete_saved_key:actionName==='remove'&&erase.checked});closeDialog('#info-dialog');renderConnectionSummary();fillProvider();await refreshMediaConnections();};
   action(toggle,()=>change(provider.enabled?'disable':'enable'));action(remove,()=>change('remove'));panel.append(toggle,remove);info('Manage '+provider.label,panel);
 }
 async function editToolPolicies(item){

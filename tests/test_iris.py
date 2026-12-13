@@ -237,3 +237,17 @@ def test_missing_provider_does_not_claim_success(tmp_path, monkeypatch):
     result = TestClient(create_app()).post('/api/ask', json={'role': 'iris', 'task': 'a temple'}).json()
     assert not result['success'] and 'Media' in result['content']
     assert '/api/media/' not in result['content']
+
+
+@pytest.mark.parametrize('old_model', ['gemini-2.5-flash-image', 'custom-art-2025'])
+def test_partial_media_saves_preserve_legacy_workspace(tmp_path, old_model):
+    media = WorkspaceServices(DataPaths.for_workspace(tmp_path)).media
+    legacy = {'image_provider': 'gemini', 'image_model': old_model, 'vision_provider': 'anthropic',
+              'vision_model': 'custom-reader', 'audio_model': 'custom-transcriber'}
+    media.services.readiness.set_preference('media_settings', legacy)
+    assert media.status()['settings'] == legacy
+    assert media.save_settings({'audio_model': 'other-audio'})['settings'] == {**legacy, 'audio_model': 'other-audio'}
+    media.save_settings({'image_provider': 'openai'})
+    result = media.save_settings({'image_provider': 'gemini'})
+    assert result['settings'] == {**legacy, 'audio_model': 'other-audio'}
+    assert result['image_models']['gemini'] == old_model

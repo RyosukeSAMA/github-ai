@@ -111,6 +111,10 @@ npm run build --prefix desktop
 npm run package --prefix desktop
 ```
 
+In **Capabilities → Media**, save Iris, image/PDF analysis and transcription separately. A verified chat connection does not verify the media models. A media check sends one prompt or file to the selected provider after confirmation and can incur charges. Use **Manage provider connections** to add a key or enable a provider. Existing workspaces keep their saved model IDs.
+
+Run `node desktop/test/media-ui-smoke.cjs` with the same executable and interpreter options as the native tests. It uses a loopback fixture to check cancellation, failed requests, file summaries, transcription, image previews and saved status without creating a chat.
+
 Set `PANTHEON_DESKTOP_PYTHON` to your development interpreter for `npm start --prefix desktop`. For the isolated native smoke test, use `DEBUG=pw:browser node desktop/test/native-smoke.cjs` (on PowerShell set `$env:DEBUG = "pw:browser"` first); optionally set `PANTHEON_TEST_EXECUTABLE` to the packaged executable. The test creates its own project and profile and calls a localhost model stub. It does not use saved user keys, contact paid models, send messages or modify the user's installed service. `npm run test:providers --prefix desktop` checks provider marks, searchable/keyboard model menus, custom IDs, single/mixed assignment, cancel retention and light/dark/narrow layouts in another isolated project; it saves dummy connections without requesting API tests, model refresh or task runs. Screenshots and its report are written to `dist/provider-ui-evidence`.
 
 See `.github/workflows/desktop.yml` for the three-platform build, package and smoke-test pipeline. Passing a local macOS run does not establish Windows/Linux native acceptance or real provider/channel access. See [verification](verification.md) for the actual evidence and remaining validation.

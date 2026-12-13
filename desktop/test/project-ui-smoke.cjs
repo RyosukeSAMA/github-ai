@@ -75,10 +75,23 @@ async function main(){
     progress.stage('Web continuation, dark garden and responsive project controls');
     await web.getByRole('button',{name:'Refresh state',exact:true}).click();await expect(web.locator('#project-entry-list')).not.toContainText('Use cobalt blue');await web.locator('#project-continue-intent').fill('Continue with an accessibility review');await web.locator('#project-continue-prepare').click();await expect(web.locator('#input')).toHaveValue('Continue with an accessibility review');assert.equal(calls.length,2);
     await fs.writeFile(path.join(project,'index.html'),'<h1>Second external edit</h1>');await web.locator('.god-row[data-role="hephaestus"]').click();await web.locator('#send-btn').click();await expect(web.locator('#input')).toHaveValue('Continue with an accessibility review');await expect(web.locator('#composer-status')).toContainText('Project state or tracked files changed');assert.equal(calls.length,2);
-    await web.locator('#project-overview-open').click();await web.locator('#project-review-draft').click();await expect(web.locator('#project-overview-dialog')).not.toBeVisible();await web.locator('#send-btn').click();await expect.poll(()=>calls.length).toBe(3);await expect(web.locator('#send-btn')).not.toHaveClass(/is-stopping/);assert.doesNotMatch(JSON.stringify(calls[2]),/Use cobalt blue|Use forest green|Candidate neon pink/);
+    await web.locator('#project-overview-open').click();await web.locator('#project-review-draft').click();await expect(web.locator('#project-overview-dialog')).not.toBeVisible();await web.locator('#send-btn').click();
+    // Wait for this Web reply, including startup of the packaged provider client,
+    // before counting calls. A request reaching the fixture is not a completed turn.
+    await expect(web.locator('#chat')).toContainText('Pricing page prepared.',{timeout:45000});
+    await expect(web.locator('#send-btn')).not.toHaveClass(/is-stopping/);
+    assert.equal(calls.length,3);
+    assert.doesNotMatch(JSON.stringify(calls[2]),/Use cobalt blue|Use forest green|Candidate neon pink/);
     await web.locator('#project-overview-open').click();await web.setViewportSize({width:760,height:800});await shot(web,'web-project-narrow');assert.ok(await web.locator('#project-overview-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth));await web.locator('#project-overview-dialog').getByRole('button',{name:'Done',exact:true}).click();
     await page.locator('#theme-toggle').click();await page.locator('#project-overview-open').click();await shot(page,'desktop-project-dark');await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(820,720));await shot(page,'desktop-project-narrow');assert.ok(await page.locator('#project-overview-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth));await expect(page.locator('#project-overview-dialog').getByRole('button',{name:'Done',exact:true})).toBeInViewport();assert.deepEqual(errors,[]);
     await app.close();assert.equal(child.exitCode,0);progress.finish(true);await fs.writeFile(path.join(evidence,'result.json'),JSON.stringify({passed:true,packaged:!!process.env.PANTHEON_TEST_EXECUTABLE,page_errors:errors,paid_api_calls:0,fixture_model_requests:calls.length,checks:['shared Desktop and Web project state','candidate excluded from confirmed context','new task retains original unsent draft','explicit saved output registered','external file change invalidates reviewed continuation before charge','concurrent edits retain local text and expose latest state','correction and deletion propagate to new dispatch','Web prepares a new chat without sending and preserves stale drafts before dispatch','dark/light/narrow project dialog']},null,2));console.log('PROJECT_UI_PASS: shared state, guarded continuation and corrections; zero paid APIs');
-  }catch(error){await shot(page,'failure');console.error('PROJECT_FEEDBACK: '+await page.locator('#project-feedback-status').textContent());throw error;}finally{await browser?.close().catch(()=>{});if(child.exitCode===null)await app.close().catch(()=>child.kill('SIGKILL'));provider.closeAllConnections();await new Promise(r=>provider.close(r));progress.finish(false);}
+  }catch(error){
+    if(errors.length)console.error('Project page errors',errors);
+    const web=app.windows().find(win=>win!==page);
+    if(web&&!web.isClosed()){
+      await shot(web,'web-failure').catch(()=>{});
+      console.error('Web composer status',await web.locator('#composer-status').textContent({timeout:1000}).catch(()=>'unavailable'));
+    }
+    await shot(page,'failure');console.error('PROJECT_FEEDBACK: '+await page.locator('#project-feedback-status').textContent());throw error;}finally{await browser?.close().catch(()=>{});if(child.exitCode===null)await app.close().catch(()=>child.kill('SIGKILL'));provider.closeAllConnections();await new Promise(r=>provider.close(r));progress.finish(false);}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

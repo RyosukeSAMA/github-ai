@@ -625,11 +625,12 @@ async function connectionAction({button,target,pending,label,request,complete,fa
 }
 async function saveConnection() {
   if(!$('#connection-form').reportValidity())return;
-  await connectionAction({button:'#save-connection',target:'#connection-message',pending:'Saving connection…',label:'Saving…',failure:'Connection could not be saved',request:body=>api('/api/connections/save',body),complete:(value,body)=>{
+  await connectionAction({button:'#save-connection',target:'#connection-message',pending:'Saving connection…',label:'Saving…',failure:'Connection could not be saved',request:body=>api('/api/connections/save',body),complete:async(value,body)=>{
     state.setup=value;state.connectionDirty=false;$('#api-key').value='';state.keyEditing=!providerChoice()?.key_configured;renderSavedKey();rememberSavedConnection();renderConnectionSummary();
     $('#defaults-feedback').hidden=true;if(connectionIsDefault(body))defaultStatus(body,false,false);
     if($('#api-feedback').dataset.state==='success')$('#api-feedback .operation-status-content p').textContent='The saved connection responded successfully.';
     connectionStatus('#connection-message','success','Connection saved','Next, choose how to use this connection in step 2. Saving did not change existing role assignments.',[connectionCaption(body),body.credential_storage==='system'?'System credential storage':'Private local .env']);
+    await refreshMediaConnections();
   }});
 }
 async function testConnection() {
@@ -637,7 +638,7 @@ async function testConnection() {
   if(!await confirmChoice('Test provider access?','This sends a small request to the selected provider and can incur usage.','Test API'))return;
   await connectionAction({button:'#test-api',target:'#api-feedback',pending:'Testing API…',label:'Testing…',failure:'API test could not complete',request:body=>api('/api/setup/test',body),complete:(value,body)=>{
     state.setup=value;if(!state.connectionDirty)state.connectionSavedHealth=providerChoice()?.api_health;renderConnectionSummary();
-    connectionStatus('#api-feedback',value.ok?'success':value.tested?'error':'attention',value.ok?'API verified':value.tested?'API test failed':'API test did not run',value.ok?(state.connectionDirty||!providerChoice()?.connection_saved?'The selected model responded successfully. Next, save your connection to unlock step 2.':'The saved connection responded successfully. Choose how to use it in step 2.'):value.problem||'Check the API key, model and base URL, then try again.',[connectionCaption({...body,provider:value.tested_provider||body.provider,model:value.tested_model||body.model}),...(value.ok&&Number.isFinite(value.duration_ms)?['Response time · '+value.duration_ms+' ms']:[])]);
+    connectionStatus('#api-feedback',value.ok?'success':value.tested?'error':'attention',value.ok?'API verified':value.tested?'API test failed':'API test did not run',value.ok?(state.connectionDirty||!providerChoice()?.connection_saved?'The selected model responded successfully. Next, save your connection to unlock step 2.':'The saved connection responded successfully. Choose how to use it in step 2.'):value.problem||'Check the API key, model and base URL, then try again.',[connectionCaption({...body,provider:value.tested_provider||body.provider,model:value.tested_model||body.model}),...(value.ok&&body.provider==='gemini'?['Chat verified. Check Iris and image/PDF access separately in Capabilities → Media.']:[]),...(value.ok&&Number.isFinite(value.duration_ms)?['Response time · '+value.duration_ms+' ms']:[])]);
   }});
 }
 async function refreshConnectionModels() {

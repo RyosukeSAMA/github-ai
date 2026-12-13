@@ -175,3 +175,25 @@
 .app[data-layout=focus]{grid-template-columns:minmax(0,1fr)}
 .app[data-layout=focus]>.sidebar,.app[data-layout=focus]>.inspector{display:none}
 .app[data-layout=focus][data-surface=work].show-inspector:not(.welcome-state)>.inspector{display:flex;position:fixed;right:0;top:46px;bottom:0;width:min(var(--context-width),calc(100vw - 24px));z-index:4;box-shadow:-12px 0 35px color-mix(in srgb,var(--ink) 10%,transparent)}
+
+/* One saved selection, capability check and paid action per panel. */
+.media-studio{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:14px;max-width:780px}
+.media-studio p,.media-studio h3{margin:0}
+.media-studio p,.media-saved,.media-notice{color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.media-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.media-panel>button{justify-self:start}
+.media-heading,.media-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.media-heading h3{font-size:16px}
+.media-heading .health-badge{margin-left:auto;color:var(--muted);border-radius:20px;background:var(--panel);padding:4px 9px;font-size:12px}
+.media-heading [data-state=verified],.media-notice[data-tone=success]{color:var(--green)}
+.media-heading [data-state=failed],.media-notice[data-tone=error]{color:var(--red)}
+.media-notice:empty{display:none}
+.media-notice:not(:empty){border-left:3px solid currentColor;padding:8px 10px;background:var(--panel);border-radius:4px}
+.media-panel>p{padding-top:12px;border-top:1px solid var(--line)}
+.media-fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.media-fields>:nth-child(3){grid-column:1/-1}
+.media-panel .field{display:grid;gap:6px;min-width:0;margin:0}
+.media-panel :is(input,select,textarea){width:100%;min-width:0}
+.media-controls{align-items:flex-end}
+.media-controls .field:first-child{flex:1 0 100%}
+.media-output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin-bottom:16px}

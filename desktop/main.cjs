@@ -171,12 +171,13 @@ function installIPC() {
     const temporary=new OfflineWorkspace({directory:path.join(offlineRoot(),id),identity:{origin:selected.origin,username:selected.username,workspace:''}});const saved=JSON.parse(await fs.readFile(path.join(temporary.directory,'workspace.json'),'utf8'));if(saved.info?.workspace!==saved.identity.workspace)throw new Error('Offline workspace identity does not match.');
     const backend=new Backend(coreCommand());Object.assign(backend,{remote:true,owned:false,offlineOnly:true,base:remoteURLForCache(saved.identity.origin),username:saved.identity.username,workspace:saved.identity.workspace,info:saved.info});context.backend=backend;const store=await offlineFor(backend);store.offline=true;store.changed();return publicInfo(context);
   });
-  ipcMain.handle('desktop:files',async(event,kind='vision')=>{if(!['vision','audio'].includes(kind))throw new Error('Choose images/PDF or audio.');
+  ipcMain.handle('desktop:files',async(event,kind='vision')=>{if(!['vision','inspection','audio'].includes(kind))throw new Error('Choose images/PDF or audio.');
     const context=senderContext(event);
-    const result=await dialog.showOpenDialog(context.win,{properties:['openFile','multiSelections'],filters:[{name:kind==='audio'?'Audio':'Images and PDF',extensions:kind==='audio'?['mp3','wav','m4a','ogg']:['png','jpg','jpeg','webp','pdf']} ]});
+    const result=await dialog.showOpenDialog(context.win,{properties:kind==='vision'?['openFile','multiSelections']:['openFile'],filters:[{name:kind==='audio'?'Audio':'Images and PDF',extensions:kind==='audio'?['mp3','wav','m4a','mp4','webm']:['png','jpg','jpeg','webp','pdf']} ]});
     const items=[];
     for(const file of result.filePaths.slice(0,5)){
-      const stat=await fs.stat(file);if(stat.size>20*1024*1024)throw new Error('Attachments must be 20 MB or smaller.');
+      const limit=kind==='audio'?24:8;
+      const stat=await fs.stat(file);if(stat.size>limit*1024*1024)throw new Error('Choose a file of '+limit+' MiB or less.');
       items.push({name:path.basename(file),data:(await fs.readFile(file)).toString('base64')});
     }
     return items;
