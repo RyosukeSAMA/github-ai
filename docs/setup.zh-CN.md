@@ -173,7 +173,6 @@ py -3.12 --version
    cd ~
    git clone https://github.com/RyosukeSAMA/github-ai.git
    cd github-ai
-   if [ ! -f pantheon/roles/iris.py ]; then git switch codex/gemini-provider; fi
    ```
 
 2. 创建独立 Python 环境。

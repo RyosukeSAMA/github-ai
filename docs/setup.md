@@ -173,7 +173,6 @@ This manual source path applies to macOS, Ubuntu and WSL. One-line installer use
    cd ~
    git clone https://github.com/RyosukeSAMA/github-ai.git
    cd github-ai
-   if [ ! -f pantheon/roles/iris.py ]; then git switch codex/gemini-provider; fi
    ```
 
 2. Create an isolated Python environment.

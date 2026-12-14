@@ -165,7 +165,6 @@ Run these commands in Terminal (or the Ubuntu window on Windows):
 cd ~
 git clone https://github.com/RyosukeSAMA/github-ai.git
 cd github-ai
-if [ ! -f pantheon/roles/iris.py ]; then git switch codex/gemini-provider; fi
 ```
 
 On **macOS**, create the environment with:

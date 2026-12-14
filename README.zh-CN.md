@@ -164,7 +164,6 @@ git --version
 cd ~
 git clone https://github.com/RyosukeSAMA/github-ai.git
 cd github-ai
-if [ ! -f pantheon/roles/iris.py ]; then git switch codex/gemini-provider; fi
 ```
 
 **macOS** 用户执行：

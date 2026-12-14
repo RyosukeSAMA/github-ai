@@ -245,13 +245,18 @@ def test_desktop_iris_generates_one_retrievable_image(desktop, monkeypatch):
     response = client.post(url + '/runs', json={'expected_version': changed['desktop_version'],
                            'prompt': 'a lake at dawn', 'request_id': 'iris-unique-123'})
     assert response.status_code == 200, response.text
+    run_id = response.json()['id']
+    # Poll on the desktop API's event loop. A direct DB read from the test
+    # thread can see completion before the reply has been written to the session.
     for _ in range(200):
-        run = runtime.run(response.json()['id'])
+        run = client.get(f'/api/desktop/runs/{run_id}/events').raise_for_status().json()['run']
         if run['status'] not in ('running', 'queued'):
             break
         time.sleep(.01)
     assert run['status'] == 'completed', run
     assert calls == ['a lake at dawn']
-    text = runtime.session(session['id'])['messages'][-1]['text']
+    reply = client.get(url).raise_for_status().json()['messages'][-1]
+    assert reply['role'] == 'assistant' and reply['runId'] == run_id
+    text = reply['text']
     assert text.startswith('![Generated image]')
     assert client.get(text.split('(')[1].split(')')[0]).content == b'fixture-image'
