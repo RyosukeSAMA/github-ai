@@ -4,16 +4,16 @@ This document explains how Pantheon works under the hood. If you just want to us
 
 ## High-level design
 
-Pantheon is built around three layers:
+The clients share one core for coordination and specialist work.
 
 ```
 ┌────────────────────────────────────────────────────┐
-│              Interaction layer (3 entry points)     │
-│   CLI  │   Web UI (FastAPI + HTML)   │  Python SDK  │
+│                 Interaction layer                  │
+│     Desktop    │   Web UI   │   CLI   │ Python SDK │
 └───────────────┬──────────────────────────┬──────────┘
-                │ both call the same...    │
-        ┌───────▼─────────────────────────▼──────┐
-        │      Pantheon facade (core/pantheon.py) │
+                │  shared workspace core   │
+        ┌───────▼──────────────────────────▼──────┐
+        │     Pantheon facade (core/pantheon.py)  │
         └───────┬─────────────────────────────────┘
                 │
         ┌───────▼─────────────────────────────────┐
@@ -32,17 +32,15 @@ Pantheon is built around three layers:
                 │
    ┌────────────┼────────────┬────────────┬────────────┐
    ▼            ▼            ▼            ▼            ▼
- Hephaestus   Athena       Apollo      Chronos      ... your roles
-   │            │            │            │
-   └────────────┴────────────┴────────────┘
-                │
-        ┌───────▼─────────────────────────────────┐
-        │   LLM adapter layer (llm/)               │
-        │   OpenAI / Anthropic / Ollama / ...      │
-        └─────────────────────────────────────────┘
+ Hephaestus   Athena       Apollo        Iris       Chronos
+   │            │            │            │            │
+   └────────────┼────────────┘            │            │
+                ▼                         ▼            ▼
+          Chat providers             MediaService   Scheduler
+          including Gemini           Image model    Local jobs
 ```
 
-The three entry points (CLI / Web / SDK) all call the **same `Pantheon.ask()` method**, so core capabilities and state are shared across entry points. This is deliberate: the Web UI and CLI are thin wrappers over the SDK.
+Desktop, Web, CLI and the Python SDK share the same workspace services. Dispatched tasks go through Hermes. Media settings and individual capability checks can also use the media service directly, without creating a conversation.
 
 ## Request lifecycle
 
@@ -74,7 +72,7 @@ When a user calls `p.ask("write a Python decorator")`:
      that supplied the incoming work.
 
 5. **Role execution** (`pantheon/roles/<name>.py`):
-   - Each role's `run(task, context)` method formats the prompt with its own `system_prompt` and calls its LLM client.
+   - Chat specialists use role-specific prompts and LLM clients. [Iris](roles/iris.md) returns a structured image request for Hermes to execute. Chronos schedules local jobs.
 
 6. **Summarization** (multi mode only): The Router's `summarize()` is called with all step results, producing a coherent final answer.
 
@@ -94,7 +92,7 @@ When a user calls `p.ask("write a Python decorator")`:
 
 ### Why allow per-role models?
 
-Each role can use a separately configured provider/model. Directory discovery updates selectable models without switching existing conversations or defaults. Actual API checks are explicit and bound to credentials, model and endpoint. Chronos uses no LLM for deterministic scheduling.
+Hermes, Hephaestus, Athena and Apollo each have a chat model. Iris uses a workspace image model configured independently in Media. Directory discovery updates selectable models without switching existing conversations or defaults. Actual API checks are explicit and bound to credentials, model and endpoint. Chronos uses no LLM for deterministic scheduling.
 
 ## Shared runtime and recovery
 
@@ -102,19 +100,20 @@ Each role can use a separately configured provider/model. Directory discovery up
 
 `TaskStore` persists the root request, attachment IDs and interpreted context, plan, complete step results and attempted external effects. Resume claims the failed task atomically, reuses successful steps and refuses unreviewed uncertain external effects. Full results are separate private JSON artifacts; lists/details can return marked excerpts.
 
-`MediaService` validates bounded inputs, stores private UUID artifacts and calls OpenAI Responses/Images/Audio or Anthropic Messages. Media reservations use explicit per-request estimates rather than pricing base64 as text. Apollo can create one real image and records that effect before sending.
+`MediaService` validates bounded inputs, stores private UUID artifacts and checks access separately for file analysis (Gemini, OpenAI or Anthropic), image generation (Gemini or OpenAI) and audio transcription (OpenAI). Media reservations use per-request estimates.
+
+Hermes offers Iris to the planner only when the current request indicates image generation. Explicit Iris mode accepts a bare visual brief. A successful Apollo step can supply a brief to Iris. Hermes records the generation attempt before sending it and prevents a second render within the task.
 
 `ChannelStore` verifies platform callbacks before parsing tasks, enforces identity/destination allowlists and atomically queues unique event IDs. Web acknowledges immediately and a single workspace worker invokes the shared runtime. Delivery is one attempt; uncertain replies are not automatically repeated. Backups disable adapters and convert pending events to interrupted state.
 
-### Why three interfaces?
+### Which interface should I use?
 
 | User | Prefers |
 |------|---------|
+| Local project work with a native file picker | Desktop |
 | Sysadmin / power user | CLI |
 | Casual user / demo | Web UI |
 | Developer building on top | Python SDK |
-
-All three share the same `Pantheon.ask()` so there's one source of truth.
 
 ## Key classes
 
@@ -129,7 +128,7 @@ All three share the same `Pantheon.ask()` so there's one source of truth.
 | `Task` / `TaskResult` / `Plan` / `AgentMessage` | `core/base.py` | Task, plan, result, and collaboration contracts |
 | `SkillStore` | `core/extensions.py` | Built-in/local SKILL.md registry and role matching |
 | `BaseLLMClient` (ABC) | `llm/base.py` | LLM provider interface |
-| `OpenAIClient` / `AnthropicClient` / `OllamaClient` | `llm/` | Provider implementations |
+| `OpenAIClient` / `GeminiClient` / `AnthropicClient` / `OllamaClient` | `llm/` | Provider implementations |
 
 ## Adding a new role
 

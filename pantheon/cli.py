@@ -26,6 +26,7 @@ from pantheon.core.hermes import ExecutionStoppedError
 from pantheon.core.pantheon import Pantheon
 from pantheon.core.results import result_exit_code, result_payload
 from pantheon.media_cli import media_app
+from pantheon.roles import register_default_roles
 
 app = typer.Typer(
     name="pantheon",
@@ -108,7 +109,7 @@ def _brand_header(
                 Text(""),
             )
             grid.add_row(
-                Text("ATHENA  •  HEPHAESTUS  •  APOLLO  •  CHRONOS", style=MUTED_COLOR),
+                Text(" • ".join(name.upper() for name in register_default_roles()), style=MUTED_COLOR),
                 Text(""),
             )
     else:

@@ -1,6 +1,12 @@
 # Desktop beta verification
 
-Current source is **0.5.0-beta.22 local preview**, verified November 9, 2026. The beta.22 record below states the checks completed for this source. Current instructions are in [downloads and recovery](downloads.md). Versioned paragraphs below are historical records, not claims that the newest source is already published.
+## 0.5.0-beta.26 · Iris and media checks
+
+The Apple Silicon package passed all 11 packaged suites using isolated projects and local provider fixtures. These cover the [six-role workbench](../docs/desktop/iris-council.png), [media settings](../docs/desktop/iris-media.png), consent, cancellation, file analysis, image previews and audio transcription. No paid provider was tested. The DMG and ad hoc signature passed local verification. This record does not establish notarization or the availability of release assets on other platforms.
+
+See [downloads and recovery](downloads.md) for published installers. The records below describe earlier builds.
+
+## Previous builds
 
 Validation date: 2026-10-21 (Asia/Singapore). Desktop package version: `0.5.0-beta.1`; shared core source is based on `v0.4.0` with the new bridge. These are separate from the already-installed stable Web/CLI service.
 

@@ -17,11 +17,15 @@ macOS Intel, Windows ARM64 and Linux ARM64 installers are not currently publishe
 
 For macOS, **Apple menu → About This Mac** shows the chip. On Windows, **Settings → System → About → System type** shows the CPU architecture. On Linux, `uname -m` should show `x86_64` for these Linux builds.
 
+## Finding Iris
+
+The [beta.26 source](README.md) includes Iris. Check the version of the actual release asset before downloading. Earlier builds can have a different set of roles. In a compatible build, choose **Capabilities → Media → Iris · Art studio** to select the image provider. [Image setup and costs](../docs/roles/iris.md)
+
 ## Continue a project in beta.22
 
 Use **Project overview** to keep decisions, output files and next steps. For a small static website, **Delivery checks** records what was observed in a real browser before you accept the result. Follow the [website workflow](delivery-checks.md) or [three-session trial guide](website-trial.md).
 
-A separately installed stable Web/CLI service stays on its own version. To try the beta workflows in standalone Web/CLI, use the beta.22 source and follow the [checker setup](delivery-checks.md#browser-availability).
+A separately installed stable Web/CLI service stays on its own version. To try the beta workflows in standalone Web/CLI, use the current source and follow the [checker setup](delivery-checks.md#browser-availability).
 
 ## Start your first task
 

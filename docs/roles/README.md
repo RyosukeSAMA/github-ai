@@ -1,20 +1,16 @@
-# The Gods of Pantheon
+# The six gods of Pantheon
 
-This directory contains detailed profiles for each role (god) in Pantheon.
+Hermes coordinates five specialists. Use **Auto** to delegate a task or choose the specialist who produces the result you need.
 
-## The Pantheon
+| Role | When to choose it | Configuration |
+| --- | --- | --- |
+| [Hermes](hermes.md) | Plan a project, coordinate work and summarize results | Chat model |
+| [Hephaestus](hephaestus.md) | Build a feature, refactor code or fix a bug | Chat model |
+| [Athena](athena.md) | Compare options, check claims and summarize sources | Chat model |
+| [Apollo](apollo.md) | Write copy, storyboards and image prompts | Chat model |
+| [Iris](iris.md) | Turn a visual brief into an image file | Gemini or OpenAI image model in Media |
+| [Chronos](chronos.md) | Schedule one-time and recurring tasks | Local scheduler |
 
-| God | Domain | Default Model |
-|-----|--------|---------------|
-| 📨 [Hermes](hermes.md) | Orchestration, planning, summarization | Claude Opus 4.8 |
-| 🔨 [Hephaestus](hephaestus.md) | Code writing and refactoring | Claude Sonnet 4.6 |
-| 🦉 [Athena](athena.md) | Research and information synthesis | GPT-5.5 |
-| 🎵 [Apollo](apollo.md) | Creative content, images, audio | GPT-5.4 mini |
-| ⏰ [Chronos](chronos.md) | Scheduling and time-based tasks | (no LLM) |
+The four chat roles can share a provider or use different models. [Iris](iris.md) has a separate workspace setting. Chronos can schedule a task without a model, though the task itself may use one.
 
-Each profile describes:
-- **Personality** — how the role "thinks"
-- **Powers** — what the role is good at
-- **Limits** — what the role won't do
-- **System prompt** — the actual prompt given to the underlying LLM
-- **Configuration** — how to customize it
+For example, ask Apollo to draft a cover concept for a travel guide. Review the wording, then send the approved brief to Iris to create the illustration. Image generation may incur charges.

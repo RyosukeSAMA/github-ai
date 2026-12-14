@@ -41,6 +41,7 @@ def test_council_header_uses_large_temple_on_wide_terminals(monkeypatch) -> None
     output = stream.getvalue()
     assert "__||_|__|__|__|_||__" in output
     assert "PANTHEON  COUNCIL" in output
+    assert "HEPHAESTUS • ATHENA • APOLLO • IRIS • CHRONOS" in output
 
 
 def test_council_header_keeps_large_temple_at_standard_width(monkeypatch) -> None:

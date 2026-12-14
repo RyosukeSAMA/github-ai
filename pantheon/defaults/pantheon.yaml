@@ -9,6 +9,7 @@
 #   🔨 Hephaestus (code)      → Anthropic Claude Sonnet 4.6 (balanced code)
 #   🦉 Athena (research)      → OpenAI GPT-5.5 (broad knowledge)
 #   🎵 Apollo (creative)      → OpenAI GPT-5.4 mini (drafting / creative text)
+#   🌈 Iris (illustration)    → Gemini or OpenAI image model in Media
 #   ⏰ Chronos (scheduler)    → (no LLM needed)
 #
 # ⚠️  This is a DEMO configuration. To actually run Pantheon you need to:
@@ -55,7 +56,7 @@ pantheon:
     max_tokens: 4096
 
   # --------------------------------------------------------------------------
-  # The five gods. Each has its own model + provider.
+  # Five specialists work with Hermes. Iris uses Media and Chronos runs locally.
   # --------------------------------------------------------------------------
   roles:
     hephaestus:

@@ -1,6 +1,6 @@
 # Pantheon Desktop：原生 Beta 与交互设计
 
-当前源代码版本为 **0.5.0-beta.22**；下载以 [GitHub Release 的实际附件](https://github.com/RyosukeSAMA/github-ai/releases)为准。安装、系统/CPU、升级及备份恢复见[桌面端下载指引](../../desktop/downloads.md)。本页后半部分为历史设计原型，不能用作当前安装版操作说明。
+当前源代码版本为 **0.5.0-beta.26**。下载以 [GitHub Release 的实际附件](https://github.com/RyosukeSAMA/github-ai/releases)为准。安装、系统/CPU、升级及备份恢复见[桌面端下载指引](../../desktop/downloads.md)。本页后半部分为历史设计原型，不能用作当前安装版操作说明。
 
 原生 Beta 已在 `desktop/` 实现，使用 Electron 界面和内置 Python 核心，独立于本目录的浏览器原型。启动、构建、数据路径、远程连接和验证边界见[原生客户端说明](../../desktop/README.md)与[验证记录](../../desktop/verification.md)。
 
@@ -8,13 +8,19 @@
 
 当前原生客户端采用有花的植物水彩浅色与月光花园暗色，使用较小的水彩角色头像；浅色发送按钮为绿色，暗色为紫色。任务发送、完成及重新打开后，对话、成果、活动和变更页面继续保留对应花园，花园连贯地铺在主区域，对话外围没有整块底板；普通文字使用边缘渐隐的局部衬底，代码和表格保留独立实色卡片。以下是安装包运行截图，背景插画、资源来源与生成提示见[水彩主题说明](botanical-art.md)。后文的蓝灰色截图属于保留的早期浏览器原型。
 
+**beta.26 新增绘图女神 Iris**。在 **Models & connections** 保存 Gemini 或 OpenAI 连接，在 **Capabilities → Media** 单独指定绘图模型。Apollo 负责构思和提示词，Iris 根据确认的描述生成图片。[查看媒体设置截图](iris-media.png) · [配置和收费说明](../workflows.zh-CN.md)
+
+![beta.26 的六位角色，当前选中 Iris](iris-council.png)
+
+以下为早期版本的主题与布局记录。
+
 ![原生 Beta 植物水彩浅色](conversation-start-light.png)
 
 ![原生 Beta 月光花园暗色](conversation-start-dark.png)
 
 专注布局现在会收起左侧导航和右侧上下文，让任务区占满窗口宽度。顶部保留 Focus 状态和退出按钮；可临时打开上下文抽屉，使用命令菜单浏览项目或切换任务。见[浅色专注布局](focus-light.png)与[暗色专注布局](focus-dark.png)。
 
-当前 beta.12 去掉对话区外层的大面板，让风景连贯显示；用户消息使用小气泡，回复文字只在局部加柔和衬底，标签与输入框悬浮在画布上。顶部标题与状态保持一行，角色信息按需展开，右侧上下文默认收起。新任务页仍保留完整花园与五神头像。背景沿用原先选定的水彩资源。安装包实际截图：[新任务页](conversation-start-light.png)、[浅色对话页](canvas-light.png)、[暗色对话页](canvas-dark.png)、[成果阅读](canvas-result.png)、[连接设置](refined-connections.png)、[桌面偏好](refined-preferences.png)。内容来自隔离的本地测试服务。
+beta.12 去掉对话区外层的大面板，让风景连贯显示；用户消息使用小气泡，回复文字只在局部加柔和衬底，标签与输入框悬浮在画布上。顶部标题与状态保持一行，角色信息按需展开，右侧上下文默认收起。该版新任务页保留完整花园和当时的五个头像。背景沿用原先选定的水彩资源。安装包实际截图：[新任务页](conversation-start-light.png)、[浅色对话页](canvas-light.png)、[暗色对话页](canvas-dark.png)、[成果阅读](canvas-result.png)、[连接设置](refined-connections.png)、[桌面偏好](refined-preferences.png)。内容来自隔离的本地测试服务。
 
 连接设置在 beta.14 中保留两步引导，并用圆点遮罩和 Saved 标记显示已有密钥；Change 才进入替换，取消时保留原密钥与其他编辑。单纯保存后可继续添加多家供应商，Done 可结束；应用新任务默认模型或当前任务模型成功后，配置窗口自动关闭，主界面显示注明生效范围的绿色确认。见[密钥已保存](saved-key-light.png)、[暗色设置](saved-key-dark.png)与[完成确认](setup-complete-light.png)。
 

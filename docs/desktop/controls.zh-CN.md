@@ -1,6 +1,6 @@
 # Pantheon Desktop：按钮与功能说明
 
-对应本地 **0.5.0-beta.20**，核对日期：2026-11-05（Asia/Singapore）。客户端保持英文；本说明保留实际英文名称，中文解释用途。依据当前桌面界面及点击处理代码整理，不代表每项功能都已经通过真实第三方账号或所有操作系统的验收。
+本文以 **0.5.0-beta.20** 为基础，角色、连接与媒体章节已更新到 **beta.26**。客户端保持英文；本说明保留实际英文名称，中文解释用途。依据当前桌面界面及点击处理代码整理，不代表每项功能都已经通过真实第三方账号或所有操作系统的验收。
 
 ## 先认识界面
 
@@ -83,8 +83,9 @@ Connection status 的 **Connected** 只表示项目服务可访问；下方 **AP
 | `Multi-role council` | 明确要求多角色协作，由 Hermes 组织计划和执行 |
 | `Hephaestus` | 直接交给代码、工程和修复角色 |
 | `Athena` | 直接交给研究、资料整理和推理角色 |
-| `Apollo` | 直接交给创作角色；媒体能力仍取决于另行配置的模型/API |
-| `Chronos` | 处理定时和周期任务；自身不是需要配置模型的第五个聊天角色 |
+| `Apollo` | 撰写创意文案、图片提示词和分镜 |
+| `Iris` | 根据画面描述生成一张图片，在 Capabilities → Media 独立选择 Gemini 或 OpenAI 绘图模型 |
+| `Chronos` | 处理定时和周期任务，调度本身不需要聊天模型 |
 
 点击头像会选择相应模式，不会立即发送任务。Hermes 头像对应 Auto route；输入框左下的模式菜单也可选择 Multi-role council。
 
@@ -173,7 +174,7 @@ Connection status 的 **Connected** 只表示项目服务可访问；下方 **AP
 
 | 按钮 | 实际影响范围 |
 | --- | --- |
-| `Use this provider for new tasks` | 确认后，将四个 AI 角色的新任务默认值设为当前供应商/型号；现有任务和 Chronos 不变 |
+| `Use this provider for new tasks` | 确认后更新四个聊天角色的新任务默认模型。现有任务、Iris 绘图和 Chronos 调度不变 |
 | `Assign this task` | 打开当前任务的角色分配窗口；还需点击 Apply to this task 才应用 |
 | `Enable / disable connection` | 查看哪些角色/任务引用此连接，并进入启用、停用或移除操作 |
 | `Done` | 保存连接后结束配置；只关闭配置，不额外改变角色模型 |
@@ -185,7 +186,7 @@ Connection status 的 **Connected** 只表示项目服务可访问；下方 **AP
 
 | 按钮/控件 | 作用 |
 | --- | --- |
-| `One provider` | 当前界面让四个 AI 角色统一使用相同供应商和型号 |
+| `One provider` | 让四个聊天角色共用相同供应商和型号 |
 | `Mix by role` | 为 Hermes、Hephaestus、Athena、Apollo 分别选择供应商和型号；可以都是一家，也可以混用 |
 | 每行 `Connection` | 选择该角色使用的连接 |
 | 每行 `Model` | 搜索/选择型号，或输入自定义 ID；方向键移动、Enter 选择、Escape 收起、Tab 继续填写 |
@@ -205,7 +206,7 @@ Connection status 的 **Connected** 只表示项目服务可访问；下方 **AP
 | `Remove saved connection` | 移除保存的连接配置；不会替角色自动选另一家 |
 | `Also delete the saved API key when removing` | 选中后，在移除时一并删除保存的密钥 |
 
-DeepSeek/OpenAI/Anthropic 图标用于识别连接；Ollama 图标识别运行平台，只有明确的本机回环地址才标记 Local endpoint。
+DeepSeek、OpenAI 和 Anthropic 使用对应图标，Gemini 使用通用服务图标。Ollama 图标表示运行平台，只有明确的本机回环地址才标记 Local endpoint。
 
 ## 8. Desktop preferences 与软件服务
 
@@ -267,8 +268,11 @@ DeepSeek/OpenAI/Anthropic 图标用于识别连接；Ollama 图标识别运行�
 | `Memory` / `Add memory` | 查看并添加持久项目记忆；与单条聊天记录不同 |
 | `Messaging` / `Configure Telegram/Slack/Discord` | 保存平台连接、允许用户/频道和回复选项；保存本身不发送测试消息，接收真实消息仍需可达 HTTPS 回调 |
 | `Configure webhook` / `Save webhook` | 配置通用回调；首次启用生成令牌，按弹窗提示保管 |
-| `Media` / `Save media models` | 保存图片/PDF 理解、图像生成和音频转写的专用模型选择 |
-| `Generate image` | 确认后调用配置的 OpenAI 图像模型；不会因为已有 DeepSeek 连接就自动具备图像生成能力 |
+| `Media` / `Manage provider connections` | 管理供应商连接。聊天、绘图、读图和转写分别验证 |
+| `Save Iris settings` | 保存 Iris 的供应商与绘图模型，不发出生成请求 |
+| `Generate image` | 确认后发送描述，调用所选 Gemini 或 OpenAI 绘图模型，可能产生费用 |
+| `Save image & PDF settings` / `Test with a file` | 单独保存读图模型。选定文件并确认后才发送测试文件，可能产生费用 |
+| `Save audio settings` | 单独保存音频转写模型 |
 | `Choose audio to transcribe` | 选择音频，确认后调用配置的 OpenAI 转写模型 |
 | `Use in task draft` | 将转写文字放入任务草稿，不自动发送 |
 | `Save output…` | 选择位置，保存生成的媒体文件 |
