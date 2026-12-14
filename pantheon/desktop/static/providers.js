@@ -5,6 +5,7 @@ const providerAssets = Object.freeze({
   deepseek: 'provider-deepseek.png',
   openai: 'provider-openai.png',
   anthropic: 'provider-anthropic.png',
+  gemini: 'provider-gemini.png',
   ollama: 'provider-ollama.svg',
 });
 const modelPickers = new WeakMap();

@@ -31,7 +31,16 @@ async function main() {
   page.on('pageerror', error => errors.push(String(error)));
   const screenshot = async name => {await page.mouse.move(10, 60); await page.screenshot({path: path.join(evidence, name + '.png'), animations: 'disabled', scale: 'css'});};
   const resize = (width, height) => application.evaluate(({BrowserWindow}, size) => BrowserWindow.getAllWindows()[0].setSize(size.width, size.height), {width, height});
-  const mark = (target, id) => expect(target.locator('.model-picker-mark .provider-mark')).toHaveAttribute('data-provider', id);
+  const expectMark = async (target, id) => {
+    await expect(target).toHaveAttribute('data-provider', id);
+    const image = target.locator('img');
+    await expect(image).toHaveAttribute('src', 'provider-' + id + (id === 'ollama' ? '.svg' : '.png'));
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
+  };
+  const mark = (target, id) => expectMark(target.locator('.model-picker-mark .provider-mark'), id);
+  const media = kind => page.locator('[data-media='+kind+']');
+  const mediaMark = (kind, id) => expectMark(media(kind).locator('.media-heading .provider-mark'), id);
   try {
     await expect(page.locator('#connection-state')).toHaveText('Local connected', {timeout: 30000});
     if (process.env.PANTHEON_TEST_EXECUTABLE) assert.equal((await page.evaluate(() => window.pantheonDesktop.info())).packaged, true);
@@ -73,11 +82,13 @@ async function main() {
     await expect(page.locator('#capability-content')).toContainText('Iris · Art studio');
     const irisProvider=page.getByLabel('Iris · Image provider');
     const irisModel=page.getByLabel('Image generation model');
+    await mediaMark('image','openai');
     await expect(irisModel).toHaveValue('gpt-image-2.6-flare');
     await irisModel.selectOption({label:'GPT Image 2.6 Sunburst'});
     await expect(irisModel).toHaveValue('gpt-image-2.6-sunburst');
     await screenshot('iris-openai');
     await irisProvider.selectOption('gemini');
+    await mediaMark('image','gemini');
     await expect(irisModel).toHaveValue('gemini-nano-banana-3');
     await expect(irisModel.locator('option:checked')).toHaveText('Nano Banana 3');
     await irisModel.selectOption({label:'Custom model ID…'});
@@ -85,13 +96,13 @@ async function main() {
     await irisModel.selectOption({label:'Nano Banana 3'});
     await expect(page.getByLabel('Custom image model ID')).toBeHidden();
     await screenshot('iris-gemini');
-    const media = kind => page.locator('[data-media='+kind+']');
     await expect(page.locator('.media-panel')).toHaveCount(3);
     const visionProvider=page.getByLabel('Images / PDF understanding provider');
     const audio=page.getByLabel('Transcription model (OpenAI)');
     const oldAudio=await audio.inputValue();
     await audio.fill('unsaved-audio-draft');
     await visionProvider.selectOption('gemini');
+    await mediaMark('vision','gemini');
     await expect(page.getByLabel('Understanding model')).toHaveValue('gemini-4-hydrogen');
     await expect(media('vision').getByText(/Test with a file/)).toBeDisabled();
     await expect(media('image').getByText(/Generate image/)).toBeDisabled();
@@ -111,7 +122,10 @@ async function main() {
     await expect(audio).toHaveValue(oldAudio);
     await expect(visionProvider).toHaveValue('gemini');
     await expect(irisModel).toHaveValue('gemini-nano-banana-3');
+    await mediaMark('image','gemini');
+    await mediaMark('vision','gemini');
     await media('vision').scrollIntoViewIfNeeded();
+    await expect(page.locator('#toast')).toBeHidden();
     await screenshot('media-saved');
     await page.locator('[data-view=work]').click();
     await expect(page.locator('#task-readiness')).toContainText('Gemini');
@@ -154,7 +168,7 @@ async function main() {
     await resize(1440, 1000); await page.locator('#save-models').click();
     await expect(page.locator('#models-dialog')).not.toBeVisible(); await page.locator('#inspector-toggle').click();
     await expect(page.locator('#role-list .provider-mark[data-provider=anthropic]')).toBeVisible();
-    await expect(page.locator('#role-list .provider-mark[data-provider=gemini]')).toBeVisible();
+    await expectMark(page.locator('#role-list .provider-mark[data-provider=gemini]'), 'gemini');
     await expect(page.locator('#role-list .provider-mark[data-provider=openai]')).toBeVisible();
     await expect(page.locator('#role-list .provider-mark[data-provider=ollama]')).toBeVisible();
     await page.locator('#setup-complete-dismiss').click(); await screenshot('council-dark');
