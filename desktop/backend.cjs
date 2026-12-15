@@ -21,7 +21,7 @@ function apiPath(value, allowTerminal = false) {
   if (!allowed.test(decoded)) throw new Error('API operation is not exposed to the desktop');
   return value;
 }
-function requestTimeout(target){return /^\/api\/media\/(generate|transcribe)(?:\?|$)/.test(target)?300000:target.includes('/api/mcp/servers/')&&target.endsWith('/test')?180000:30000;}
+function requestTimeout(target){return /^\/api\/media\/(generate|inspect|transcribe)(?:\?|$)/.test(target)?300000:target.includes('/api/mcp/servers/')&&target.endsWith('/test')?180000:30000;}
 class Backend {
   constructor({executable, args = [], env = process.env}) { this.executable = executable; this.args = args; this.env = env; this.owned = false; this.child = null; this.token = ''; this.cookie = ''; }
   async identity() {

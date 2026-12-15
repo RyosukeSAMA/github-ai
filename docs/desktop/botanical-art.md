@@ -9,6 +9,7 @@ The desktop beta uses the selected **full-floral botanical watercolor** and **mo
 | [`garden-day.png`](../../pantheon/desktop/static/garden-day.png) | Generated daytime background from the selected floral concept. Contains only watercolor scenery, with an empty center/lower canvas. |
 | [`garden-night.png`](../../pantheon/desktop/static/garden-night.png) | Generated night edit of the daytime asset, using the selected moonlit concept as the lighting reference. |
 | [`council-watercolor.png`](../../pantheon/desktop/static/council-watercolor.png) | Previously generated, selected light concept used only as a local portrait sheet. Live SVG viewports display the five circular painted faces. Its interface lettering and controls are outside the cropped regions. |
+| [`role-iris.png`](../../pantheon/desktop/static/role-iris.png) | Separate portrait for Iris, the sixth member of the [beta.26 council](iris-council.png). |
 | [`botanical.css`](../../pantheon/desktop/static/botanical.css) | Theme colors, garden layering, readable title backdrop, responsive layout and send-button states. |
 
 The two background edits were generated with Codex's built-in image-generation tool on 2026-10-23 (Asia/Singapore). No user API key was used. The tool did not report a model identifier, so this record does not infer one. The source references were the previously selected Pantheon concepts, rather than third-party UI screenshots.

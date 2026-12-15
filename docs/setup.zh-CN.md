@@ -2,6 +2,8 @@
 
 [English](setup.md) | **简体中文**
 
+> 一行安装使用稳定版。若要试用 Iris 和 Gemini，请从[当前版本源码](../README.zh-CN.md#source-install)安装。
+
 这份指南假设电脑上还没有 Python、Git 或 Pantheon。请从头到尾只选择一种操作系统路径；如果版本检查没有通过，不要跳到后面的步骤。
 
 满足下面四项才算安装完成：
@@ -17,7 +19,7 @@ Pantheon 本身免费并运行在本机，但模型执行需要以下方式之�
 
 | 方式 | 需要准备 | 适合用户 |
 |---|---|---|
-| 云端 Provider | OpenAI、Anthropic 或 DeepSeek 的 API key | 第一次安装最简单 |
+| 云端 Provider | OpenAI、Anthropic、DeepSeek 或 Gemini 的 API key | 第一次安装最简单 |
 | 本地 Ollama | Ollama，以及足够运行所选模型的内存和磁盘 | 希望在本地运行模型的用户 |
 
 普通聊天账号或订阅不一定包含 API。特别是 ChatGPT 订阅不包含 OpenAI API 额度。请在所选 Provider 的官方 API 控制台创建 key，并按需要开通 API 计费。
@@ -29,6 +31,7 @@ Pantheon 本身免费并运行在本机，但模型执行需要以下方式之�
 | OpenAI | [API 入门指南](https://platform.openai.com/docs/quickstart/make-your-first-api-request) |
 | Anthropic | [Claude API key 说明](https://platform.claude.com/docs/en/manage-claude/authentication) |
 | DeepSeek | [DeepSeek 开放平台](https://platform.deepseek.com/) |
+| Gemini | [Google AI Studio API 密钥](https://aistudio.google.com/apikey) |
 | Ollama | [官方下载页面](https://ollama.com/download)（本地模型不需要云端 API key） |
 
 创建普通的项目或个人 API key，复制后在第六步的 Pantheon **Settings → Setup** 页面粘贴。计费方式和可用模型取决于对应服务商账户。
@@ -230,16 +233,16 @@ Uvicorn running on http://127.0.0.1:8000
 
 ## 六、配置连接并分配角色模型
 
-1. 打开 **Settings → Setup**，选择 DeepSeek、OpenAI、Anthropic，或本机已运行的 Ollama。
+1. 打开 **Settings → Setup**，选择 DeepSeek、OpenAI、Anthropic、Gemini，或本机已运行的 Ollama。
 2. 填写该供应商的 API key，保留官方 Base URL，选择用于连接测试的模型。
 3. 点击 **Test API**，确认出现 **API connected**。测试会发送一次短请求，可能产生少量费用，验证结果绑定这组密钥、地址和模型。
 4. 选择私有 `.env` 或可用的 **System credential storage**，点击 **Save provider connection**。这一步不会改变任何角色模型，也不会再次调用 API。
-5. 打开 **Models → New chat defaults**。在 **Use one model for all AI roles** 中选择同一供应商和模型，点击 **Apply to all AI roles → Save new chat defaults**。
-6. 创建 **New Chat**，四个 AI 角色就可共用这一家连接，Chronos 不需要模型。
+5. 打开 **Models → New chat defaults**。在 **Use one model for all chat roles** 中选择同一供应商和模型，点击 **Apply to all chat roles → Save new chat defaults**。
+6. 创建 **New Chat**，四个聊天角色可以共用这家连接。[Iris 绘图](workflows.zh-CN.md)在 **Settings → Media** 中单独配置。Chronos 在本地调度，无需模型。
 
 多家混用是可选功能，不要求拥有三家密钥。分别在 Setup 添加连接，再在 Models 逐个角色选择供应商和模型即可。**Current chat only** 自动保存当前聊天的选择；**New chat defaults** 需要显式保存，只影响以后创建的聊天，旧聊天保留自己的模型。角色技能不与供应商绑定。费用主要取决于模型价格、token 数和调用次数，可以在 Info 查看用量和设置预算。
 
-每个角色有 **Test this role**，用来验证所选模型。测试一个模型不代表该供应商所有模型都可用。验证结果有效期为 24 小时，模型列表提醒与验证结果分别显示。**Check setup** 仅检查本地配置。
+每个聊天角色有 **Test this role**，用来验证所选模型。测试一个模型不代表该供应商所有模型都可用。验证结果有效期为 24 小时，模型列表提醒与验证结果分别显示。**Check setup** 仅检查本地配置。
 
 Setup 底部显示实际配置和凭据路径。旧源码安装继续使用项目 `.env` 和 `config/pantheon.yaml`；新工作区默认使用系统用户数据目录。系统凭据选项使用受支持的 OS 密钥环，`pantheon credentials --migrate` 可显式迁移已保存的 API key 和平台 token。迁移先保存并核验，再移除文件中的原值。不要把密钥粘贴到 GitHub Issue、截图或聊天消息中。
 
@@ -308,7 +311,7 @@ pantheon service uninstall
 3. 启动 Pantheon，打开 **Settings → Setup**。
 4. 选择 **Ollama**，保留 `http://localhost:11434` 作为 Base URL。
 5. 选择或输入 `ollama list` 显示的模型 ID。
-6. 点击 **Test API → Save provider connection**。在 **Models → New chat defaults** 选择 Ollama 和已下载的模型，点击 **Apply to all AI roles → Save new chat defaults**，然后新建聊天。
+6. 点击 **Test API → Save provider connection**。在 **Models → New chat defaults** 选择 Ollama 和已下载的模型，点击 **Apply to all chat roles → Save new chat defaults**，然后新建聊天。
 
 Ollama 模型可能需要下载数 GB 文件，运行速度取决于模型大小和电脑硬件。
 
@@ -446,6 +449,8 @@ pantheon service uninstall
 如果需要保留设置、定时任务或 Memory，请先备份 `.env`、`config/pantheon.yaml` 和 `.pantheon/`。然后离开项目目录，通过文件管理器删除 `github-ai` 文件夹。删除项目目录也会删除其中的虚拟环境和本地 Pantheon 数据。
 
 ## 十四、高级手动配置
+
+在 CLI 使用 Gemini 时，把 `GEMINI_API_KEY` 放在本地环境变量或 `.env` 中。在 `pantheon.yaml` 的 `llm_providers` 下添加 `gemini: {api_key: '${GEMINI_API_KEY}'}`，再把要使用 Gemini 的角色设为 `provider: gemini` 和 `model: gemini-4-hydrogen`。如果给 Athena 分配了 Gemini，可运行 `pantheon provider-test --role athena --live` 验证连接。该命令会发送真实请求，可能产生用量。
 
 新手推荐使用浏览器 Setup。需要手动配置时执行：
 

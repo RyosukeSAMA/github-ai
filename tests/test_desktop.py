@@ -228,3 +228,35 @@ def test_history_is_bounded_private_and_survives_runtime_reopening(desktop):
     assert client.get('/api/desktop/versions?path=.env').status_code == 403
     assert client.get('/api/desktop/versions?path=../outside').status_code in {400, 403}
     assert client.get('/api/desktop/versions/missing/compare').status_code == 404
+
+
+def test_desktop_iris_generates_one_retrievable_image(desktop, monkeypatch):
+    client, runtime, root = desktop
+    calls = []
+
+    def generate(prompt, size):
+        calls.append(prompt)
+        return runtime.services.media._store('iris.png', b'fixture-image', 'image/png', output=True)
+
+    monkeypatch.setattr(runtime.services.media, 'generate_image', generate)
+    session = make_session(client)
+    url = '/api/desktop/sessions/' + session['id']
+    changed = client.patch(url, json={'expected_version': 0, 'mode': 'role:iris'}).json()
+    response = client.post(url + '/runs', json={'expected_version': changed['desktop_version'],
+                           'prompt': 'a lake at dawn', 'request_id': 'iris-unique-123'})
+    assert response.status_code == 200, response.text
+    run_id = response.json()['id']
+    # Poll on the desktop API's event loop. A direct DB read from the test
+    # thread can see completion before the reply has been written to the session.
+    for _ in range(200):
+        run = client.get(f'/api/desktop/runs/{run_id}/events').raise_for_status().json()['run']
+        if run['status'] not in ('running', 'queued'):
+            break
+        time.sleep(.01)
+    assert run['status'] == 'completed', run
+    assert calls == ['a lake at dawn']
+    reply = client.get(url).raise_for_status().json()['messages'][-1]
+    assert reply['role'] == 'assistant' and reply['runId'] == run_id
+    text = reply['text']
+    assert text.startswith('![Generated image]')
+    assert client.get(text.split('(')[1].split(')')[0]).content == b'fixture-image'

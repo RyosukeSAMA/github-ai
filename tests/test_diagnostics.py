@@ -59,6 +59,21 @@ def test_probe_role_provider_rejects_unknown_role() -> None:
         probe_role_provider("poseidon", pantheon=FakePantheon(FakeClient()))
 
 
+@pytest.mark.parametrize("response", ["ok", "  "])
+def test_gemini_probe_requires_text_and_leaves_room_for_thinking(response):
+    client = FakeClient(response=response)
+    client.provider_name = "gemini"
+    runtime = FakePantheon(client)
+    runtime.router.hermes_model = "gemini-4-hydrogen"
+    if response == "ok":
+        assert probe_role_provider("hermes", pantheon=runtime)["provider"] == "gemini"
+    else:
+        with pytest.raises(ProviderProbeError, match="returned no text"):
+            probe_role_provider("hermes", pantheon=runtime)
+    assert client.calls[0]["kwargs"] == {"max_tokens": 2048, "reasoning_effort": "low", "timeout": 20.0}
+    assert runtime.services.readiness.record.call_args.args[-1] is (response == "ok")
+
+
 def test_probe_role_provider_redacts_key_from_errors() -> None:
     client = FakeClient(error=RuntimeError("rejected sk-test-secret-1234"))
     with pytest.raises(ProviderProbeError) as caught:

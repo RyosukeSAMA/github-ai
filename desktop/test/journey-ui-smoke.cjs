@@ -16,7 +16,8 @@ async function main(){
   try{
     await expect(page.locator('#connection-state')).toHaveText('Local connected',{timeout:30000});
     progress.stage('version-aware introduction and feature navigation');
-    await expect(page.locator('#whats-new-notice')).toBeVisible();await page.locator('#whats-new-open').click();await expect(page.locator('#whats-new-version')).toContainText('beta.22');await expect(page.locator('#whats-new-cards article')).toHaveCount(6);await shot('whats-new-light');
+    await expect(page.locator('#whats-new-notice')).toBeVisible();await page.locator('#whats-new-open').click();const version=await app.evaluate(({app})=>app.getVersion());
+    await expect(page.locator('#whats-new-version')).toHaveText('New in '+version);await expect(page.locator('#whats-new-cards article')).toHaveCount(6);await shot('whats-new-light');
     await page.locator('#whats-new-cards').getByRole('button',{name:'Explore features',exact:true}).click();await expect(page.locator('#feature-guide')).toBeVisible();await expect(page.locator('#feature-guide-list button')).toHaveCount(10);await page.locator('#feature-guide [data-close]').last().click();
     await page.locator('#whats-new-open').click();await page.locator('#whats-new-done').click();await page.reload();await expect(page.locator('#connection-state')).toHaveText('Local connected');await expect(page.locator('#whats-new-notice')).not.toBeVisible();
     await page.locator('#help-open').click();await page.locator('#info-content').getByRole('button',{name:'What’s new',exact:true}).click();await expect(page.locator('#whats-new-dialog')).toBeVisible();await page.locator('#whats-new-done').click();

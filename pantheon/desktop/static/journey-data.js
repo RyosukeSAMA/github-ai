@@ -13,6 +13,10 @@ const JourneyData = (() => {
   function readiness(setup,session,mode,offline=false) {
     const required=mode==='role:chronos'?[]:mode?.startsWith('role:')?[mode.slice(5)]:['hermes','hephaestus','athena','apollo'];
     const choices=required.map(role=>{
+      if(role==='iris'){
+        const image=setup?.image||{};
+        return {role,...image,label:setup?.providers?.find(x=>x.id===image.provider)?.label||'Image model',configured:!!image.configured};
+      }
       const choice=session?.overrides?.[role]||setup?.role_statuses?.find(x=>x.role===role)||{};
       const provider=setup?.providers?.find(x=>x.id===choice.provider);
       return {role,...choice,label:provider?.label||choice.provider||'Not assigned',configured:!!choice.model&&choice.model!=='none'&&!!provider&&provider.enabled!==false&&(provider.key_configured===true||provider.requires_key===false)};

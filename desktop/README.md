@@ -10,6 +10,12 @@ Top-bar **Connection status** opens a non-modal panel separating project-service
 
 Toolbar previews: [Light](../docs/desktop/toolbar-status-light.png) · [Dark](../docs/desktop/toolbar-status-dark.png) · [Narrow](../docs/desktop/toolbar-status-narrow.png). The screenshots use isolated fixture connections and do not show the user's real API status.
 
+## beta.26 · Iris and Gemini
+
+Choose [Iris](../docs/roles/iris.md) to generate an image or Apollo to draft the brief. Save a Gemini or OpenAI connection in **Models & connections**, then open **Capabilities → Media** to choose the image model. Assigning a model to all four chat roles leaves Iris and the local scheduler unchanged.
+
+[Six-role workbench](../docs/desktop/iris-council.png) · [Independent media settings](../docs/desktop/iris-media.png)
+
 ## beta.22 checked website delivery
 
 This milestone adds reviewed website criteria, actual desktop/mobile browser evidence, up to two approved text-only repair requests, hash-guarded candidate application, separate user acceptance and a reviewed project handoff across Desktop, Web and CLI. See [website delivery workflow, limits and CLI commands](delivery-checks.md).
@@ -42,9 +48,9 @@ Conversation and Result use a bounded reading column, semantic lists, scrollable
 
 Task context starts closed and opens only when requested; changing themes or saving text preferences preserves that choice. Task context keeps model IDs in each provider button's tooltip, and separates reported calls/tokens from estimated or unknown cost. Models & connections, role assignments and Desktop preferences have scrollable bodies and fixed action rows. **Storage & streaming** expands advanced connection options. Preference sliders show their values immediately; saving confirms success. Existing task assignments, API tests and default-model scope retain their prior behavior.
 
-The welcome page pairs the white interface with a quiet architectural illustration, sky/sand colors and an overview of the five council roles. Both welcome illustrations are local vector assets; task reading and execution retain the selected garden around local text backdrops and solid code/table surfaces. Long folder names retain their full title/path even when the folder face or sidebar label needs truncation.
+The welcome page pairs the white interface with a quiet architectural illustration, sky/sand colors and an overview of the six council roles. Both welcome illustrations are local vector assets; task reading and execution retain the selected garden around local text backdrops and solid code/table surfaces. Long folder names retain their full title/path even when the folder face or sidebar label needs truncation.
 
-New tasks open in a full-floral botanical watercolor garden with a centered prompt, Mediterranean colonnade and five smaller watercolor role portraits. The light theme uses ivory/sage surfaces and a green send button; the moonlit dark theme uses deep blue-green surfaces and a purple send button. The theme icon switches both the artwork and controls, retaining the current draft and saving the theme preference. All text, portraits, mode choices and buttons remain live interface elements. Artwork is bundled locally and makes no network request. See [art provenance and prompts](../docs/desktop/botanical-art.md).
+New tasks open in a full-floral botanical watercolor garden with a centered prompt, Mediterranean colonnade and six watercolor role portraits. The light theme uses ivory/sage surfaces and a green send button; the moonlit dark theme uses deep blue-green surfaces and a purple send button. The theme icon switches both the artwork and controls, retaining the current draft and saving the theme preference. All text, portraits, mode choices and buttons remain live interface elements. Artwork is bundled locally and makes no network request. See [art provenance and prompts](../docs/desktop/botanical-art.md).
 
 Click a portrait to select its mode, or open **Council mode** for descriptions of Auto route, Multi-role council and each specialist; the menu supports arrow keys, Home/End and Escape. The four starting points only populate a draft and ask before replacing existing text. They never send a task or call a provider. An empty prompt cannot be sent. Changing a mode while a draft is being saved retains the latest typed text. The context panel starts collapsed and can be opened from its icon; the matching garden stays visible behind Conversation, Result, Activity and Changes, including running/completed tasks and reopened conversations. A compact header, collapsed council details and local text backdrops and solid code/table surfaces keep text, code and controls readable without a full-width panel covering the landscape. User messages fit their content, and the tabs and composer float above the canvas. Project files and other utility pages keep their dedicated surfaces. Role details show responsibilities and a concise provider label; hover the provider to inspect its full model ID. Reopening an existing task does not redisplay the initial connected-project banner.
 
@@ -110,6 +116,10 @@ python scripts/desktop/build_runtime.py
 npm run build --prefix desktop
 npm run package --prefix desktop
 ```
+
+In **Capabilities → Media**, save Iris, image/PDF analysis and transcription separately. A verified chat connection does not verify the media models. A media check sends one prompt or file to the selected provider after confirmation and can incur charges. Use **Manage provider connections** to add a key or enable a provider. Existing workspaces keep their saved model IDs.
+
+Run `node desktop/test/media-ui-smoke.cjs` with the same executable and interpreter options as the native tests. It uses a loopback fixture to check cancellation, failed requests, file summaries, transcription, image previews and saved status without creating a chat.
 
 Set `PANTHEON_DESKTOP_PYTHON` to your development interpreter for `npm start --prefix desktop`. For the isolated native smoke test, use `DEBUG=pw:browser node desktop/test/native-smoke.cjs` (on PowerShell set `$env:DEBUG = "pw:browser"` first); optionally set `PANTHEON_TEST_EXECUTABLE` to the packaged executable. The test creates its own project and profile and calls a localhost model stub. It does not use saved user keys, contact paid models, send messages or modify the user's installed service. `npm run test:providers --prefix desktop` checks provider marks, searchable/keyboard model menus, custom IDs, single/mixed assignment, cancel retention and light/dark/narrow layouts in another isolated project; it saves dummy connections without requesting API tests, model refresh or task runs. Screenshots and its report are written to `dist/provider-ui-evidence`.
 

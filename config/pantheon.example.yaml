@@ -9,6 +9,7 @@
 #   🔨 Hephaestus (code)      → Anthropic Claude Sonnet 4.6 (balanced code)
 #   🦉 Athena (research)      → OpenAI GPT-5.5 (broad knowledge)
 #   🎵 Apollo (creative)      → OpenAI GPT-5.4 mini (drafting / creative text)
+#   🌈 Iris (illustration)    → Gemini or OpenAI image model in Media
 #   ⏰ Chronos (scheduler)    → (no LLM needed)
 #
 # ⚠️  This is a DEMO configuration. To actually run Pantheon you need to:
@@ -37,6 +38,10 @@
 #     provider: anthropic, base_url: https://api.anthropic.com
 #     model: claude-sonnet-4-6
 #
+#   Google Gemini:
+#     provider: gemini
+#     model: gemini-4-hydrogen
+#
 #   Ollama (fully local, free, requires a running Ollama server):
 #     provider: ollama, base_url: http://localhost:11434
 #     model: llama3.1
@@ -55,7 +60,7 @@ pantheon:
     max_tokens: 4096
 
   # --------------------------------------------------------------------------
-  # The five gods. Each has its own model + provider.
+  # Five specialists work with Hermes. Iris uses Media and Chronos runs locally.
   # --------------------------------------------------------------------------
   roles:
     hephaestus:
@@ -85,6 +90,11 @@ pantheon:
       tools: []
       enabled: true
 
+    iris:
+      name: "Iris (彩虹女神)"
+      description: "Generates an image from a visual brief"
+      enabled: true  # Select an independent image model under Media.
+
     chronos:
       name: "Chronos (时间之神)"
       description: "Schedules and runs periodic tasks (no LLM)"
@@ -107,6 +117,11 @@ llm_providers:
     api_key: ${OPENAI_API_KEY}
     base_url: https://api.openai.com/v1
     enabled: true
+
+  # Uncomment to use Gemini in one or more roles:
+  # gemini:
+  #   api_key: ${GEMINI_API_KEY}
+  #   enabled: true
 
   ollama:
     api_key: ""

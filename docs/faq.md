@@ -12,7 +12,7 @@ It's a memorable mental model: each "god" has a domain (Hephaestus = forge = cod
 
 ### Is Pantheon production-ready?
 
-**No.** v0.2 is still alpha. It now includes an optional local login lock and persistent local memory, but it is not a multi-user security boundary and does not yet provide production-grade rate limiting, audit logs, or distributed execution. Use it for local experiments and prototypes.
+**No.** Pantheon is still in alpha. It now includes an optional local login lock and persistent local memory, but it is not a multi-user security boundary and does not yet provide production-grade rate limiting, audit logs, or distributed execution. Use it for local experiments and prototypes.
 
 ### How is this different from LangChain / AutoGen / CrewAI?
 
@@ -28,7 +28,11 @@ Pantheon is intentionally **small**. No heavy framework. Read the code in an aft
 
 ### Do I need both OpenAI and Anthropic keys?
 
-No. Set the provider per role in `pantheon.yaml`. You can run everything on one provider, or on local Ollama.
+No. All four chat roles can share a single provider, including a local Ollama installation. Chronos schedules tasks locally. [Iris](roles/iris.md) uses a separately configured Gemini or OpenAI image model.
+
+### Why does Pantheon show six gods but only four chat models?
+
+Hermes, Hephaestus, Athena and Apollo use chat models. Set their assignments in **Models**. Choose the image model for Iris in **Media**. Chronos needs no model to schedule a job. You can use one Google AI Studio key for Gemini chat, file analysis and image generation if the account has access to each model. Test the capabilities separately.
 
 ### Can I use a model not in the dropdown?
 
@@ -84,7 +88,7 @@ Request counts vary: explicit direct-role tasks skip planning; Auto uses a plann
 
 ### Can I use images, PDFs or audio?
 
-Yes. Image/PDF understanding supports configured OpenAI or Anthropic models; image generation and audio transcription use OpenAI. See [workflows](workflows.md). Browser dictation is separate and depends on browser support.
+Yes. Gemini, OpenAI and Anthropic can read images and PDFs. Iris uses a Gemini or OpenAI image model. Audio transcription uses OpenAI. See [workflows](workflows.md). Browser dictation is separate and depends on browser support.
 
 ### Can I continue a failed task?
 

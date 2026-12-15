@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import copy
 
+from pantheon.llm.gemini_client import GEMINI_BASE_URL
+
 PROVIDERS = {
     'deepseek': {'adapter': 'openai', 'env_var': 'DEEPSEEK_API_KEY', 'base_url': 'https://api.deepseek.com'},
     'openai': {'adapter': 'openai', 'env_var': 'OPENAI_API_KEY', 'base_url': 'https://api.openai.com/v1'},
     'anthropic': {'adapter': 'anthropic', 'env_var': 'ANTHROPIC_API_KEY', 'base_url': 'https://api.anthropic.com'},
+    'gemini': {'adapter': 'gemini', 'env_var': 'GEMINI_API_KEY', 'base_url': GEMINI_BASE_URL},
     'ollama': {'adapter': 'ollama', 'env_var': '', 'base_url': 'http://localhost:11434'},
 }
 

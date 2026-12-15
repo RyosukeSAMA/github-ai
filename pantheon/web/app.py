@@ -33,6 +33,7 @@ from pantheon.core.budgets import BudgetExceededError
 from pantheon.core.calls import stage
 from pantheon.core.channels import CHANNELS, ChannelAuthError, ChannelQueueFullError
 from pantheon.core.connections import (
+    PROVIDERS,
     connection_config,
     normalized_config,
     provider_identity,
@@ -63,6 +64,7 @@ from pantheon.core.scheduler import ScheduleParseError, parse_schedule_request
 from pantheon.core.services import WorkspaceServices
 from pantheon.core.usage import UsageStore
 from pantheon.llm import get_llm_client
+from pantheon.llm.gemini_client import GEMINI_BASE_URL, GEMINI_DEFAULT_MODEL, GEMINI_PROBE_OPTIONS
 from pantheon.llm.openai_client import is_responses_api_model
 from pantheon.web.conversations import ConversationStore
 from pantheon.web.delivery_api import install_delivery_routes
@@ -70,6 +72,7 @@ from pantheon.web.model_catalog import (
     ModelDiscoveryError,
     discover_documented_models,
     discover_provider_models,
+    is_nano_banana,
 )
 from pantheon.web.project_api import ProjectReview, install_project_routes
 from pantheon.web.updates import UpdateChecker
@@ -84,6 +87,7 @@ OFFICIAL_MODEL_CATALOG_BASE_URLS = {
     "deepseek": {"https://api.deepseek.com", "https://api.deepseek.com/v1"},
     "openai": {"https://api.openai.com/v1"},
     "anthropic": {"https://api.anthropic.com", "https://api.anthropic.com/v1"},
+    "gemini": {GEMINI_BASE_URL},
     "ollama": {
         "http://localhost:11434",
         "http://localhost:11434/v1",
@@ -372,6 +376,18 @@ SETUP_PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
             "Official Anthropic and compatible Claude Messages gateways. "
             "Change the Base URL only when your provider supplies one."
         ),
+    },
+    "gemini": {
+        **PROVIDERS["gemini"],
+        "label": "Gemini",
+        "model": GEMINI_DEFAULT_MODEL,
+        "models": [
+            {"id": GEMINI_DEFAULT_MODEL, "label": "Gemini 4 Hydrogen"},
+            {"id": "gemini-4-neon", "label": "Gemini 4 Neon"},
+            {"id": "gemini-4-carbon", "label": "Gemini 4 Carbon"},
+        ],
+        "requires_key": True,
+        "note": "Use a Google AI Studio API key. Refresh to load models available to this key.",
     },
     "ollama": {
         "label": "Ollama",
@@ -678,7 +694,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             role = p.get_role(role_name)
             if role is None and role_name != 'hermes':
                 raise ValueError(f"Unknown role: {role_name}")
-            if role_name == 'chronos':
+            if role_name in {'chronos', 'iris'}:
                 continue
             provider_id = str(override.get("provider") or "").strip().lower()
             if provider_id:
@@ -918,7 +934,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         history: list[dict[str, str]] | None = None,
         acceptance: str = '',
     ) -> dict[str, Any]:
-        p = request_pantheon(overrides)
+        # A direct Iris request uses only the workspace image connection.
+        p = request_pantheon(None if mode == 'role:iris' else overrides)
         result = p.ask(content, mode=mode, skill=skill,
                        **({'attachments': attachments} if attachments else {}),
                        **({'history': history} if history else {}), **({'acceptance': acceptance} if acceptance else {}))
@@ -1092,6 +1109,10 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         entry = read_model_cache().get("catalogs", {}).get(key)
         if not isinstance(entry, dict) or not isinstance(entry.get("models"), list):
             return None
+        # Pre-Iris catalogs may include image-only Gemini models in the chat list.
+        if provider_id == "gemini":
+            entry["models"] = [item for item in entry["models"]
+                               if isinstance(item, dict) and not is_nano_banana(str(item.get("id", "")))]
         return entry
 
     def write_model_cache(
@@ -1321,6 +1342,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         return safe
 
     def setup_test_kwargs(adapter: str, base_url: str, model: str) -> dict[str, Any]:
+        if adapter == "gemini":
+            return GEMINI_PROBE_OPTIONS
         if adapter == "anthropic":
             return {"max_tokens": 8}
         if (
@@ -1757,6 +1780,11 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         )
         setup_ready = bool(role_count and ready_count == role_count)
         verified_count = sum(item["api_health"]["state"] == "verified" for item in counted_roles)
+        media = workspace_services.media.settings()
+        image_provider = media['image_provider']
+        image_profile = connection_config(config, image_provider)
+        image_configured = bool(image_profile.get('enabled', True) and not image_profile.get('deleted')
+                                and provider_catalog_connection(image_provider, config)[1])
         return {
             "message": message,
             "provider": provider_key,
@@ -1772,6 +1800,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             "env_path": str(env_file),
             "config_exists": config_file.exists(),
             "env_exists": env_file.exists(),
+            "image": {"provider": image_provider, "model": media['image_model'], "configured": image_configured},
             "setup_ready": setup_ready,
             "ready_count": ready_count,
             "role_count": role_count,
@@ -2496,6 +2525,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                 asyncio.to_thread(run_test),
                 timeout=25,
             )
+            if provider_id == "gemini" and not response_text.strip():
+                raise ValueError("Gemini returned no text during the connection test.")
         except Exception as e:
             tested = not isinstance(e, BudgetExceededError)
             if tested:
@@ -2550,6 +2581,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     @app.post('/api/media/settings')
     async def save_media_settings(value: dict):
+        get_pantheon()
         try:
             return workspace_services.media.save_settings(value)
         except ValueError as exc:
@@ -2576,25 +2608,47 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         except ValueError as exc:
             raise HTTPException(404, str(exc)) from exc
 
+    def expected_media(value):
+        if 'provider' in value or 'model' in value:
+            return {'expected': (value.get('provider'), value.get('model'))}
+        return {}
+
+    def media_failure(exc, capability):
+        status = getattr(exc, 'status_code', None) or getattr(getattr(exc, 'response', None), 'status_code', None)
+        hint = {401: 'Check the API key in Setup.', 403: 'Check model permissions and billing.',
+                404: 'Check the model ID and endpoint.', 429: 'Check the provider quota and rate limits.'}
+        return HTTPException(502, f"{capability} request failed. " + hint.get(status, 'Check the API key, model access and provider status.'))
+
+    @app.post('/api/media/inspect')
+    async def inspect_media(value: dict):
+        get_pantheon()
+        try:
+            return await asyncio.to_thread(workspace_services.media.inspect_files, [str(value.get('id') or '')],
+                                           'Briefly summarize this file in two sentences.', **expected_media(value))
+        except (ValueError, BudgetExceededError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except Exception as exc:
+            raise media_failure(exc, 'Image/PDF analysis') from exc
+
     @app.post('/api/media/generate')
     async def generate_media(value: dict):
         get_pantheon()
         try:
-            return await asyncio.to_thread(workspace_services.media.generate_image, str(value.get('prompt') or ''), size=str(value.get('size') or '1024x1024'))
+            return await asyncio.to_thread(workspace_services.media.generate_image, str(value.get('prompt') or ''), size=str(value.get('size') or '1024x1024'), **expected_media(value))
         except (ValueError, BudgetExceededError) as exc:
             raise HTTPException(400, str(exc)) from exc
         except Exception as exc:
-            raise HTTPException(502, 'Image provider request failed. Check the API key, model access and provider status.') from exc
+            raise media_failure(exc, 'Image') from exc
 
     @app.post('/api/media/transcribe')
     async def transcribe_media(value: dict):
         get_pantheon()
         try:
-            return await asyncio.to_thread(workspace_services.media.transcribe, str(value.get('id') or ''))
+            return await asyncio.to_thread(workspace_services.media.transcribe, str(value.get('id') or ''), **expected_media(value))
         except (ValueError, BudgetExceededError) as exc:
             raise HTTPException(400, str(exc)) from exc
         except Exception as exc:
-            raise HTTPException(502, 'Audio provider request failed. Check the API key, model access and provider status.') from exc
+            raise media_failure(exc, 'Audio') from exc
 
     @app.get('/api/workflow')
     async def workflow_status():
@@ -2720,7 +2774,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         chats = [item['id'] for item in conversation_store.get()['sessions'] if any(
             choice.get('provider') == provider for choice in item.get('overrides', {}).values())]
         settings = workspace_services.media.settings()
-        media = [kind for kind, selected in [('vision',settings['vision_provider']), ('image','openai'), ('audio','openai')] if selected == provider]
+        media = [kind for kind, selected in [('vision',settings['vision_provider']), ('image',settings['image_provider']), ('audio','openai')] if selected == provider]
         return {'saved_roles':saved_roles, 'chats':chats, 'media':media}
 
     @app.get('/api/connections/{provider}/references')
@@ -2812,7 +2866,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                     raise HTTPException(400, f'Choose a provider and model for {name}.')
                 _endpoint, key = provider_catalog_connection(provider, config)
                 if SETUP_PROVIDER_PRESETS[provider]['requires_key'] and not key:
-                    raise HTTPException(400, f"Add the {SETUP_PROVIDER_PRESETS[provider]['label']} API key in Connections first.")
+                    raise HTTPException(400, f"{name.title()} needs a key. Add the {SETUP_PROVIDER_PRESETS[provider]['label']} API key in Connections first.")
             # Pin legacy chats before changing defaults, including chats from other tabs.
             previous = {item['role']: {'provider': item['provider'], 'model': item['model']}
                         for item in role_setup_statuses(config)
@@ -2852,7 +2906,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         for name, choice in req.overrides.items():
             if name not in {'hermes', 'hephaestus', 'athena', 'apollo'}:
                 continue
-            cfg = role_config(config, name)
+            pantheon = config.setdefault('pantheon', {})
+            cfg = pantheon.setdefault('hermes', {}) if name == 'hermes' else pantheon.setdefault('roles', {}).setdefault(name, {})
             if choice.get('provider') in SETUP_PROVIDER_PRESETS:
                 cfg.update({'provider': choice['provider'], 'provider_id': choice['provider']})
             if choice.get('model'):
@@ -2966,14 +3021,18 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                     provider = "deepseek"
                 elif m in ("none", "", "placeholder"):
                     provider = "none"
-            # Special-case: Chronos is a scheduling role (no LLM by design)
-            note = ""
+            model = getattr(role, 'model', '')
+            note = ''
+            if name == 'iris':
+                settings = workspace_services.media.settings()
+                provider, model = settings['image_provider'], settings['image_model']
+                note = 'One image per brief. Choose the image provider in Settings → Media.'
             if name == "chronos":
                 note = "⏰ scheduling role — handles cron / recurring tasks. No LLM by design."
             roles.append({
                 "name": name,
                 "description": getattr(role, "description", ""),
-                "model": getattr(role, "model", ""),
+                "model": model,
                 "provider": provider,
                 "note": note,
             })
@@ -3121,14 +3180,11 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
           data: {"message": "..."}
         """
         acceptance = check_project_review(req)
+        mode = f"role:{req.role}" if req.role else req.mode
         try:
-            p = request_pantheon(req.overrides)
+            p = request_pantheon(None if mode == 'role:iris' else req.overrides)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) from e
-
-        mode = req.mode
-        if req.role:
-            mode = f"role:{req.role}"
 
         async def event_generator():
             # We run Hermes in a thread so the SSE loop stays responsive

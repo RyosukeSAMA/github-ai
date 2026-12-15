@@ -55,7 +55,7 @@ class WorkspaceServices:
     def capture_result(self, task: str, result: dict, mode: str) -> None:
         settings = self.memory.settings()
         content = str(result.get('content') or '').strip()
-        if not settings['enabled'] or not settings['auto_capture'] or not content or mode == 'role:chronos':
+        if not settings['enabled'] or not settings['auto_capture'] or not content or mode in {'role:chronos', 'role:iris'}:
             return
         summary = f"Task: {task.strip()[:500]}\nResult: {' '.join(content.split())[:1000]}"
         self.memory.add(summary, kind='task', source='auto', role=normalize_memory_role(mode))
@@ -94,7 +94,7 @@ class WorkspaceServices:
             chronos.config['scheduler'] = self.scheduler
 
     def parallel_safe(self, role_name: str) -> bool:
-        if role_name == 'chronos' or role_name == 'apollo' and self.media.status()['configured']['openai']:
+        if role_name in {'chronos', 'iris'} or role_name == 'apollo' and self.media.configured(self.media.settings()['image_provider']):
             return False
         _context, tools = self.mcp.agent_context('', role_name)
         return all(tool.get('risk') == 'read' and tool.get('approval') != 'ask' for tool in tools)

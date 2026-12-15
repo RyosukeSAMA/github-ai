@@ -25,6 +25,8 @@ from rich.text import Text
 from pantheon.core.hermes import ExecutionStoppedError
 from pantheon.core.pantheon import Pantheon
 from pantheon.core.results import result_exit_code, result_payload
+from pantheon.media_cli import media_app
+from pantheon.roles import register_default_roles
 
 app = typer.Typer(
     name="pantheon",
@@ -47,6 +49,7 @@ ROLE_COLORS = {
     "hephaestus": "#c93c37",
     "athena": "#376ac3",
     "apollo": "#a13bb2",
+    "iris": "#8961d6",
     "chronos": "#238636",
     "hermes": BRAND_COLOR,
 }
@@ -106,7 +109,7 @@ def _brand_header(
                 Text(""),
             )
             grid.add_row(
-                Text("ATHENA  •  HEPHAESTUS  •  APOLLO  •  CHRONOS", style=MUTED_COLOR),
+                Text(" • ".join(name.upper() for name in register_default_roles()), style=MUTED_COLOR),
                 Text(""),
             )
     else:
@@ -368,25 +371,26 @@ def channels(platform: str | None = typer.Option(None, '--platform'),
         raise typer.BadParameter(str(exc)) from exc
 
 
-@app.command('media')
-def media(settings: Path | None = typer.Option(None, '--settings', help='JSON file with media model IDs.')):
-    """View multimodal configuration or save model choices."""
-    p = Pantheon()
-    try:
-        result = p.services.media.save_settings(json.loads(settings.read_text())) if settings else p.services.media.status()
-        console.print_json(data=result)
-    except (ValueError, OSError) as exc:
-        raise typer.BadParameter(str(exc)) from exc
+app.add_typer(media_app, name='media')
+
+
+def _show_image_files(p, payload, *, raw=False):
+    for step in payload.get('steps', []):
+        for item in step.get('metadata', {}).get('media', []):
+            _, path = p.services.media.get(item['id'])
+            item['path'] = str(path)
+            if not raw:
+                console.print(f"Image saved to {path}", markup=False)
 
 
 @app.command('image')
 def image(prompt: str = typer.Argument(...), size: str = typer.Option('1024x1024', '--size')):
-    """Generate one image using configured OpenAI credentials (paid request)."""
+    """Generate one image with Iris using the configured OpenAI or Gemini image model (paid request)."""
     p = Pantheon()
     try:
         artifact = p.services.media.generate_image(prompt, size=size)
         meta, path = p.services.media.get(artifact['id'])
-        console.print_json(data={**meta, 'path': str(path)})
+        console.print_json(data={**meta, **artifact, 'path': str(path)})
     except Exception as exc:
         console.print(str(exc), markup=False, style='red')
         raise typer.Exit(1) from exc
@@ -637,6 +641,7 @@ def chat(session: str | None = typer.Option(None, '--session', help='Explicit sa
                     console.print(str(error), markup=False, style='red')
                     continue
                 payload = result_payload(result)
+                _show_image_files(p, payload)
                 console.print(Markdown(payload.get('content') or payload.get('error') or '(no content)'))
                 value['messages'].extend([{'role':'user','content':prompt},
                     {'role':'assistant','content':payload.get('content',''), 'success':payload['success'],
@@ -656,7 +661,7 @@ def ask(
         None,
         "--role",
         "-r",
-        help="Force a specific role (hephaestus, athena, apollo, chronos).",
+        help="Force a specific role (hephaestus, athena, apollo, iris, chronos).",
     ),
     multi: bool = typer.Option(
         False,
@@ -754,6 +759,7 @@ def ask(
 
     payload = result_payload(result)
     exit_code = result_exit_code(payload)
+    _show_image_files(p, payload, raw=raw)
     if raw:
         typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))
         if exit_code:
@@ -946,6 +952,9 @@ def list_roles(
         role_config = getattr(role, "config", {}) or {}
         provider = str(role_config.get("provider") or "none")
         desc = str(role_config.get("description") or getattr(role, "description", ""))
+        if name == 'iris':
+            settings = p.services.media.settings()
+            model, provider = settings['image_model'], settings['image_provider']
         accent = ROLE_COLORS.get(name, BRAND_COLOR)
         role_label = Text("● ", style=accent)
         role_label.append(name.title(), style=f"bold {accent}")
@@ -1203,6 +1212,9 @@ def provider_test(
     ),
 ) -> None:
     """Run an opt-in, minimal live request against one saved provider."""
+    if role.lower() == "iris":
+        typer.echo("For Iris, run pantheon media test image. No request sent.")
+        raise typer.Exit(2)
     if not live and os.environ.get("PANTHEON_LIVE_TEST") != "1":
         console.print(
             "[yellow]Live request not sent.[/yellow] Add [bold]--live[/bold] or set "

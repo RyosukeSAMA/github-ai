@@ -2,6 +2,13 @@
 
 All notable changes to Pantheon are documented in this file.
 
+## Unreleased — Iris and Gemini (Desktop beta.26, Web and CLI)
+
+- Add [Iris](docs/roles/iris.md) as the sixth member of the council. Render one image from a brief with a separately configured Gemini or OpenAI image model. Keep the four chat assignments and local scheduler independent.
+- Add Gemini connections, chat model selection and image/PDF analysis. Show results next to the role or media capability tested. Keep saved model IDs when switching providers.
+- Save image generation, file analysis and audio transcription separately. Show confirmation before paid media checks. Add `pantheon media status`, `setup` and `test` while preserving existing JSON commands.
+- Refresh the English and Chinese guides, six role posters, desktop and browser screenshots, and CLI roster.
+
 ## Unreleased — Checked website delivery (Desktop beta.22, Web and CLI)
 
 - Add versioned user-reviewed website criteria and inject the accepted snapshot into task planning/execution. Preserve existing positional Task arguments and keep running tasks on their original criteria.

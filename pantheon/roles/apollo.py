@@ -1,4 +1,4 @@
-"""Apollo: god of music, poetry, art. Generates images, audio, and creative content."""
+"""Apollo: god of music, poetry, art. Writes visual briefs, lyrics, and creative content."""
 
 from __future__ import annotations
 

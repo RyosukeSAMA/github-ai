@@ -6,14 +6,14 @@ Finish [installation](setup.md), then save a chat provider in Settings → Setup
 
 Web follow-ups include recent text from the active chat: up to 16 user/assistant messages and 24,000 characters, with individual messages limited to 12,000 characters. Long text uses labelled head/tail excerpts; full messages remain in the chat. Council runs include the final reply from each earlier turn, rather than repeating every intermediate step. This adds input tokens to the next request but makes no extra summarization call. This history is separate from workspace memory, is preserved on task resume, and never automatically includes other chats. The SDK accepts the same explicit `history=[{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]` argument to `ask()`.
 
-Prompt enhancement uses the Hermes model assigned to the current chat. Models supports saved custom model IDs and optional exact-ID entry for one role or all AI roles. A model being absent from a supplier catalog does not prove it is unusable; use Test this role to check access. Reply model labels record the execution model and survive model changes and reloads. Older messages without that record display “Model not recorded.”
+Prompt enhancement uses the Hermes model assigned to the current chat. Models supports saved custom model IDs and optional exact-ID entry for one role or all chat roles. A model being absent from a supplier catalog does not prove it is unusable; use Test this role to check access. Reply model labels record the execution model and survive model changes and reloads. Older messages without that record display “Model not recorded.”
 
 Use `pantheon chat --session my-project` for an explicit continuous CLI conversation (see [continuous sessions](interaction-upgrades.md)). Each `pantheon ask` CLI command remains an independent task; it does not automatically continue a Web chat or an earlier CLI command. CLI tasks read the saved role defaults and provider connections from the same workspace. Web “Current chat only” selections do not change CLI models; saving “New chat defaults” updates the workspace defaults used by subsequent CLI tasks as well. These defaults can use one provider or different providers per role. The CLI command syntax and temple layout are unchanged in v0.3.2.
 
 ## Images and PDFs
 
-1. Save OpenAI or Anthropic credentials in Setup, even if your ordinary chat provider is DeepSeek.
-2. Open Settings → Media, select the vision provider and a model with image/PDF support, then Save media models. Configuration does not prove account access.
+1. Save a Gemini, OpenAI or Anthropic connection in **Settings → Setup**. A single Google AI Studio key can be used for chat, reading files and Iris. Gemini file analysis requires the default Google AI Studio endpoint.
+2. In **Settings → Media → Read images & PDFs**, select the provider and model (for example, Google Gemini and `gemini-4-hydrogen`). Click **Save image & PDF settings**. To check access with a real file, choose one and click **Analyze file · paid request**. The result appears here without starting a chat.
 3. Attach PNG/JPEG/WebP/PDF in the composer: 8 MiB per file, 20 MiB combined, up to six files. File signatures must match their extensions.
 4. Write a question and send. Uploading only saves locally; sending invokes the vision provider and passes its interpretation into the task.
 5. Missing credentials, unsupported inputs, unavailable models and exceeded budgets produce an error; file metadata is never presented as successfully read content.
@@ -33,9 +33,30 @@ result = p.ask("Explain this chart", attachments=[Path("chart.png")])
 
 ## Image generation and transcription
 
-Configure the OpenAI image/audio model IDs in Media. Defaults reflect official documentation checked for this release; IDs remain editable and access depends on the account.
+Web saves each section independently without calling a model. To verify generation, enter a prompt and click **Generate · paid request**. For audio, save an OpenAI connection, choose **Save audio settings**, select a recording and click **Transcribe · paid request**. Each check sends one request to the selected provider. Chat tests and media checks are tracked separately for 24 hours, per capability, model, endpoint and key.
 
-Generate creates one PNG with preview/download. Apollo can also invoke native generation when explicitly asked for an actual image. Transcribe accepts WAV/MP3/M4A/MP4/WebM up to 24 MiB. Download the result or prepare it in the composer for review; transcription does not automatically send a chat.
+Save a Gemini or OpenAI connection and select an image model in Web **Settings → Media** or desktop **Capabilities → Media**. Click **Save Iris settings**. On desktop, use **Save image & PDF settings** and **Save audio settings** to update the other two capabilities independently. Iris remembers the last saved model for each provider in this workspace. Switching providers leaves chat assignments unchanged.
+
+| Provider | Default image model | Alternate |
+| --- | --- | --- |
+| Google Gemini | Nano Banana 3 (`gemini-nano-banana-3`) | Custom model ID |
+| OpenAI | GPT Image 2.6 Flare (`gpt-image-2.6-flare`) | GPT Image 2.6 Sunburst (`gpt-image-2.6-sunburst`) or a custom ID |
+
+Existing IDs remain selected. To upgrade, choose a preset and save it. The official Google connection uses the native Gemini API for Nano Banana. A custom gateway must support the OpenAI-compatible image endpoint.
+
+For the CLI, configure the provider key in your workspace. Run `pantheon media status` to see each saved model, test result and time. Run `pantheon media setup` to change one selection. Neither command contacts a provider.
+
+Each check below sends one request after confirmation. It may incur charges and does not start a chat. Supply your own file or prompt, or omit the option to enter it interactively. Use `--live` only to explicitly authorize a paid check without a prompt for confirmation.
+
+```sh
+pantheon media test vision --file report.pdf
+pantheon media test image --prompt "A watercolour iris"
+pantheon media test audio --file recording.wav
+```
+
+For scripts, `pantheon media` and `pantheon media status --json` print JSON. Save `{"image_provider":"gemini","image_model":"gemini-nano-banana-3"}` in `media.json`, then run `pantheon media --settings media.json`. Omit `image_model` to reuse the saved choice or the provider default.
+
+Select Iris or use `pantheon ask --role iris "A watercolour temple"` to generate one image. A direct Iris request uses the current brief. Use Apollo to draft a prompt first if needed. The CLI prints the private file path. In the UI, you can preview and save your result. Gemini uses the selected aspect ratio and may return different pixel dimensions. Transcribe accepts WAV/MP3/M4A/MP4/WebM up to 24 MiB. Download the result or prepare it in the composer for review; transcription does not automatically send a chat.
 
 These are paid provider requests. DeepSeek credentials are never reused for OpenAI. Audio/video generation and image editing are not bundled.
 

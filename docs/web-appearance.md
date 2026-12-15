@@ -46,32 +46,17 @@ they do not expose user conversations or establish paid-provider access.
 - [Light new conversation](images/pantheon-web-temple-v2-light.png)
 - [Settings beside the conversation](images/pantheon-web-temple-v2-settings.png)
 - [Small-screen layout](images/pantheon-web-temple-v2-mobile.png)
+- [Iris and the separate file reader](images/pantheon-media.jpg)
 
 ## Verification
 
-All **44 Web browser checks passed** using an isolated local server and a fresh
-Chrome test profile. These comprise the 40 existing UI/reliability/upgrade checks
-and four additional layout cases. The new cases cover 1440×1000, 1024×768 and
-390×844 layouts, both themes, hidden/visible/dismissed update banners, right-side
-settings, actual composer bounds, long scrolling output, quieter conversation
-art, draft retention and returning to a new chat. Model responses are intercepted
-by the test driver; **zero paid model calls** are made.
+The Iris update passed 48 browser checks in an isolated Chrome profile.
+The layout tests cover 1440 × 1000, 1024 × 768 and 390 × 844 viewports,
+both themes, update banners, chat scrolling and composer placement. The
+media tests cover separate saves, role-specific feedback and cancellation.
+Provider responses are simulated. The screenshots show the running UI.
 
-The theme checks also load and decode the appropriate local PNG and verify its
-natural dimensions. JavaScript syntax, lint for the new browser checks and diff
-checks pass. Evidence remains under ignored `dist/web-temple-v2-evidence`.
-
-The publication branch also passes **298 shared-core tests**, with three explicit
-skips for opt-in live-provider access and two Windows-native checks on macOS.
-Repository-wide Ruff and JavaScript syntax checks pass. All 15 local image files
-referenced by the READMEs and appearance/artwork documents exist; all 13 existing
-remote README image URLs return nonempty images successfully. The new screenshots
-use a clean composer and include desktop, narrow-panel and mobile layouts.
-
-The verified four static assets were copied to the user's existing local Web
-installation, with the previous files saved under ignored
-`dist/web-temple-v2-installed-backup-2026-10-29`. The prior line-art candidate is
-archived under ignored `dist/web-temple-line-art-previous`. The stylesheet URL
-has a new cache suffix. The GitHub update replaces the old homepage screenshot
-in both English and Chinese and links the actual morning/moonlit browser views.
-No backend restart, configuration migration or Desktop package rebuild is needed.
+To reproduce the Web checks with the Playwright browser installed, run
+`python -m pytest e2e --browser chromium`. The layout tests save screenshots
+under `dist/web-temple-v2-evidence/`. The [role documentation tests](../tests/test_role_docs.py)
+check both README galleries and the CLI roster against the built-in roles.

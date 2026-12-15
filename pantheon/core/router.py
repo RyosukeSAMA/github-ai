@@ -76,6 +76,8 @@ Rules:
   create open-ended debates or repeated feedback loops.
 - The last step's result should be the user-facing answer.
 - Be concise in `task` strings; do not repeat the user's full prompt.
+- For an explicitly requested image file, use iris once as a work step. Never assign iris
+  review, revision, analysis, copywriting or prompt writing. Use apollo for creative text.
 - Do not invent roles. Use only names from the provided list.
 - Use only skill ids listed for the selected role. Omit `skill` when no listed skill fits.
 - When a requested skill is supplied, route it to a compatible role and preserve its id.

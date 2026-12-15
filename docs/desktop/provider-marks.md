@@ -1,7 +1,7 @@
 # Desktop provider marks
 
 The desktop preview uses small, locally bundled provider marks in connection
-selectors, model menus, saved connections and configured role assignments.
+selectors, model menus, saved connections, configured role assignments and media cards.
 Watercolor portraits continue to identify Pantheon roles. Logos identify the
 selected connection type, not API verification, endorsement or a task's recorded
 execution. Model availability still comes from the existing catalog and explicit
@@ -9,9 +9,10 @@ API tests. Custom IDs and unknown providers remain supported.
 
 ## Sources
 
-Retrieved on 2026-10-27. The files retain the supplied artwork and colors; the
-DeepSeek favicon was converted to PNG without redrawing. All names and marks
-belong to their respective owners; Pantheon's MIT license does not grant rights
+The Gemini icon was retrieved on 2026-12-15 from the [Gemini homepage](https://gemini.google.com/).
+The other marks were retrieved on 2026-10-27. The files retain the supplied artwork
+and colors. The DeepSeek favicon was converted to PNG without redrawing. All names
+and marks belong to their respective owners. Pantheon's MIT license does not grant rights
 to third-party trademarks. Review the applicable brand terms before broader
 distribution. This local preview does not establish brand approval.
 
@@ -20,6 +21,7 @@ distribution. This local preview does not establish brand approval.
 | `provider-deepseek.png` | <https://www.deepseek.com/favicon.ico> |
 | `provider-openai.png` | <https://github.com/openai.png?size=128> (official OpenAI organization avatar) |
 | `provider-anthropic.png` | <https://www.anthropic.com/images/icons/apple-touch-icon.png> |
+| `provider-gemini.png` | [Google Gemini icon, original 512 × 512 PNG](https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png) |
 | `provider-ollama.svg` | <https://github.com/ollama/ollama/blob/main/docs/ollama-logo.svg> |
 
 Usage guidance: [OpenAI](https://openai.com/brand/) and

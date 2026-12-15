@@ -1,0 +1,39 @@
+"""Keep the public roster in sync with the built-in roles."""
+
+import re
+from pathlib import Path
+from xml.etree import ElementTree
+
+import pytest
+
+from pantheon.roles import register_default_roles
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize('filename', ['README.md', 'README.zh-CN.md'])
+def test_role_gallery_matches_builtin_roles(filename):
+    roles = ['hermes', *register_default_roles()]
+    readme = (ROOT / filename).read_text(encoding='utf-8')
+    guide = (ROOT / 'docs/roles/README.md').read_text(encoding='utf-8')
+    for name in roles:
+        path = f'docs/roles/{name}.md'
+        assert f']({path})' in readme
+        assert f']({name}.md)' in guide
+        assert (ROOT / path).is_file()
+
+    posters = re.findall(r'<img src="(docs/images/posters/[^"]+)"', readme)
+    portraits = [path for path in posters if Path(path).stem != 'pantheon']
+    assert sorted(Path(p).stem.removesuffix('-poster') for p in portraits) == sorted(roles)
+    for path in posters:
+        assert f'href="{path}"' in readme
+        data = (ROOT / path).read_bytes()
+        assert data[:4] == b'RIFF' and data[8:12] == b'WEBP'
+        assert len(data) == int.from_bytes(data[4:8], 'little') + 8
+
+
+def test_cli_roster_shows_all_specialists():
+    roster = ElementTree.parse(ROOT / 'docs/images/pantheon-cli.svg')
+    visible = ''.join(roster.getroot().itertext())
+    for name in register_default_roles():
+        assert name.title() in visible

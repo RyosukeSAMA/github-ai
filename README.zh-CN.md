@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>一支能接着做项目的本地 AI 团队</strong><br>
-  Hermes 负责规划与编排，专业神祇分工执行。
+  Hermes 协调五位专家，分工完成开发、研究、写作、绘图与调度。
 </p>
 
 <div align="center">
@@ -27,13 +27,23 @@
 
 </div>
 
-![Pantheon Web UI：月光神殿背景](docs/images/pantheon-web-temple-v2-dark.png)
+![Pantheon Web UI 的月光神殿与 Iris 绘图入口](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">晨光浅色</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">月光暗色</a> · <a href="docs/web-appearance.md">更多截图与验证说明</a></p>
 
 <p align="center"><sub>Pantheon Web UI：对话、Agent 编排、Workspace、文件、终端与网页预览集中在同一个本地工作区。</sub></p>
 
-Pantheon 把一个需求变成可观察、可控制的本地协作流程。使用 **Auto** 让 Hermes 自动选择合适的神，切换到 **Multi-role** 发起明确的多角色协作，也可以直接与某位神对话。同一套运行时同时支持 Web UI、CLI 和 Python SDK。
+Pantheon 把一个需求变成可观察、可控制的本地协作流程。使用 **Auto** 让 Hermes 自动选择合适的神，切换到 **Multi-role** 发起明确的多角色协作，也可以直接与某位神对话。桌面端、Web UI、CLI 和 Python SDK 共用同一套核心。
+
+### Iris 加入 Pantheon
+
+为旅行网站做封面时，可以先让 **Apollo** 写三版构图，选好一版，再交给 **[Iris](docs/roles/iris.md)** 生成图片。Iris 单独使用 Gemini 或 OpenAI 绘图模型，四个聊天角色可以继续用原来的模型。保存设置不调用 API，生成图片可能收费。
+
+![Pantheon 桌面端 beta.26，已选中绘图角色 Iris](docs/desktop/iris-council.png)
+
+[Web 绘图设置](docs/images/pantheon-media.jpg) · [桌面端绘图设置](docs/desktop/iris-media.png) · [CLI 配置与测试](docs/workflows.zh-CN.md)
+
+> **版本提示**　以上截图来自当前源码和桌面端 beta.26。下方一行安装使用稳定版 v0.4.0，不包含 Iris。要在 Web 或 CLI 试用，请按[源码安装步骤](#source-install)操作。桌面安装包以 [Releases](https://github.com/RyosukeSAMA/github-ai/releases) 实际附件为准。
 
 ## 当前能力
 
@@ -47,21 +57,19 @@ Pantheon 把一个需求变成可观察、可控制的本地协作流程。使�
 | 扩展 | 6 个内置 Skills、本地 Skills、Plugin prompt packs、MCP 工具和 Webhook |
 | 本地配置 | Provider/模型向导、配置检查、API 测试、登录锁和可选自动启动服务 |
 
-新增能力：图片/PDF 理解、Apollo 原生图片生成、音频转文字、Telegram/Slack/Discord 回调、任务检查点与完整归档、工作区预算、系统凭据存储和原生 Windows 安装。CLI、Web、SDK 共用这些能力。
+新增能力：图片/PDF 理解、Iris 图片生成（Gemini 或 OpenAI）、音频转文字、Telegram/Slack/Discord 回调、任务检查点与完整归档、工作区预算、系统凭据存储和原生 Windows 安装。CLI、Web、SDK 共用这些能力。
 
 Pantheon 以本地为中心：配置、Memory、定时任务、扩展状态和 Web 会话保存在所选工作区；浏览器还保留会话缓存和显示偏好。只有在执行任务时，相关内容才会发送给你启用的模型 Provider 或外部集成。
 
-### 桌面端 beta.22 · 续做项目，检查交付
+### 桌面端 · 续做项目，检查交付
 
 按 **Apple Silicon macOS、x64 Windows 或 x64 Linux** 选择安装包。桌面端内置 Python。 [下载与首次安装](desktop/downloads.md)
 
 在[项目概览](desktop/project-continuity.md)里保存已确认的决定和待办。小型静态网站可运行[交付检查](desktop/delivery-checks.md)，查看浏览器观测、截图和经过审阅的修复。任务完成、检查通过和用户验收分别记录。
 
-![Pantheon 桌面端 beta.22 的网站验收和浏览器检查证据](docs/desktop/delivery/delivery-overview-light.png)
+[桌面端验收截图](docs/desktop/delivery/delivery-overview-light.png) · [Web 版截图](docs/desktop/delivery/web-delivery.png) · [项目概览截图](docs/desktop/continuity/desktop-project-light.png) · [网站试用指引](desktop/website-trial.md)
 
-[Web 版截图](docs/desktop/delivery/web-delivery.png) · [项目概览截图](docs/desktop/continuity/desktop-project-light.png) · [网站试用指引](desktop/website-trial.md)
-
-下方 Web/CLI 一行安装对应稳定版 v0.4.0。Web 和 CLI 的项目续做与网站检查在 beta.22 源码中提供。 [网站检查环境](desktop/delivery-checks.md#browser-availability)
+本分支的 Web 和 CLI 也支持项目续做和网站检查。 [网站检查环境](desktop/delivery-checks.md#browser-availability)
 
 <a id="quick-start"></a>
 
@@ -146,6 +154,8 @@ git --version
 
 **Windows 11：**以管理员身份打开 PowerShell，执行 `wsl --install -d Ubuntu-24.04`，重启电脑后打开 **Ubuntu 24.04**，再执行上面的 Ubuntu 命令。请把 Pantheon 下载到 Linux 主目录，不要放在 `/mnt/c` 下。
 
+<a id="source-install"></a>
+
 ### 第二步：下载并安装 Pantheon
 
 以下手动源码安装步骤适用于 macOS、Ubuntu 和 WSL。原生 Windows 用户使用上方一行安装后，直接进入第三步配置服务商。
@@ -189,7 +199,7 @@ pantheon web
 
 1. 在 **Settings → Setup** 选择你拥有 API key 的供应商（或本地 Ollama），填写密钥，保留官方 Base URL。
 2. 选择用于测试的模型，点击 **Test API → Save provider connection**。保存连接不会更改角色模型。
-3. 打开 **Models**，选择 **New chat defaults**，在 **Use one model for all AI roles** 中选择供应商和模型，点击 **Apply to all AI roles → Save new chat defaults**。只配置一家即可使用。
+3. 打开 **Models**，选择 **New chat defaults**，在 **Use one model for all chat roles** 中选择供应商和模型，点击 **Apply to all chat roles → Save new chat defaults**。只配置一家即可使用。
 4. 多家混用是可选功能：分别添加供应商连接，再逐个角色选择模型。**Current chat only** 只更改当前聊天；旧聊天保留各自的模型选择。
 
 点击 **New Chat**，发送一个简单任务，例如 `写一个 Python hello world 示例`。看到模型回复，并且 Activity 显示任务完成，就代表安装成功。按终端中的 `Control-C` 可以停止 Pantheon。
@@ -197,8 +207,8 @@ pantheon web
 <details>
 <summary>查看供应商连接与角色模型设置</summary>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/pantheon-connections.png" alt="独立供应商连接：配置一家即可使用" width="42%">
-  <img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/pantheon-role-models.png" alt="所有 AI 角色共用模型，或逐个角色选择模型" width="42%">
+  <img src="docs/images/pantheon-connections.png" alt="独立供应商连接：配置一家即可使用" width="42%">
+  <img src="docs/images/pantheon-role-models.png" alt="四个聊天角色的模型分配和 Iris 独立绘图入口" width="42%">
 </p>
 示例配置。连接测试验证所选模型，添加多家供应商是可选功能。
 </details>
@@ -253,27 +263,28 @@ Web UI 可将 API key 保存到 `.env` 或受支持的系统凭据存储，Provi
 
 ## 神祇角色
 
-Pantheon 用神祇身份表达清晰的职责边界：Hermes 负责编排，Hephaestus 负责构建，Athena 负责研究，Apollo 负责创意，Chronos 负责时间与调度。
+Pantheon 用神祇身份表达清晰的职责边界：Hermes 负责编排，Hephaestus 负责构建，Athena 负责研究，Apollo 负责创意文案，Iris 负责绘图，Chronos 负责时间与调度。
 
 <p align="center">
   <a href="docs/images/posters/pantheon.webp">
-    <img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/pantheon.webp" alt="Pantheon multi-agent system concept poster" width="420">
+    <img src="docs/images/posters/pantheon.webp" alt="Pantheon multi-agent system concept poster" width="420">
   </a>
 </p>
 
 <p align="center"><sub>Pantheon 品牌概念图。README 顶部的 Web UI 截图展示当前真实产品界面。</sub></p>
 
-### 五神概念海报
+### 六神概念海报
 
 <p align="center">
-  <a href="docs/images/posters/hermes.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/hermes.webp" alt="Hermes — orchestration and routing" width="30%"></a>
-  <a href="docs/images/posters/hephaestus-poster.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/hephaestus-poster.webp" alt="Hephaestus — engineering and building" width="30%"></a>
-  <a href="docs/images/posters/athena.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/athena.webp" alt="Athena — research and reasoning" width="30%"></a>
+  <a href="docs/images/posters/hermes.webp"><img src="docs/images/posters/hermes.webp" alt="Hermes — orchestration and routing" width="30%"></a>
+  <a href="docs/images/posters/hephaestus-poster.webp"><img src="docs/images/posters/hephaestus-poster.webp" alt="Hephaestus — engineering and building" width="30%"></a>
+  <a href="docs/images/posters/athena.webp"><img src="docs/images/posters/athena.webp" alt="Athena — research and reasoning" width="30%"></a>
 </p>
 
 <p align="center">
-  <a href="docs/images/posters/apollo.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/apollo.webp" alt="Apollo — creative direction" width="30%"></a>
-  <a href="docs/images/posters/chronos.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/chronos.webp" alt="Chronos — scheduling and time" width="30%"></a>
+  <a href="docs/images/posters/apollo.webp"><img src="docs/images/posters/apollo.webp" alt="Apollo — creative direction" width="30%"></a>
+  <a href="docs/images/posters/iris.webp"><img src="docs/images/posters/iris.webp" alt="Iris — 插画与图像生成" width="30%"></a>
+  <a href="docs/images/posters/chronos.webp"><img src="docs/images/posters/chronos.webp" alt="Chronos — scheduling and time" width="30%"></a>
 </p>
 
 <p align="center"><sub>点击海报查看大图。角色图用于表达产品定位；实际模型、联网能力和媒体生成能力取决于用户配置的 Provider、Skills 与 MCP 工具。</sub></p>
@@ -282,11 +293,12 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 
 | 神祇 | 专长 | 模型 | 可执行工具边界 |
 |---|---|---|---|
-| **Hermes** | 规划、路由、协调和结果汇总 | 独立配置 | 调度已配置的 Agent 和获准扩展 |
-| **Hephaestus** | 代码生成、调试、重构和审查 | 按角色配置 | 文件或终端改动通过 Workspace 或已授权 MCP 完成 |
-| **Athena** | 调研整理、对比、事实核查和摘要 | 按角色配置 | 实时联网需要已授权的 MCP 或 Provider 工具 |
-| **Apollo** | 创意策划、写作、图片提示词和分镜 | 按角色配置 | 真正生成图片、音频或视频需要外部工具 |
-| **Chronos** | 单次和周期本地任务 | 无 LLM | 仅在 Pantheon Web 服务运行时执行 |
+| **[Hermes](docs/roles/hermes.md)** | 规划、路由、协调和结果汇总 | 独立配置 | 调度已配置的 Agent 和获准扩展 |
+| **[Hephaestus](docs/roles/hephaestus.md)** | 代码生成、调试、重构和审查 | 按角色配置 | 文件或终端改动通过 Workspace 或已授权 MCP 完成 |
+| **[Athena](docs/roles/athena.md)** | 调研整理、对比、事实核查和摘要 | 按角色配置 | 实时联网需要已授权的 MCP 或 Provider 工具 |
+| **[Apollo](docs/roles/apollo.md)** | 创意策划、写作、图片提示词和分镜 | 按角色配置 | 可把审定的提示词交给 Iris 出图 |
+| **[Iris](docs/roles/iris.md)** | 根据描述生成图片 | 在 Media 单独选择 Gemini 或 OpenAI 绘图模型 | 每次生成一张，受账户权限和预算限制 |
+| **[Chronos](docs/roles/chronos.md)** | 单次和周期本地任务 | 无 LLM | 仅在 Pantheon Web 服务运行时执行 |
 
 角色 Prompt 本身不会自动获得外部工具。第三方工具必须先连接，再分配给对应神，并通过 MCP 策略授权后，Pantheon 才会执行。
 
@@ -356,11 +368,11 @@ GitHub、Context7 和 Figma Desktop 是连接表单预设，不是 Pantheon 内�
 
 在 **Settings → Info** 设置独立步骤并发数、失败恢复次数和预算；CLI 的 `pantheon workflow`、`pantheon budgets` 及 SDK 的 `p.services` 共用这些设置。额度为 0 表示不限；金额额度需要用户提供模型单价或每次媒体请求的费用估算。
 
-在 **Settings → Media** 配置视觉、图片生成和音频转写模型。对话框可上传图片/PDF；生成图片和音频转写有单独按钮。配置 OpenAI 后也可直接让 Apollo 生成实际图片。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
+在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。命令行用 `pantheon media status` 查看状态，用 `pantheon media setup` 逐项设置。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
 
 ```sh
 pantheon ask --file report.pdf "总结这个文件中的关键证据"
-pantheon image "星空下的蓝色玻璃神殿"
+pantheon ask --role iris "星空下的蓝色玻璃神殿"
 pantheon transcribe recording.wav
 pantheon tasks --resume TASK_ID
 pantheon tasks --archive TASK_ID > result.json
@@ -374,7 +386,7 @@ pantheon tasks --archive TASK_ID > result.json
 
 ![Pantheon Council CLI](docs/images/pantheon-cli.svg)
 
-<p align="center"><sub>Council 视图在同一个终端流程中展示路由、Agent 交接、执行结果与最终答案。</sub></p>
+<p align="center"><sub>运行 <code>pantheon roles</code> 查看 Hermes 可调度的五位专家。Iris 一栏显示在 Media 中保存的绘图模型。</sub></p>
 
 ```bash
 # 让 Hermes 自动决定路由
@@ -433,7 +445,7 @@ Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以
 
 - 安全的独立步骤可并行，默认 3 个、最多 4 个；依赖步骤和有外部操作的步骤保持顺序。模型响应目前按完整消息返回，不是供应商逐 token 流式输出。
 - 失败恢复默认最多 1 轮，可设置 0–2 轮；仅修复原计划内失败指令，不扩大任务、不改变角色或依赖、不静默重跑外部操作。
-- 图片/PDF 理解使用配置的 OpenAI 或 Anthropic 视觉模型；图片生成与音频转写需要 OpenAI API 权限。上传只保存在本地，发送任务或明确点击媒体操作才调用供应商。其他二进制格式暂不支持。
+- 图片/PDF 理解使用配置的 Gemini、OpenAI 或 Anthropic 视觉模型。Iris 支持 Gemini 或 OpenAI 绘图，音频转写需要 OpenAI API 权限。上传只保存在本地，发送任务或明确点击媒体操作才调用供应商。其他二进制格式暂不支持。
 - 聊天平台支持文本任务，Web 或后台服务需要运行。本版不转发平台附件，也不为每个平台线程维护独立连续对话。
 - 浏览器语音输入仍依赖 SpeechRecognition。音频文件可在 Settings → Media 使用 API 转文字。
 - HTML Preview 使用沙箱，但仍应把生成页面视为不可信内容。
@@ -445,7 +457,7 @@ Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以
 ## 架构
 
 ```text
-                    CLI · Web UI · Python SDK
+               Desktop · Web UI · CLI · Python SDK
                               │
                        Pantheon 统一入口
                               │
@@ -456,9 +468,9 @@ Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以
               │               │                │
               └───────────────┼────────────────┘
                               │
-       Hephaestus · Athena · Apollo · Chronos
+       Hephaestus · Athena · Apollo · Iris · Chronos
                               │
-                    已配置的 LLM Provider
+            聊天模型   ·   绘图模型   ·   本地调度
 
 Web 运行时：SSE Activity · Workspace · Preview · Files · Terminal
 本地状态：.env · pantheon.yaml · .pantheon/ · 浏览器会话
@@ -478,8 +490,8 @@ pantheon/
 │   ├── extensions.py      # Skills、Plugins 与 MCP
 │   ├── memory.py          # SQLite Memory
 │   └── scheduler.py       # 持久化 Chronos 任务
-├── llm/                   # OpenAI-compatible、Anthropic、Ollama 客户端
-├── roles/                 # Hermes、Hephaestus、Athena、Apollo、Chronos
+├── llm/                   # OpenAI-compatible、Gemini、Anthropic、Ollama 客户端
+├── roles/                 # Hermes、Hephaestus、Athena、Apollo、Iris、Chronos
 ├── skills/                # 6 个内置标准 Skills
 └── web/
     ├── app.py             # FastAPI、SSE、Setup、Auth 与本地 API

@@ -9,6 +9,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from pantheon.core.connections import PROVIDERS
+
 
 class ReadinessStore:
     TTL = 24 * 60 * 60
@@ -31,8 +33,7 @@ class ReadinessStore:
 
     @staticmethod
     def identity(provider: str, model: str, endpoint: str, key: str) -> str:
-        endpoint = endpoint or {'openai': 'https://api.openai.com/v1', 'anthropic': 'https://api.anthropic.com',
-                                'deepseek': 'https://api.deepseek.com', 'ollama': 'http://localhost:11434'}.get(provider, '')
+        endpoint = endpoint or PROVIDERS.get(provider, {}).get('base_url', '')
         if provider == 'ollama' and endpoint.rstrip('/').endswith('/v1'):
             endpoint = endpoint.rstrip('/')[:-3]
         payload = [provider, model, endpoint.rstrip('/'), hashlib.sha256(key.encode()).hexdigest()]

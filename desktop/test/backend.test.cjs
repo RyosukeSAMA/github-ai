@@ -15,7 +15,7 @@ require('node:test').test('renderer proxy cannot bypass native terminal confirma
   assert.equal(apiPath('/api/workspace/terminal/stream',true),'/api/workspace/terminal/stream');
 });
 
-require('node:test').test('long media requests keep a bounded provider-appropriate timeout',()=>{const {requestTimeout}=require('../backend.cjs');assert.equal(requestTimeout('/api/media/generate'),300000);assert.equal(requestTimeout('/api/media/transcribe'),300000);assert.equal(requestTimeout('/api/desktop/sessions'),30000);});
+require('node:test').test('long media requests keep a bounded provider-appropriate timeout',()=>{const {requestTimeout}=require('../backend.cjs');assert.equal(requestTimeout('/api/media/generate'),300000);assert.equal(requestTimeout('/api/media/inspect'),300000);assert.equal(requestTimeout('/api/media/transcribe'),300000);assert.equal(requestTimeout('/api/desktop/sessions'),30000);});
 
 test('a read-locked runtime is reused only after authenticated identity and PID verification',async t=>{
   const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),http=require('node:http');

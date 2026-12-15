@@ -5,6 +5,7 @@ const providerAssets = Object.freeze({
   deepseek: 'provider-deepseek.png',
   openai: 'provider-openai.png',
   anthropic: 'provider-anthropic.png',
+  gemini: 'provider-gemini.png',
   ollama: 'provider-ollama.svg',
 });
 const modelPickers = new WeakMap();
@@ -50,7 +51,10 @@ function providerEndpointNote(provider, value) {
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(host);
     return 'Model runtime · ' + (local ? 'Local endpoint' : 'Remote endpoint');
   }
-  const official = {openai: 'api.openai.com', anthropic: 'api.anthropic.com', deepseek: 'api.deepseek.com'};
+  const official = {
+    openai: 'api.openai.com', anthropic: 'api.anthropic.com',
+    deepseek: 'api.deepseek.com', gemini: 'generativelanguage.googleapis.com',
+  };
   if (host && host !== official[provider.id]) return 'Custom endpoint · ' + (provider.id === 'openai' ? 'OpenAI-compatible' : (provider.label || provider.id) + ' connection');
   return 'Provider API · Connections are saved independently';
 }

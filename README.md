@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>A local AI team that can pick up your project again</strong><br>
-  Hermes plans and orchestrates while specialist gods execute.
+  Hermes coordinates five specialists who build, research, write, illustrate and schedule.
 </p>
 
 <div align="center">
@@ -27,13 +27,23 @@
 
 </div>
 
-![Pantheon Web UI with a moonlit temple background](docs/images/pantheon-web-temple-v2-dark.png)
+![Pantheon Web UI with Iris in the specialist picker](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">Morning light theme</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">Moonlit dark theme</a> · <a href="docs/web-appearance.md">More views and verification</a></p>
 
 <p align="center"><sub>Pantheon brings chat, agent orchestration, workspace activity, files, terminal access, and webpage preview into one local interface.</sub></p>
 
-Pantheon turns a request into an observable, controllable local workflow. Use **Auto** to let Hermes select the right specialist, switch to **Multi-role** for an explicit collaboration plan, or talk directly to one god. The same runtime is available through the Web UI, CLI, and Python SDK.
+Pantheon turns a request into an observable, controllable local workflow. Use **Auto** to let Hermes select the right specialist, switch to **Multi-role** for an explicit collaboration plan, or talk directly to one god. The same runtime is available through Desktop, the Web UI, CLI and Python SDK.
+
+### Meet Iris, the illustrator
+
+For a travel site, ask **Apollo** for three cover concepts. Pick a favorite and give **[Iris](docs/roles/iris.md)** the brief to render it. Iris uses a separate Gemini or OpenAI image model, so your four chat roles can keep their existing models. Saving settings is free. Generating an image may incur a charge.
+
+![Pantheon Desktop beta.26 with Iris selected alongside the other five gods](docs/desktop/iris-council.png)
+
+[Web image settings](docs/images/pantheon-media.jpg) · [Desktop image settings](docs/desktop/iris-media.png) · [CLI setup and checks](docs/workflows.md)
+
+> **Version note** — These screenshots show the current source and Desktop beta.26. The one-line Web/CLI installer targets stable v0.4.0, which predates Iris. To try Iris on Web or CLI, [install from source](#source-install). For desktop installers, check the assets listed under [Releases](https://github.com/RyosukeSAMA/github-ai/releases).
 
 ## What Works Today
 
@@ -45,24 +55,22 @@ Pantheon turns a request into an observable, controllable local workflow. Use **
 | Memory | Local SQLite storage, per-role scope, natural-language detection, and save suggestions |
 | Chronos | Persistent one-time and recurring jobs with run history |
 | Extensions | Shared CLI/Web/SDK Memory, Skills, plugins, MCP approvals and scheduling |
-| Multimodal | Image/PDF understanding, native Apollo image generation, audio transcription and private artifacts |
+| Multimodal | Image/PDF understanding, Iris image generation with Gemini or OpenAI, audio transcription and private artifacts |
 | Chat platforms | Verified Telegram, Slack and Discord callbacks, allowlists, deduplication and optional replies |
 | Task control | Checkpoints, resume failed steps, full JSON archives, request and cost estimate limits |
 | Local setup | Provider/model wizard, configuration checks, API tests, login lock, and optional auto-start service |
 
 Pantheon is local-first. Configuration, memory, scheduled jobs, and extension state stay in the selected workspace. Conversations persist locally, with a browser cache; display preferences stay in the browser. Task content is sent only to model providers and external integrations that you enable.
 
-### Desktop beta.22 · Continue a project and review the delivery
+### Desktop · Continue a project and review the delivery
 
 Choose the installer for **Apple Silicon macOS, x64 Windows or x64 Linux**. Desktop bundles Python. [Downloads and first-run instructions](desktop/downloads.md)
 
 Save decisions and open work in [Project overview](desktop/project-continuity.md). For small static websites, [Delivery checks](desktop/delivery-checks.md) records browser observations, screenshots and reviewed repairs. The task can finish, checks can pass, and you can accept the delivery separately.
 
-![Pantheon Desktop beta.22 showing an accepted website and browser evidence](docs/desktop/delivery/delivery-overview-light.png)
+[Desktop delivery review](docs/desktop/delivery/delivery-overview-light.png) · [Web preview](docs/desktop/delivery/web-delivery.png) · [Project overview screenshot](docs/desktop/continuity/desktop-project-light.png) · [Website trial guide](desktop/website-trial.md)
 
-[Web preview](docs/desktop/delivery/web-delivery.png) · [Project overview screenshot](docs/desktop/continuity/desktop-project-light.png) · [Website trial guide](desktop/website-trial.md)
-
-The stable Web/CLI one-line installer below targets v0.4.0. Project continuity and website checks are available in the beta.22 source for Web and CLI. [Website checker setup](desktop/delivery-checks.md#browser-availability)
+Project continuity and website checks are also available in this source tree for Web and CLI. [Website checker setup](desktop/delivery-checks.md#browser-availability)
 
 <a id="quick-start"></a>
 
@@ -147,6 +155,8 @@ git --version
 
 **Windows 11:** open PowerShell as Administrator, run `wsl --install -d Ubuntu-24.04`, restart the computer, open **Ubuntu 24.04**, and then use the Ubuntu commands above. Clone Pantheon inside the Linux home folder, not under `/mnt/c`.
 
+<a id="source-install"></a>
+
 ### 2. Download and install Pantheon
 
 Run these commands in Terminal (or the Ubuntu window on Windows):
@@ -190,7 +200,7 @@ Keep the terminal open and visit <http://127.0.0.1:8000/>. Then:
 
 1. In **Settings → Setup**, select the provider whose API key you own (or local Ollama), enter the key, and keep its official Base URL.
 2. Select a test model, run **Test API**, then **Save provider connection**. A connection save never changes role models.
-3. Open **Models**, choose **New chat defaults**, select your provider/model under **Use one model for all AI roles**, and click **Apply to all AI roles → Save new chat defaults**. One provider is enough.
+3. Open **Models**, choose **New chat defaults**, select your provider/model under **Use one model for all chat roles**, and click **Apply to all chat roles → Save new chat defaults**. One provider is enough.
 4. Optionally add other provider connections and select a different provider/model for each role. **Current chat only** changes that chat; existing chats retain their choices.
 
 Create a **New Chat** and send a simple first task such as `Write a Python hello world example`. A model response and a completed Activity timeline confirm that the installation works. Press `Control-C` in Terminal to stop Pantheon.
@@ -198,8 +208,8 @@ Create a **New Chat** and send a simple first task such as `Write a Python hello
 <details>
 <summary>Provider connections and role model settings</summary>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/pantheon-connections.png" alt="Independent provider connections: one provider is enough" width="42%">
-  <img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/pantheon-role-models.png" alt="Assign one model to all AI roles or choose models per role" width="42%">
+  <img src="docs/images/pantheon-connections.png" alt="Independent provider connections: one provider is enough" width="42%">
+  <img src="docs/images/pantheon-role-models.png" alt="Four chat assignments and the separate Iris image settings" width="42%">
 </p>
 Example configuration. Connection tests verify the selected model; adding providers is optional.
 </details>
@@ -254,27 +264,28 @@ The Web UI saves API keys to `.env` or supported system credential storage, and 
 
 ## Agent Roles
 
-Pantheon uses god identities to make responsibilities explicit: Hermes orchestrates, Hephaestus builds, Athena researches, Apollo creates, and Chronos schedules.
+Hermes coordinates the work, Hephaestus builds, Athena researches, Apollo writes, Iris illustrates, and Chronos schedules.
 
 <p align="center">
   <a href="docs/images/posters/pantheon.webp">
-    <img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/pantheon.webp" alt="Pantheon multi-agent system concept poster" width="420">
+    <img src="docs/images/posters/pantheon.webp" alt="Pantheon multi-agent system concept poster" width="420">
   </a>
 </p>
 
 <p align="center"><sub>Pantheon concept artwork. The Web UI screenshot above shows the current product interface.</sub></p>
 
-### Concept Posters
+### Concept Posters · Six gods
 
 <p align="center">
-  <a href="docs/images/posters/hermes.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/hermes.webp" alt="Hermes - orchestration and routing" width="30%"></a>
-  <a href="docs/images/posters/hephaestus-poster.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/hephaestus-poster.webp" alt="Hephaestus - engineering and building" width="30%"></a>
-  <a href="docs/images/posters/athena.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/athena.webp" alt="Athena - research and reasoning" width="30%"></a>
+  <a href="docs/images/posters/hermes.webp"><img src="docs/images/posters/hermes.webp" alt="Hermes - orchestration and routing" width="30%"></a>
+  <a href="docs/images/posters/hephaestus-poster.webp"><img src="docs/images/posters/hephaestus-poster.webp" alt="Hephaestus - engineering and building" width="30%"></a>
+  <a href="docs/images/posters/athena.webp"><img src="docs/images/posters/athena.webp" alt="Athena - research and reasoning" width="30%"></a>
 </p>
 
 <p align="center">
-  <a href="docs/images/posters/apollo.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/apollo.webp" alt="Apollo - creative direction" width="30%"></a>
-  <a href="docs/images/posters/chronos.webp"><img src="https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/docs/images/posters/chronos.webp" alt="Chronos - scheduling and time" width="30%"></a>
+  <a href="docs/images/posters/apollo.webp"><img src="docs/images/posters/apollo.webp" alt="Apollo - creative direction" width="30%"></a>
+  <a href="docs/images/posters/iris.webp"><img src="docs/images/posters/iris.webp" alt="Iris - illustration and image generation" width="30%"></a>
+  <a href="docs/images/posters/chronos.webp"><img src="docs/images/posters/chronos.webp" alt="Chronos - scheduling and time" width="30%"></a>
 </p>
 
 <p align="center"><sub>Select a poster to open the full image. Artwork expresses each role's product identity; actual model, web, and media capabilities depend on the provider, Skills, and MCP tools configured by the user.</sub></p>
@@ -283,11 +294,12 @@ Hermes, Hephaestus, Athena, and Apollo can each use a different provider and mod
 
 | God | Specialty | Model | Execution boundary |
 |---|---|---|---|
-| **Hermes** | Planning, routing, coordination, and final synthesis | Configured independently | Dispatches configured agents and approved extensions |
-| **Hephaestus** | Code generation, debugging, refactoring, and review | Configured per role | File or terminal changes go through Workspace or approved MCP tools |
-| **Athena** | Research, comparison, fact checking, and summarization | Configured per role | Live web access requires an approved MCP or provider tool |
-| **Apollo** | Creative planning, writing, image prompts, and storyboards | Configured per role | Image, audio, or video generation requires an external tool |
-| **Chronos** | One-time and recurring local jobs | No LLM required | Runs only while the Pantheon Web service is active |
+| **[Hermes](docs/roles/hermes.md)** | Planning, routing, coordination, and final synthesis | Configured independently | Dispatches configured agents and approved extensions |
+| **[Hephaestus](docs/roles/hephaestus.md)** | Code generation, debugging, refactoring, and review | Configured per role | File or terminal changes go through Workspace or approved MCP tools |
+| **[Athena](docs/roles/athena.md)** | Research, comparison, fact checking, and summarization | Configured per role | Live web access requires an approved MCP or provider tool |
+| **[Apollo](docs/roles/apollo.md)** | Creative planning, writing, image prompts, and storyboards | Configured per role | Pass an approved image prompt to Iris for rendering |
+| **[Iris](docs/roles/iris.md)** | Generates an image from a visual brief | Separate Gemini or OpenAI image model in Media | One image per request, subject to provider access and budget |
+| **[Chronos](docs/roles/chronos.md)** | One-time and recurring local jobs | No LLM required | Runs only while the Pantheon Web service is active |
 
 A role prompt does not grant external capabilities by itself. Third-party tools must be connected, assigned to a god, and allowed by an MCP policy before Pantheon can execute them.
 
@@ -357,11 +369,11 @@ Configure Telegram, Slack or Discord in **Settings → Integrations → Channels
 
 In **Settings → Info**, set simultaneous independent steps, recovery attempts and workspace budgets. The same controls are available through `pantheon workflow`, `pantheon budgets` and `p.services`. A zero budget disables that limit; USD limits require your own model/media cost estimates.
 
-In **Settings → Media**, choose the vision, image generation and audio models. Attach images/PDFs in the composer; use the explicit generation/transcription forms, or ask Apollo for an actual image once OpenAI is configured. See [multimodal and recovery guide](docs/workflows.md).
+Save a Gemini or OpenAI connection in **Settings → Setup**. In **Settings → Media → Iris · Art studio**, choose the image provider and click **Save Iris settings**. Save a reader separately under **Read images & PDFs**. A Google AI Studio key can serve both features and Gemini chat. Each has its own access check. On desktop, use **Capabilities → Media**. In the CLI, run `pantheon media status` to review your settings and `pantheon media setup` to change one capability. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
 
 ```sh
 pantheon ask --file report.pdf "Summarize the evidence in this document"
-pantheon image "A blue glass temple under the stars"
+pantheon ask --role iris "A blue glass temple under the stars"
 pantheon transcribe recording.wav
 pantheon tasks --resume TASK_ID
 pantheon tasks --archive TASK_ID > result.json
@@ -375,7 +387,7 @@ Completed checkpoints are reused. An unfinished external operation needs review 
 
 ![Pantheon Council CLI](docs/images/pantheon-cli.svg)
 
-<p align="center"><sub>The Council view keeps routing, specialist handoffs, execution results, and the final answer visible in one terminal workflow.</sub></p>
+<p align="center"><sub>Run <code>pantheon roles</code> to see the five specialists available to Hermes. Iris shows the image model saved in Media.</sub></p>
 
 ```bash
 # Let Hermes choose the route
@@ -434,7 +446,7 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
 
 - Independent safe steps run concurrently (default 3, maximum 4); dependencies and side-effecting steps retain order. Model responses arrive as complete messages, not token streams.
 - Recovery repairs failed instructions within the original plan (default 1 round, maximum 2). It cannot expand scope, change roles/dependencies or silently repeat external actions.
-- Image/PDF understanding uses a configured OpenAI or Anthropic vision model; image generation and audio transcription require OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
+- Image/PDF understanding uses a configured Gemini, OpenAI or Anthropic vision model. Iris supports Gemini and OpenAI image generation. Audio transcription requires OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
 - Chat platforms accept text tasks through verified callbacks while Web/service runs. This release does not forward platform file attachments or maintain a separate conversational transcript per platform thread.
 - Browser dictation still depends on SpeechRecognition support. Uploaded audio can instead use Settings → Media transcription.
 - HTML Preview is sandboxed, but generated pages should still be treated as untrusted content.
@@ -446,7 +458,7 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
 ## Architecture
 
 ```text
-                    CLI | Web UI | Python SDK
+               Desktop | Web UI | CLI | Python SDK
                               |
                      Pantheon entry point
                               |
@@ -457,9 +469,9 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
               |               |                |
               +---------------+----------------+
                               |
-       Hephaestus | Athena | Apollo | Chronos
+       Hephaestus | Athena | Apollo | Iris | Chronos
                               |
-                   Configured LLM providers
+      Chat models   |   Image model   |   Local scheduler
 
 Web runtime: SSE Activity | Workspace | Preview | Files | Terminal
 Local state: .env | pantheon.yaml | .pantheon/ | browser session
@@ -479,8 +491,8 @@ pantheon/
 |   |-- extensions.py      # Skills, Plugins, and MCP
 |   |-- memory.py          # SQLite Memory
 |   `-- scheduler.py       # Persistent Chronos jobs
-|-- llm/                   # OpenAI-compatible, Anthropic, and Ollama clients
-|-- roles/                 # Hermes, Hephaestus, Athena, Apollo, and Chronos
+|-- llm/                   # OpenAI-compatible, Gemini, Anthropic, and Ollama clients
+|-- roles/                 # Hermes, Hephaestus, Athena, Apollo, Iris, and Chronos
 |-- skills/                # 6 bundled standard Skills
 `-- web/
     |-- app.py             # FastAPI, SSE, Setup, Auth, and local APIs

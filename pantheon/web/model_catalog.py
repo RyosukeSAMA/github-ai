@@ -26,6 +26,10 @@ def _models_url(provider: str, base_url: str) -> str:
     return f"{base}/models"
 
 
+def is_nano_banana(model_id: str) -> bool:
+    return model_id.strip().lower().removeprefix("models/").startswith("gemini-nano-banana-")
+
+
 def _is_chat_model(provider: str, model_id: str) -> bool:
     value = model_id.strip().lower()
     if not value:
@@ -52,6 +56,9 @@ def _is_chat_model(provider: str, model_id: str) -> bool:
         return value.startswith("claude-")
     if provider == "deepseek":
         return value.startswith("deepseek-")
+    if provider == "gemini":
+        return (value.startswith("gemini-") and not is_nano_banana(value)
+                and {"live", "omni", "robotics"}.isdisjoint(value.split("-")))
     if provider == "ollama":
         return "embed" not in value
     return False
@@ -80,6 +87,8 @@ def _model_items(provider: str, payload: dict[str, Any]) -> list[dict[str, str]]
             except ValueError:
                 pass
         model_id = str(item.get("id") or item.get("model") or item.get("name") or "").strip()
+        if provider == "gemini":
+            model_id = model_id.removeprefix("models/")
         if not _is_chat_model(provider, model_id) or model_id in seen:
             continue
         display_name = str(item.get("display_name") or "").strip()

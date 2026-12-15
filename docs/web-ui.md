@@ -131,13 +131,14 @@ v0.3.0 新增 Media 页、首次启动引导、系统凭据选项、Info 中的�
   - `/attach`：打开附件选择器。
   - `/voice`：开始或停止语音输入。
   - `/export`：导出当前聊天为 Markdown。
-  - `/{god}`：直连对应 agent，例如 `/hephaestus`、`/athena`、`/apollo`、`/hermes`、`/chronos`。
+  - `/{god}`：直连对应 agent，例如 `/hephaestus`、`/athena`、`/apollo`、`/iris`、`/hermes`、`/chronos`。
 - 常用短别名：
   - `/ws` 等同 `/workspace`。
   - `/term` 等同 `/terminal`。
   - `/he` 等同 `/hephaestus`。
   - `/ath` 等同 `/athena`。
   - `/apo` 等同 `/apollo`。
+  - `/draw`、`/illustrate` 等同 `/iris`，用于生成一张图片，可能产生费用。
   - `/schedule`、`/timer` 等同 `/chronos`。
 
 当前边界：
@@ -163,7 +164,7 @@ Setup 是给本地安装用户准备的配置入口，适合不熟悉命令行�
 
 它支持：
 
-- 选择 Provider：DeepSeek / OpenAI / Anthropic / Ollama。
+- 选择 DeepSeek、OpenAI、Anthropic、Gemini 或 Ollama。
 - 自动填入常见 base URL。
 - 从官方推荐模型下拉里选择默认模型。
 - 支持高级用户输入 `Custom model ID`。
@@ -182,7 +183,7 @@ Setup 是给本地安装用户准备的配置入口，适合不熟悉命令行�
 - 保存连接后后端重载连接；默认角色模型和会话选择不变。每家可单独保存，不再需要恢复 Hermes。
 - Anthropic 模型目录包含 Claude Opus 5.5（`claude-opus-5-5`）和 Opus 5（`claude-opus-5`）。Claude Messages
   兼容网关也选择 `Anthropic`，并按服务商说明修改 Base URL。
-- `Current setup` 会按 Hermes、Hephaestus、Athena、Apollo、Chronos 分行显示状态。
+- 在 Setup 查看各家连接，在 Models 查看四个聊天角色的分配，在 Media 查看 Iris 的绘图模型。
 - 顶部摘要区分 configured 与 API verified；仅有 key 不表示模型实际可调用，未验证/过期/失败会分别显示。
 - `4/4` 统计的是聊天相关 agent：Hermes、Hephaestus、Athena、Apollo。Chronos 是调度角色，不需要 API key。
 - `Check setup` 只读取本地 `.env` 和 `config/pantheon.yaml`，不会保存表单改动，也不会调用真实模型 API。
@@ -273,15 +274,22 @@ Info 是轻量只读诊断页，不放完整说明书。
 
 ### Models
 
-角色技能与模型供应商独立。只配置一家就可以让 Hermes、Hephaestus、Athena、Apollo 共用模型，也可按角色选择多家。Chronos 使用本地调度。
+角色技能与模型供应商独立。只配置一家就可以让 Hermes、Hephaestus、Athena、Apollo 共用模型，也可按角色选择多家。Iris 使用独立绘图模型。Chronos 使用本地调度。
 
 - **Current chat only**：自动保存当前会话的选择，不影响其他聊天。
 - **New chat defaults**：编辑后点击 **Save new chat defaults**，用于以后创建的会话。已有会话保存自己的模型快照。
-- **Apply to all AI roles**：将所选供应商和模型批量应用到当前配置范围。
+- **Apply to all chat roles**：将所选供应商和模型批量应用到当前配置范围。
 - **Configure connection**：直接跳转到该供应商的连接表单。
 - **Test this role**：验证该角色选中的模型、密钥和地址，显示实际验证状态。
 - Setup 中每家连接独立保存。`provider_connections` 保存密钥引用和接口地址，模型默认值保存在角色配置中；旧 `llm_providers` 配置仍可读取。
 - 所有模型相同仍会按任务路由调用角色；多家连接本身不产生 token，实际调用数量和价格影响费用。
+
+### Media 与 Iris 绘图
+
+1. 在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接。Google AI Studio 密钥可以用于 Gemini 聊天、读图和绘图，具体权限要分别验证。
+2. 打开 **Settings → Media → Iris · Art studio**，选择绘图供应商和模型，点击 **Save Iris settings**。看到 **Iris settings saved** 表示设置已保存，这一步不会发出绘图请求。
+3. 写下画面描述，选好尺寸，确认 **Generate · paid request** 后生成一张图片。也可以从会话左侧选 Iris。只想要文字提示词时选 Apollo，并说明只需提示词。
+4. 读图与 PDF 在 **Read images & PDFs** 中单独设置。切换聊天模型不会覆盖 Iris 的选择。参见[三端媒体设置与测试](workflows.zh-CN.md)。
 
 ### Artifact 卡片
 
@@ -569,7 +577,7 @@ Settings / Security，并显式传入 `--allow-network`。Chronos 仍依赖该�
 
 1. 在 Setup 选择 DeepSeek，确认测试模型和 Base URL，填写 API key。
 2. 点击 Test API，再点击 Save provider connection。确认显示连接卡片，保存不修改角色模型。
-3. 在 Models 选择 New chat defaults，将 DeepSeek 模型 Apply to all AI roles，然后 Save new chat defaults。
+3. 在 Models 选择 New chat defaults，将 DeepSeek 模型 Apply to all chat roles，然后 Save new chat defaults。
 4. 新建聊天，确认 Hermes 与其他三个 AI 角色共用 DeepSeek，Chronos 不需要模型。
 5. 添加 OpenAI、Anthropic 连接，确认三家的密钥和接口地址独立，原角色模型不变。
 6. 在 Current chat only 范围给角色分配不同供应商，确认实际状态摘要与分配一致。

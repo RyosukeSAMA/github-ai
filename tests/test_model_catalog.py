@@ -3,6 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
+from pantheon.llm.gemini_client import GEMINI_BASE_URL
 from pantheon.web.model_catalog import discover_provider_models
 
 
@@ -41,6 +42,34 @@ async def test_openai_discovery_keeps_chat_models_and_filters_other_capabilities
         "gpt-6",
         "gpt-5.6",
         "o4-mini",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_gemini_discovery_keeps_chat_models() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == f"{GEMINI_BASE_URL}/models"
+        assert request.headers["authorization"] == "Bearer gemini-fixture"
+        return httpx.Response(200, json={"data": [
+            {"id": "gemini-4-hydrogen"},
+            {"id": "models/gemini-4-neon", "display_name": "Gemini 4 Neon"},
+            {"id": "gemini-4-neon"},
+            {"id": "gemini-4-live"},
+            {"id": "models/gemini-nano-banana-3"},
+            {"id": "gemini-nano-banana-2.1"},
+            {"id": "gemini-3.8-flash-tts"},
+            {"id": "gemini-embedding-2"},
+            {"id": "gemini-omni-flash"},
+            {"id": "gemini-robotics-er-1.6"},
+            {"id": "gemini-4-carbon", "lifecycle": "retired"},
+        ]})
+
+    models = await discover_provider_models(
+        "gemini", GEMINI_BASE_URL, "gemini-fixture", transport=httpx.MockTransport(handler),
+    )
+    assert models == [
+        {"id": "gemini-4-hydrogen", "label": "gemini-4-hydrogen"},
+        {"id": "gemini-4-neon", "label": "Gemini 4 Neon"},
     ]
 
 

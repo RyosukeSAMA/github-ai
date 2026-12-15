@@ -7,6 +7,7 @@ from typing import Any
 
 from pantheon.core.budgets import BudgetExceededError
 from pantheon.core.pantheon import Pantheon
+from pantheon.llm.gemini_client import GEMINI_PROBE_OPTIONS
 from pantheon.llm.openai_client import is_responses_api_model
 
 
@@ -15,6 +16,8 @@ class ProviderProbeError(RuntimeError):
 
 
 def _probe_kwargs(client: Any, model: str) -> dict[str, Any]:
+    if getattr(client, "provider_name", "") == "gemini":
+        return {**GEMINI_PROBE_OPTIONS, "timeout": 20.0}
     official_openai = callable(getattr(client, "_uses_official_openai_endpoint", None))
     if official_openai and client._uses_official_openai_endpoint() and is_responses_api_model(model):
         return {"max_output_tokens": 8, "timeout": 20.0}
@@ -71,6 +74,8 @@ def probe_role_provider(
             temperature=0,
             **_probe_kwargs(client, model),
         )
+        if _provider_name(client) == "gemini" and not response.strip():
+            raise ProviderProbeError("Gemini returned no text during the connection test.")
     except Exception as exc:
         if not isinstance(exc, BudgetExceededError):
             runtime.services.readiness.record(_provider_name(client), model,

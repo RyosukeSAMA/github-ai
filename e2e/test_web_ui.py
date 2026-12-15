@@ -115,16 +115,24 @@ def test_save_connections_keeps_role_defaults_and_chat_choices(page: Page, live_
     before = page.request.get(f'{live_server_url}/api/setup/status').json()['role_statuses']
     page.goto(live_server_url)
     page.locator('#toggle-settings').click()
-    expect(page.locator('#provider-connections .provider-connection-card')).to_have_count(4)
+    expect(page.locator('#provider-connections .provider-connection-card')).to_have_count(5)
     expect(page.locator('#setup-apply-roles')).to_have_count(0)
-    for provider, key in [('anthropic', 'fake-e2e-anthropic'), ('openai', 'fake-e2e-openai'), ('deepseek', 'fake-e2e-deepseek')]:
+    for provider in ('anthropic', 'openai', 'deepseek', 'gemini'):
         page.locator(f'[data-edit-provider="{provider}"]').click()
-        page.locator('#setup-api-key').fill(key)
+        if provider == 'gemini':
+            expect(page.locator('#setup-model option[value="gemini-4-hydrogen"]')).to_have_text('Gemini 4 Hydrogen')
+        page.locator('#setup-api-key').fill(f'fake-e2e-{provider}')
         page.locator('#setup-save').click()
         expect(page.locator('#setup-check-result')).to_contain_text('Provider connection saved')
         expect(page.locator('#setup-api-key')).to_have_value('')
     after = page.request.get(f'{live_server_url}/api/setup/status').json()['role_statuses']
     assert [(i['role'],i['provider'],i['model']) for i in after] == [(i['role'],i['provider'],i['model']) for i in before]
+    page.locator('[data-tab="models"]').click()
+    athena = page.locator('.settings-role[data-role="athena"]')
+    athena.locator('.sr-provider').select_option('gemini')
+    athena.locator('.sr-model').select_option('gemini-4-neon')
+    overrides = page.evaluate("JSON.parse(localStorage.getItem('pantheon:chat-sessions'))[0].overrides")
+    assert overrides['athena'] == {'provider': 'gemini', 'model': 'gemini-4-neon'}
     assert not errors
 
 
@@ -497,6 +505,12 @@ def test_late_initial_status_preserves_a_connection_being_edited(page: Page, liv
 
 def test_media_upload_and_transcript_prepare_without_sending(page: Page, live_server_url: str):
     requests = []
+    def mock_audio_ready(route):
+        data = route.fetch().json()
+        data['health']['audio']['state'] = 'untested'
+        route.fulfill(json=data)
+
+    page.route('**/api/media', mock_audio_ready)
     media_id = 'a' * 32
     page.route('**/api/media/upload?*', lambda route: route.fulfill(json={'id': media_id, 'name': 'sample.pdf', 'type': 'application/pdf', 'size': 16}))
     page.route('**/api/media/transcribe', lambda route: route.fulfill(json={'text': 'Review this transcript', 'artifact': {'id': 'b' * 32}}))
@@ -681,3 +695,149 @@ def test_legacy_model_unknown_and_long_history_remains_bounded(page: Page, live_
     assert 'HEAD' in history[-1]['content'] and 'TAIL' in history[-1]['content']
     assert '[Excerpt:' in history[-1]['content']
     assert not any(0xD800 <= ord(char) <= 0xDFFF for char in history[-1]['content'])
+
+
+def test_iris_has_independent_gemini_image_settings(page: Page, live_server_url: str) -> None:
+    page.goto(live_server_url)
+    page.locator('#gods-list [data-role="iris"]').click()
+    expect(page.locator('#topbar-mode-name')).to_have_text('Iris')
+    page.locator('[data-iris-settings]').click()
+    expect(page.locator('#settings-media')).to_be_visible()
+    provider = page.locator('#media-image-provider')
+    model = page.locator('#media-image-model')
+    expect(model).to_have_value('gpt-image-2.6-flare')
+    expect(model.locator('option:checked')).to_have_text('GPT Image 2.6 Flare')
+    custom = page.locator('#media-custom-image-model')
+    expect(custom).to_be_hidden()
+    model.select_option(label='Custom model ID…')
+    custom.fill('my-test-image-model')
+    provider.select_option('gemini')
+    expect(model).to_have_value('gemini-nano-banana-3')
+    expect(model.locator('option:checked')).to_have_text('Nano Banana 3')
+    expect(custom).to_be_hidden()
+    provider.select_option('openai')
+    expect(custom).to_have_value('my-test-image-model')
+    model.select_option(label='GPT Image 2.6 Sunburst')
+    page.locator('#media-settings-form button').click()
+    expect(page.locator('#media-action-status')).to_contain_text('Iris settings saved')
+    provider.select_option('gemini')
+    page.locator('#media-settings-form button').click()
+    expect(page.locator('#media-action-status')).to_contain_text('Iris settings saved')
+    page.reload()
+    page.locator('#toggle-settings').click()
+    page.locator('[data-tab="models"]').click()
+    page.locator('.settings-role[data-role="iris"] button').click()
+    expect(page.locator('#media-image-provider')).to_have_value('gemini')
+    expect(model).to_have_value('gemini-nano-banana-3')
+    provider.select_option('openai')
+    expect(model).to_have_value('gpt-image-2.6-sunburst')
+    provider.select_option('gemini')
+    expect(model).to_have_value('gemini-nano-banana-3')
+    page.locator('#toggle-settings').click()
+    page.locator('#gods-list [data-role="iris"]').click()
+    page.locator('#input').fill('A violet garden')
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    page.locator('#send-btn').click()
+    expect(page.locator('#input')).to_have_value('A violet garden')
+
+
+def test_media_card_feedback_and_separate_saves(page: Page, live_server_url: str):
+    saved = []
+    paid = []
+
+    def save(route):
+        body = route.request.post_data_json
+        saved.append(body)
+        if body.get('audio_model') == 'invalid':
+            return route.fulfill(status=400, json={'detail': 'Use a valid model ID.'})
+        media(route)
+
+    def media(route):
+        data = route.fetch().json()
+        data['health']['vision']['state'] = 'verified' if paid else 'untested'
+        route.fulfill(json=data)
+
+    def inspect(route):
+        paid.append(route.request.post_data_json)
+        route.fulfill(json={'text': '<b>Document contents</b>'})
+
+    page.route('**/api/media', media)
+    page.route('**/api/media/settings', save)
+    page.route('**/api/media/inspect', inspect)
+    page.route('**/api/media/upload?*', lambda route: route.fulfill(json={'id': 'a' * 32}))
+    page.goto(live_server_url)
+    page.locator('#toggle-settings').click()
+    page.locator('[data-tab=media]').click()
+    page.locator('#media-audio-model').fill('unsaved-audio')
+    page.locator('#media-provider').select_option('gemini')
+    expect(page.locator('#media-vision-model')).to_have_value('gemini-4-hydrogen')
+    expect(page.locator('#media-vision-form button')).to_be_disabled()
+    page.locator('#media-vision-settings button').click()
+    feedback = page.locator('#media-vision-settings [role=status]')
+    expect(feedback).to_contain_text('Image & PDF settings saved')
+    expect(feedback).to_be_in_viewport()
+    expect(page.locator('#media-audio-model')).to_have_value('unsaved-audio')
+    assert saved == [{'vision_provider': 'gemini', 'vision_model': 'gemini-4-hydrogen'}]
+    assert not paid
+    page.locator('#media-vision-file').set_input_files({'name': 'test.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.7'})
+    page.locator('#media-vision-form button').click()
+    expect(page.locator('#media-vision-result')).to_have_text('<b>Document contents</b>')
+    expect(page.locator('#media-vision-result b')).to_have_count(0)
+    expect(page.locator('[data-media=vision] .media-health')).to_contain_text('Verified')
+    assert paid == [{'id': 'a' * 32, 'provider': 'gemini', 'model': 'gemini-4-hydrogen'}]
+    page.locator('#media-audio-model').fill('invalid')
+    page.locator('#media-audio-settings button').click()
+    expect(page.locator('#media-audio-settings [role=status]')).to_contain_text('Use a valid model ID.')
+    expect(feedback).to_contain_text('Image & PDF settings saved')
+    page.locator('#media-audio-model').fill('gpt-transcribe')
+    page.locator('#media-audio-settings button').click()
+    expect(page.locator('#media-audio-settings [role=status]')).to_contain_text('Audio settings saved')
+    assert saved[-1] == {'audio_model': 'gpt-transcribe'}
+    page.unroute_all(behavior='wait')
+
+
+def test_gemini_role_test_stays_on_matching_card(page: Page, live_server_url: str):
+    page.goto(live_server_url)
+    status = page.request.get(live_server_url + '/api/setup/status').json()
+    probes = []
+
+    def probe(route):
+        choice = route.request.post_data_json
+        probes.append(choice)
+        route.fulfill(json={**status, 'ok': len(probes) == 1, 'tested_provider': choice['provider'],
+                            'tested_model': choice['model'], 'duration_ms': 182, 'problem': 'Access denied'})
+
+    def roles(route):
+        data = route.fetch().json()
+        for role in data['role_statuses']:
+            if role['provider'] == 'gemini':
+                state = ('untested', 'verified', 'failed')[min(len(probes), 2)]
+                role.update(ready=True, key_configured=True, status=state, status_label=state,
+                            api_health={'state': state, 'checked_at': None})
+        route.fulfill(json=data)
+
+    page.route('**/api/models/status', roles)
+    page.route('**/api/setup/test', probe)
+    page.locator('#toggle-settings').click()
+    page.locator('[data-tab=models]').click()
+    page.locator('#models-scope').select_option('defaults')
+    card = page.locator('.settings-role[data-role=hermes]')
+    card.locator('.sr-provider').select_option('gemini')
+    card.locator('.sr-test').click()
+    feedback = card.locator('.sr-feedback')
+    expect(feedback).to_contain_text('Chat API verified')
+    expect(feedback).to_contain_text('Gemini')
+    expect(feedback).to_contain_text(probes[0]['model'])
+    expect(feedback).to_contain_text('182 ms')
+    expect(card.locator('.sr-connection-status')).to_contain_text('Gemini · verified')
+    expect(feedback).to_be_in_viewport()
+    assert probes[0]['provider'] == 'gemini'
+    page.locator('.settings-role[data-role=athena] .sr-provider').select_option('anthropic')
+    expect(feedback).to_contain_text('Chat API verified')
+    expect(page.locator('.settings-role[data-role=athena] .sr-feedback')).to_be_empty()
+    card.locator('.sr-test').click()
+    expect(feedback).to_contain_text('Access denied')
+    expect(card.locator('.sr-connection-status')).to_contain_text('Gemini · failed')
+    card.locator('.sr-provider').select_option('deepseek')
+    expect(feedback).to_be_empty()
+    page.unroute_all(behavior='wait')

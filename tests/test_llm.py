@@ -12,6 +12,7 @@ from pantheon.core.calls import call_scope
 from pantheon.llm import get_llm_client
 from pantheon.llm.anthropic_client import AnthropicClient
 from pantheon.llm.base import BaseLLMClient
+from pantheon.llm.gemini_client import GEMINI_BASE_URL, GEMINI_DEFAULT_MODEL, GeminiClient
 from pantheon.llm.ollama_client import OllamaClient
 from pantheon.llm.openai_client import OpenAIClient
 
@@ -32,6 +33,48 @@ def test_factory_creates_ollama():
     c = get_llm_client("ollama")
     assert isinstance(c, OllamaClient)
     assert "11434" in c.base_url
+
+
+@pytest.mark.parametrize("streaming", [False, True], ids=["complete", "stream"])
+def test_gemini_chat_completions_uses_google_endpoint(streaming):
+    client = get_llm_client("gemini", api_key="gemini-fixture")
+    assert isinstance(client, GeminiClient)
+    assert client.default_model == GEMINI_DEFAULT_MODEL
+
+    def handle(request):
+        assert str(request.url) == f"{GEMINI_BASE_URL}/chat/completions"
+        assert request.headers["authorization"] == "Bearer gemini-fixture"
+        body = json.loads(request.content)
+        assert body["model"] == GEMINI_DEFAULT_MODEL
+        assert body["max_tokens"] == 4096
+        assert "reasoning_effort" not in body
+        assert body.get("stream", False) is streaming
+        message = {"content": "Gemini reply", "role": "assistant"}
+        choice = {"index": 0, "finish_reason": "stop"}
+        response = {"id": "gemini-test", "created": 0, "model": GEMINI_DEFAULT_MODEL}
+        if streaming:
+            assert body["stream_options"] == {"include_usage": True}
+            response.update(object="chat.completion.chunk", choices=[{**choice, "delta": message}])
+            return httpx.Response(
+                200, headers={"content-type": "text/event-stream"},
+                text=f"data: {json.dumps(response)}\n\ndata: [DONE]\n\n",
+            )
+        response.update(object="chat.completion", choices=[{**choice, "message": message}])
+        return httpx.Response(200, json=response)
+
+    deltas = []
+    with httpx.Client(transport=httpx.MockTransport(handle)) as http_client:
+        client._client = OpenAI(api_key=client.api_key, base_url=client.base_url, http_client=http_client)
+        scope = call_scope("hermes", "execution", sink=deltas.append) if streaming else nullcontext()
+        with scope:
+            assert client.complete([{"role": "user", "content": "Hi"}], "", max_tokens=4096) == "Gemini reply"
+    assert deltas == (["Gemini reply"] if streaming else [])
+
+
+def test_gemini_does_not_use_openai_key_as_fallback(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "an-unrelated-key")
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        get_llm_client("gemini").complete([{"role": "user", "content": "Hi"}], "")
 
 
 @pytest.mark.parametrize("streaming", [False, True], ids=["complete", "stream"])

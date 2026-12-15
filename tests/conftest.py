@@ -11,7 +11,7 @@ def isolate_model_sync(monkeypatch, request):
     if "tests/live" in str(request.fspath):
         return
     monkeypatch.setenv("PANTHEON_MODEL_DOCS_SYNC", "0")
-    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY"):
+    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY", "GEMINI_API_KEY"):
         monkeypatch.delenv(name, raising=False)
 
 # Make project root importable

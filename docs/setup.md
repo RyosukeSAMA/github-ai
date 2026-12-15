@@ -2,6 +2,8 @@
 
 **English** | [简体中文](setup.zh-CN.md)
 
+> The one-line installer uses the stable release. For Iris and Gemini, [install this version from source](../README.md#source-install).
+
 This guide starts with a computer that does not yet have Python, Git, or Pantheon. Follow one operating-system path from top to bottom. Do not skip ahead when a version check fails.
 
 You are finished when all four statements are true:
@@ -17,7 +19,7 @@ Pantheon itself is free and runs on your computer. Model execution needs one of 
 
 | Choice | What you need | Best for |
 |---|---|---|
-| Cloud provider | An API key from OpenAI, Anthropic, or DeepSeek | Easiest first installation |
+| Cloud provider | An API key from OpenAI, Anthropic, DeepSeek, or Gemini | Easiest first installation |
 | Local Ollama | Ollama plus enough memory and disk for the selected model | Users who want local inference |
 
 An account or chat subscription is not necessarily an API account. In particular, a ChatGPT subscription does not include OpenAI API credits. Create and fund an API account in the official console of the provider you choose.
@@ -29,6 +31,7 @@ If you do not have an API key yet, use the provider's own instructions:
 | OpenAI | [API quickstart](https://platform.openai.com/docs/quickstart/make-your-first-api-request) |
 | Anthropic | [Claude API key instructions](https://platform.claude.com/docs/en/manage-claude/authentication) |
 | DeepSeek | [DeepSeek Platform](https://platform.deepseek.com/) |
+| Gemini | [Google AI Studio API keys](https://aistudio.google.com/apikey) |
 | Ollama | [Official download](https://ollama.com/download) (no cloud API key needed for a local model) |
 
 Create a regular project or personal API key, copy it once, and paste it into Pantheon's **Settings → Setup** page in step 6. Provider billing and available models depend on that account.
@@ -230,16 +233,16 @@ Keep this terminal window open. Open <http://127.0.0.1:8000/> in a current versi
 
 ## 6. Configure a provider and assign role models
 
-1. Open **Settings → Setup**. Select DeepSeek, OpenAI, Anthropic, or a locally running Ollama.
+1. Open **Settings → Setup**. Select DeepSeek, OpenAI, Anthropic, Gemini, or a locally running Ollama.
 2. Enter that provider's key and keep the official Base URL. Choose a model for the connection test.
 3. Click **Test API**. This sends one short request and may incur a charge. **API connected** confirms that exact key, endpoint and model combination.
 4. Choose private `.env` or available **System credential storage**, then **Save provider connection**. This does not change any role's model or make another API call.
-5. Open **Models → New chat defaults**. Under **Use one model for all AI roles**, select the same provider and model, then **Apply to all AI roles → Save new chat defaults**.
-6. Create **New Chat**. All four AI roles can use this single connection; Chronos needs no model.
+5. Open **Models → New chat defaults**. Under **Use one model for all chat roles**, select the same provider and model, then **Apply to all chat roles → Save new chat defaults**.
+6. Create **New Chat**. All four chat roles can share this connection. Set up [Iris](roles/iris.md) separately under **Settings → Media** for image generation. Chronos schedules jobs locally.
 
 Multiple providers are optional. Add each provider independently in Setup, then assign providers/models per role in Models. **Current chat only** saves choices automatically for that conversation. **New chat defaults** requires an explicit save and affects future chats; existing chats retain their assignments. Role skills are independent of the chosen provider. Costs depend on prices, tokens and calls, not simply the number of connected providers. Review usage and budgets in Info.
 
-Use **Test this role** to verify the role's selected model. Testing one model does not establish access to all models at that provider. Evidence expires after 24 hours. Catalog visibility is separate from API verification. Check setup validates local configuration only.
+For each chat role, use **Test this role** to verify the role's selected model. Testing one model does not establish access to all models at that provider. Evidence expires after 24 hours. Catalog visibility is separate from API verification. Check setup validates local configuration only.
 
 Setup shows the actual config and credential paths. Existing source installations keep local `.env` and `config/pantheon.yaml`; new workspaces default to user application data. System credential storage uses a supported OS keyring; `pantheon credentials --migrate` explicitly migrates saved API keys and channel tokens, verifies them, then removes dotenv values. Do not paste secrets into issues, screenshots, or chat messages.
 
@@ -308,7 +311,7 @@ The service uses your selected workspace and installation. macOS uses a LaunchAg
 3. Start Pantheon and open **Settings → Setup**.
 4. Select **Ollama** and keep `http://localhost:11434` as the Base URL.
 5. Select or enter the model ID shown by `ollama list`.
-6. Run **Test API → Save provider connection**. In **Models → New chat defaults**, select Ollama and the downloaded model, then **Apply to all AI roles → Save new chat defaults**. Create a new chat to use it.
+6. Run **Test API → Save provider connection**. In **Models → New chat defaults**, select Ollama and the downloaded model, then **Apply to all chat roles → Save new chat defaults**. Create a new chat to use it.
 
 Ollama model downloads can be several gigabytes. Performance depends on the model and computer hardware.
 
@@ -412,7 +415,7 @@ The provider rejected the request because of account quota, billing, or rate lim
 
 ### The Web UI opens, but a task says another agent has no key
 
-Open **Models** and review the affected role. Add its provider key in **Setup**, or use **Apply to all AI roles** to assign your existing provider/model to every AI role. Saving a connection alone does not change role assignments.
+Open **Models** and review the affected role. Add its provider key in **Setup**, or use **Apply to all chat roles** to assign your existing provider/model to all four chat roles. Saving a connection alone does not change role assignments.
 
 ### Reset the local setup
 
@@ -456,6 +459,8 @@ cp config/pantheon.example.yaml config/pantheon.yaml
 ```
 
 Add keys to `.env`, then set matching providers, models, and Base URLs in `config/pantheon.yaml`. Never commit either file.
+
+For Gemini from the CLI, set `GEMINI_API_KEY` in your local environment or `.env`. Add `gemini: {api_key: '${GEMINI_API_KEY}'}` under `llm_providers` in `pantheon.yaml`. Set `provider: gemini` and `model: gemini-4-hydrogen` for the roles you want to use Gemini. To verify Athena's saved connection, run `pantheon provider-test --role athena --live`. The test sends a real request and may incur usage.
 
 Pantheon refreshes configured official model catalogs in the background and caches results in `.pantheon/model_catalog.json`. After a successful refresh, the model menus show only models returned for that API key. A saved model that is absent from the list remains visible with a warning so you can test or change it; refreshing never rewrites your saved configuration. A model-list result alone does not prove that a generation request will succeed, so use **Test API** before saving a new choice. If refresh fails, Pantheon keeps the cached list or the built-in recommendations.
 
