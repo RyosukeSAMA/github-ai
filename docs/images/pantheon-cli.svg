@@ -1,155 +1,1014 @@
-<svg class="rich-terminal" viewBox="0 0 1336 562.4" xmlns="http://www.w3.org/2000/svg">
-    <!-- Generated with Rich https://www.textualize.io -->
-    <style>
-
-    @font-face {
-        font-family: "Fira Code";
-        src: local("FiraCode-Regular"),
-                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2") format("woff2"),
-                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Regular.woff") format("woff");
-        font-style: normal;
-        font-weight: 400;
-    }
-    @font-face {
-        font-family: "Fira Code";
-        src: local("FiraCode-Bold"),
-                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Bold.woff2") format("woff2"),
-                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Bold.woff") format("woff");
-        font-style: bold;
-        font-weight: 700;
-    }
-
-    .terminal-1360657051-matrix {
-        font-family: Fira Code, monospace;
+<svg xmlns="http://www.w3.org/2000/svg" class="rich-terminal" viewBox="0 0 1336 806.4">
+  <title>Pantheon CLI — pantheon roles</title>
+  <style>
+    .pantheon-matrix {
+        font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
-
-    .terminal-1360657051-title {
+    .pantheon-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
-
-    .terminal-1360657051-r1 { fill: #000000 }
-.terminal-1360657051-r2 { fill: #1677c8 }
-.terminal-1360657051-r3 { fill: #1677c8;font-weight: bold }
-.terminal-1360657051-r4 { fill: #6c6c6c }
-.terminal-1360657051-r5 { fill: #7047c8;font-weight: bold }
-.terminal-1360657051-r6 { fill: #5f5f5f }
-.terminal-1360657051-r7 { fill: #000000;font-weight: bold }
-.terminal-1360657051-r8 { fill: #c93c37 }
-.terminal-1360657051-r9 { fill: #c93c37;font-weight: bold }
-.terminal-1360657051-r10 { fill: #008000 }
-.terminal-1360657051-r11 { fill: #376ac3 }
-.terminal-1360657051-r12 { fill: #376ac3;font-weight: bold }
-.terminal-1360657051-r13 { fill: #a13bb2 }
-.terminal-1360657051-r14 { fill: #a13bb2;font-weight: bold }
-.terminal-1360657051-r15 { fill: #8961d6 }
-.terminal-1360657051-r16 { fill: #8961d6;font-weight: bold }
-.terminal-1360657051-r17 { fill: #238636 }
-.terminal-1360657051-r18 { fill: #238636;font-weight: bold }
+    .pantheon-r1 { fill: #75baff }
+.pantheon-r2 { fill: #dce7f7 }
+.pantheon-r3 { fill: #ffcb56 }
+.pantheon-r4 { fill: #f5f4ff }
+.pantheon-r5 { fill: #fff5b0 }
+.pantheon-r6 { fill: #5246b7 }
+.pantheon-r7 { fill: #1c1b42 }
+.pantheon-r8 { fill: #8f78ff }
+.pantheon-r9 { fill: #c5d4ff }
+.pantheon-r10 { fill: #dce7f7;font-weight: bold }
+.pantheon-r11 { fill: #9e9e9e }
+.pantheon-r12 { fill: #808080 }
+.pantheon-r13 { fill: #75baff;font-weight: bold }
+.pantheon-r14 { fill: #9e9e9e;font-weight: bold }
+.pantheon-r15 { fill: #ff8778 }
+.pantheon-r16 { fill: #ff8778;font-weight: bold }
+.pantheon-r17 { fill: #709dff }
+.pantheon-r18 { fill: #709dff;font-weight: bold }
+.pantheon-r19 { fill: #eb94eb }
+.pantheon-r20 { fill: #eb94eb;font-weight: bold }
+.pantheon-r21 { fill: #b49aff }
+.pantheon-r22 { fill: #b49aff;font-weight: bold }
+.pantheon-r23 { fill: #5dd4a9 }
+.pantheon-r24 { fill: #5dd4a9;font-weight: bold }
+.pantheon-r25 { fill: #87d5ff }
+.pantheon-r26 { fill: #87d5ff;font-weight: bold }
     </style>
-
-    <defs>
-    <clipPath id="terminal-1360657051-clip-terminal">
-      <rect x="0" y="0" width="1316.6" height="511.4" />
+  <defs>
+    <clipPath id="pantheon-clip-terminal">
+      <rect x="0" y="0" width="1316.6" height="755.4" />
     </clipPath>
-    <clipPath id="terminal-1360657051-line-0">
-    <rect x="0" y="1.5" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-1">
-    <rect x="0" y="25.9" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-2">
-    <rect x="0" y="50.3" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-3">
-    <rect x="0" y="74.7" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-4">
-    <rect x="0" y="99.1" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-5">
-    <rect x="0" y="123.5" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-6">
-    <rect x="0" y="147.9" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-7">
-    <rect x="0" y="172.3" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-8">
-    <rect x="0" y="196.7" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-9">
-    <rect x="0" y="221.1" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-10">
-    <rect x="0" y="245.5" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-11">
-    <rect x="0" y="269.9" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-12">
-    <rect x="0" y="294.3" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-13">
-    <rect x="0" y="318.7" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-14">
-    <rect x="0" y="343.1" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-15">
-    <rect x="0" y="367.5" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-16">
-    <rect x="0" y="391.9" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-17">
-    <rect x="0" y="416.3" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-18">
-    <rect x="0" y="440.7" width="1317.6" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-1360657051-line-19">
-    <rect x="0" y="465.1" width="1317.6" height="24.65"/>
-            </clipPath>
-    </defs>
-
-    <rect fill="#ffffff" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1334" height="560.4" rx="8"/><text class="terminal-1360657051-title" fill="#000000" text-anchor="middle" x="667" y="27">pantheon&#160;roles</text>
-            <g transform="translate(26,22)">
-            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
-            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
-            <circle cx="44" cy="0" r="7" fill="#28c840"/>
-            </g>
-        
-    <g transform="translate(9, 41)" clip-path="url(#terminal-1360657051-clip-terminal)">
-    
-    <g class="terminal-1360657051-matrix">
-    <text class="terminal-1360657051-r1" x="1317.6" y="20" textLength="12.2" clip-path="url(#terminal-1360657051-line-0)">
-</text><text class="terminal-1360657051-r2" x="0" y="44.4" textLength="1317.6" clip-path="url(#terminal-1360657051-line-1)">╭──────────────────────────────────────────────────────────────────────────────────────────────────────────╮</text><text class="terminal-1360657051-r1" x="1317.6" y="44.4" textLength="12.2" clip-path="url(#terminal-1360657051-line-1)">
-</text><text class="terminal-1360657051-r2" x="0" y="68.8" textLength="12.2" clip-path="url(#terminal-1360657051-line-2)">│</text><text class="terminal-1360657051-r3" x="24.4" y="68.8" textLength="36.6" clip-path="url(#terminal-1360657051-line-2)">🏛&#160;&#160;</text><text class="terminal-1360657051-r3" x="61" y="68.8" textLength="97.6" clip-path="url(#terminal-1360657051-line-2)">PANTHEON</text><text class="terminal-1360657051-r3" x="158.6" y="68.8" textLength="97.6" clip-path="url(#terminal-1360657051-line-2)">&#160;&#160;ROSTER</text><text class="terminal-1360657051-r4" x="1049.2" y="68.8" textLength="244" clip-path="url(#terminal-1360657051-line-2)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;v0.4.0</text><text class="terminal-1360657051-r2" x="1305.4" y="68.8" textLength="12.2" clip-path="url(#terminal-1360657051-line-2)">│</text><text class="terminal-1360657051-r1" x="1317.6" y="68.8" textLength="12.2" clip-path="url(#terminal-1360657051-line-2)">
-</text><text class="terminal-1360657051-r2" x="0" y="93.2" textLength="12.2" clip-path="url(#terminal-1360657051-line-3)">│</text><text class="terminal-1360657051-r1" x="24.4" y="93.2" textLength="1024.8" clip-path="url(#terminal-1360657051-line-3)">Specialist&#160;agents&#160;available&#160;to&#160;Hermes&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r5" x="1049.2" y="93.2" textLength="244" clip-path="url(#terminal-1360657051-line-3)">HERMES&#160;·&#160;MULTI-AGENT</text><text class="terminal-1360657051-r2" x="1305.4" y="93.2" textLength="12.2" clip-path="url(#terminal-1360657051-line-3)">│</text><text class="terminal-1360657051-r1" x="1317.6" y="93.2" textLength="12.2" clip-path="url(#terminal-1360657051-line-3)">
-</text><text class="terminal-1360657051-r2" x="0" y="117.6" textLength="12.2" clip-path="url(#terminal-1360657051-line-4)">│</text><text class="terminal-1360657051-r4" x="24.4" y="117.6" textLength="1024.8" clip-path="url(#terminal-1360657051-line-4)">5&#160;agents&#160;&#160;•&#160;&#160;model&#160;claude-opus-4-8&#160;&#160;•&#160;&#160;cwd&#160;garden&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r2" x="1305.4" y="117.6" textLength="12.2" clip-path="url(#terminal-1360657051-line-4)">│</text><text class="terminal-1360657051-r1" x="1317.6" y="117.6" textLength="12.2" clip-path="url(#terminal-1360657051-line-4)">
-</text><text class="terminal-1360657051-r2" x="0" y="142" textLength="1317.6" clip-path="url(#terminal-1360657051-line-5)">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text><text class="terminal-1360657051-r1" x="1317.6" y="142" textLength="12.2" clip-path="url(#terminal-1360657051-line-5)">
-</text><text class="terminal-1360657051-r1" x="1317.6" y="166.4" textLength="12.2" clip-path="url(#terminal-1360657051-line-6)">
-</text><text class="terminal-1360657051-r7" x="24.4" y="190.8" textLength="195.2" clip-path="url(#terminal-1360657051-line-7)">ROLE&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r7" x="256.2" y="190.8" textLength="341.6" clip-path="url(#terminal-1360657051-line-7)">RUNTIME&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r7" x="634.4" y="190.8" textLength="524.6" clip-path="url(#terminal-1360657051-line-7)">SPECIALTY&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r7" x="1195.6" y="190.8" textLength="97.6" clip-path="url(#terminal-1360657051-line-7)">&#160;&#160;STATUS</text><text class="terminal-1360657051-r1" x="1317.6" y="190.8" textLength="12.2" clip-path="url(#terminal-1360657051-line-7)">
-</text><text class="terminal-1360657051-r6" x="0" y="215.2" textLength="1317.6" clip-path="url(#terminal-1360657051-line-8)">&#160;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━&#160;</text><text class="terminal-1360657051-r1" x="1317.6" y="215.2" textLength="12.2" clip-path="url(#terminal-1360657051-line-8)">
-</text><text class="terminal-1360657051-r8" x="24.4" y="239.6" textLength="24.4" clip-path="url(#terminal-1360657051-line-9)">●&#160;</text><text class="terminal-1360657051-r9" x="48.8" y="239.6" textLength="122" clip-path="url(#terminal-1360657051-line-9)">Hephaestus</text><text class="terminal-1360657051-r2" x="256.2" y="239.6" textLength="341.6" clip-path="url(#terminal-1360657051-line-9)">claude-sonnet-4-6&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r1" x="634.4" y="239.6" textLength="524.6" clip-path="url(#terminal-1360657051-line-9)">Writes&#160;and&#160;refactors&#160;code&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r10" x="1195.6" y="239.6" textLength="97.6" clip-path="url(#terminal-1360657051-line-9)">&#160;enabled</text><text class="terminal-1360657051-r1" x="1317.6" y="239.6" textLength="12.2" clip-path="url(#terminal-1360657051-line-9)">
-</text><text class="terminal-1360657051-r4" x="256.2" y="264" textLength="109.8" clip-path="url(#terminal-1360657051-line-10)">anthropic</text><text class="terminal-1360657051-r1" x="1317.6" y="264" textLength="12.2" clip-path="url(#terminal-1360657051-line-10)">
-</text><text class="terminal-1360657051-r11" x="24.4" y="288.4" textLength="24.4" clip-path="url(#terminal-1360657051-line-11)">●&#160;</text><text class="terminal-1360657051-r12" x="48.8" y="288.4" textLength="73.2" clip-path="url(#terminal-1360657051-line-11)">Athena</text><text class="terminal-1360657051-r2" x="256.2" y="288.4" textLength="341.6" clip-path="url(#terminal-1360657051-line-11)">gpt-5.5&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r1" x="634.4" y="288.4" textLength="524.6" clip-path="url(#terminal-1360657051-line-11)">Researches&#160;and&#160;gathers&#160;information&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r10" x="1195.6" y="288.4" textLength="97.6" clip-path="url(#terminal-1360657051-line-11)">&#160;enabled</text><text class="terminal-1360657051-r1" x="1317.6" y="288.4" textLength="12.2" clip-path="url(#terminal-1360657051-line-11)">
-</text><text class="terminal-1360657051-r4" x="256.2" y="312.8" textLength="73.2" clip-path="url(#terminal-1360657051-line-12)">openai</text><text class="terminal-1360657051-r1" x="1317.6" y="312.8" textLength="12.2" clip-path="url(#terminal-1360657051-line-12)">
-</text><text class="terminal-1360657051-r13" x="24.4" y="337.2" textLength="24.4" clip-path="url(#terminal-1360657051-line-13)">●&#160;</text><text class="terminal-1360657051-r14" x="48.8" y="337.2" textLength="73.2" clip-path="url(#terminal-1360657051-line-13)">Apollo</text><text class="terminal-1360657051-r2" x="256.2" y="337.2" textLength="341.6" clip-path="url(#terminal-1360657051-line-13)">gpt-5.4-mini&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r1" x="634.4" y="337.2" textLength="524.6" clip-path="url(#terminal-1360657051-line-13)">Writes&#160;image&#160;prompts,&#160;lyrics,&#160;and&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r10" x="1195.6" y="337.2" textLength="97.6" clip-path="url(#terminal-1360657051-line-13)">&#160;enabled</text><text class="terminal-1360657051-r1" x="1317.6" y="337.2" textLength="12.2" clip-path="url(#terminal-1360657051-line-13)">
-</text><text class="terminal-1360657051-r4" x="256.2" y="361.6" textLength="73.2" clip-path="url(#terminal-1360657051-line-14)">openai</text><text class="terminal-1360657051-r1" x="634.4" y="361.6" textLength="524.6" clip-path="url(#terminal-1360657051-line-14)">storyboards&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r1" x="1317.6" y="361.6" textLength="12.2" clip-path="url(#terminal-1360657051-line-14)">
-</text><text class="terminal-1360657051-r15" x="24.4" y="386" textLength="24.4" clip-path="url(#terminal-1360657051-line-15)">●&#160;</text><text class="terminal-1360657051-r16" x="48.8" y="386" textLength="48.8" clip-path="url(#terminal-1360657051-line-15)">Iris</text><text class="terminal-1360657051-r2" x="256.2" y="386" textLength="341.6" clip-path="url(#terminal-1360657051-line-15)">gpt-image-2.6-flare&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r1" x="634.4" y="386" textLength="524.6" clip-path="url(#terminal-1360657051-line-15)">Generates&#160;an&#160;image&#160;from&#160;a&#160;visual&#160;brief&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r10" x="1195.6" y="386" textLength="97.6" clip-path="url(#terminal-1360657051-line-15)">&#160;enabled</text><text class="terminal-1360657051-r1" x="1317.6" y="386" textLength="12.2" clip-path="url(#terminal-1360657051-line-15)">
-</text><text class="terminal-1360657051-r4" x="256.2" y="410.4" textLength="73.2" clip-path="url(#terminal-1360657051-line-16)">openai</text><text class="terminal-1360657051-r1" x="1317.6" y="410.4" textLength="12.2" clip-path="url(#terminal-1360657051-line-16)">
-</text><text class="terminal-1360657051-r17" x="24.4" y="434.8" textLength="24.4" clip-path="url(#terminal-1360657051-line-17)">●&#160;</text><text class="terminal-1360657051-r18" x="48.8" y="434.8" textLength="85.4" clip-path="url(#terminal-1360657051-line-17)">Chronos</text><text class="terminal-1360657051-r4" x="256.2" y="434.8" textLength="341.6" clip-path="url(#terminal-1360657051-line-17)">none&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1360657051-r1" x="634.4" y="434.8" textLength="524.6" clip-path="url(#terminal-1360657051-line-17)">Schedules&#160;and&#160;runs&#160;periodic&#160;tasks&#160;(no&#160;LLM)&#160;</text><text class="terminal-1360657051-r10" x="1195.6" y="434.8" textLength="97.6" clip-path="url(#terminal-1360657051-line-17)">&#160;enabled</text><text class="terminal-1360657051-r1" x="1317.6" y="434.8" textLength="12.2" clip-path="url(#terminal-1360657051-line-17)">
-</text><text class="terminal-1360657051-r1" x="1317.6" y="459.2" textLength="12.2" clip-path="url(#terminal-1360657051-line-18)">
-</text><text class="terminal-1360657051-r4" x="0" y="483.6" textLength="48.8" clip-path="url(#terminal-1360657051-line-19)">Use&#160;</text><text class="terminal-1360657051-r5" x="48.8" y="483.6" textLength="317.2" clip-path="url(#terminal-1360657051-line-19)">pantheon&#160;ask&#160;--role&#160;&lt;name&gt;</text><text class="terminal-1360657051-r4" x="366" y="483.6" textLength="439.2" clip-path="url(#terminal-1360657051-line-19)">&#160;to&#160;address&#160;one&#160;specialist&#160;directly.</text><text class="terminal-1360657051-r1" x="1317.6" y="483.6" textLength="12.2" clip-path="url(#terminal-1360657051-line-19)">
-</text><text class="terminal-1360657051-r1" x="1317.6" y="508" textLength="12.2" clip-path="url(#terminal-1360657051-line-20)">
-</text>
+    <clipPath id="pantheon-line-0">
+      <rect x="0" y="1.5" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-1">
+      <rect x="0" y="25.9" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-2">
+      <rect x="0" y="50.3" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-3">
+      <rect x="0" y="74.7" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-4">
+      <rect x="0" y="99.1" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-5">
+      <rect x="0" y="123.5" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-6">
+      <rect x="0" y="147.9" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-7">
+      <rect x="0" y="172.3" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-8">
+      <rect x="0" y="196.7" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-9">
+      <rect x="0" y="221.1" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-10">
+      <rect x="0" y="245.5" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-11">
+      <rect x="0" y="269.9" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-12">
+      <rect x="0" y="294.3" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-13">
+      <rect x="0" y="318.7" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-14">
+      <rect x="0" y="343.1" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-15">
+      <rect x="0" y="367.5" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-16">
+      <rect x="0" y="391.9" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-17">
+      <rect x="0" y="416.3" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-18">
+      <rect x="0" y="440.7" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-19">
+      <rect x="0" y="465.1" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-20">
+      <rect x="0" y="489.5" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-21">
+      <rect x="0" y="513.9" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-22">
+      <rect x="0" y="538.3" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-23">
+      <rect x="0" y="562.7" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-24">
+      <rect x="0" y="587.1" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-25">
+      <rect x="0" y="611.5" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-26">
+      <rect x="0" y="635.9" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-27">
+      <rect x="0" y="660.3" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-28">
+      <rect x="0" y="684.7" width="1317.6" height="24.65" />
+    </clipPath>
+    <clipPath id="pantheon-line-29">
+      <rect x="0" y="709.1" width="1317.6" height="24.65" />
+    </clipPath>
+  </defs>
+  <rect fill="#0c111e" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1334" height="804.4" rx="8" />
+  <text class="pantheon-title" fill="#dce7f7" text-anchor="middle" x="667" y="27">pantheon roles</text>
+  <g transform="translate(26,22)">
+    <circle cx="0" cy="0" r="7" fill="#ff5f57" />
+    <circle cx="22" cy="0" r="7" fill="#febc2e" />
+    <circle cx="44" cy="0" r="7" fill="#28c840" />
+  </g>
+  <g transform="translate(9, 41)" clip-path="url(#pantheon-clip-terminal)">
+    <rect fill="#fff5b0" x="256.2" y="99.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#5246b7" x="268.4" y="99.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="280.6" y="99.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="292.8" y="99.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#5246b7" x="305" y="99.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#fff5b0" x="317.2" y="99.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="97.6" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#fff5b0" x="207.4" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#5246b7" x="219.6" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="231.8" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="244" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="256.2" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#ffcb56" x="268.4" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#ffcb56" x="305" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="317.2" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="329.4" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="341.6" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#5246b7" x="353.8" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#fff5b0" x="366" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="475.8" y="123.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="122" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="134.2" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="183" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="195.2" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="207.4" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="219.6" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="231.8" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="244" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="256.2" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="268.4" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="280.6" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="292.8" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="305" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="317.2" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="329.4" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="341.6" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="353.8" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="366" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="378.2" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="390.4" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="439.2" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="451.4" y="147.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="146.4" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="183" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="195.2" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="207.4" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="219.6" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="231.8" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="244" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="256.2" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="268.4" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="280.6" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="292.8" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="305" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="317.2" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="329.4" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#1c1b42" x="341.6" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="353.8" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="366" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="378.2" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="390.4" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="427" y="172.3" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="134.2" y="196.7" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="146.4" y="196.7" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="427" y="196.7" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="439.2" y="196.7" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="134.2" y="221.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="146.4" y="221.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="427" y="221.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="439.2" y="221.1" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="207.4" y="245.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="219.6" y="245.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#c5d4ff" x="353.8" y="245.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#f5f4ff" x="366" y="245.5" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="170.8" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="183" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="195.2" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="207.4" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="219.6" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="231.8" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="244" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="256.2" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="268.4" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="280.6" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="292.8" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="305" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="317.2" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="329.4" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="341.6" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="353.8" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="366" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="378.2" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="390.4" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <rect fill="#8f78ff" x="402.6" y="269.9" width="12.2" height="24.65" shape-rendering="crispEdges" />
+    <g class="pantheon-matrix">
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M231.8 38.11h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M244 38.11h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M256.2 25.91h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M268.4 25.91h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M280.6 25.91h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M292.8 25.91h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M305 25.91h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M317.2 25.91h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M329.4 38.11h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M341.6 38.11h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M231.8 50.31h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M244 50.31h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M256.2 62.51h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M268.4 62.51h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M280.6 62.51h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M292.8 62.51h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M305 62.51h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M317.2 62.51h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M329.4 50.31h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M341.6 50.31h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M280.6 86.91h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M292.8 86.91h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r2" shape-rendering="crispEdges" d="M573.4 74.71h12.2v24.4H573.4ZM585.6 74.71h36.6v12.2H585.6ZM622.2 86.91h12.2v12.2H622.2ZM658.8 86.91h12.2v12.2H658.8ZM671 74.71h36.6v12.2H671ZM707.6 86.91h12.2v12.2H707.6ZM744.2 74.71h12.2v24.4H744.2ZM756.4 86.91h12.2v12.2H756.4ZM793 74.71h12.2v24.4H793ZM829.6 74.71h24.4v12.2H829.6ZM854 74.71h12.2v24.4H854ZM866.2 74.71h24.4v12.2H866.2ZM915 74.71h12.2v24.4H915ZM963.8 74.71h12.2v24.4H963.8ZM1000.4 74.71h12.2v24.4H1000.4ZM1012.6 74.71h48.8v12.2H1012.6ZM1085.8 86.91h12.2v12.2H1085.8ZM1098 74.71h36.6v12.2H1098ZM1134.6 86.91h12.2v12.2H1134.6ZM1171.2 74.71h12.2v24.4H1171.2ZM1183.4 86.91h12.2v12.2H1183.4ZM1220 74.71h12.2v24.4H1220Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M85.4 99.11h12.2v24.4H85.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M97.6 111.31h12.2v12.2H97.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M231.8 111.31h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M244 111.31h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M256.2 99.11h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M268.4 99.11h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r5" shape-rendering="crispEdges" d="M280.6 99.11h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r5" shape-rendering="crispEdges" d="M292.8 99.11h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M305 99.11h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M317.2 99.11h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M329.4 111.31h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M341.6 111.31h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M475.8 111.31h12.2v12.2H475.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M488 99.11h12.2v24.4H488Z" />
+      </g>
+      <g>
+        <path class="pantheon-r2" shape-rendering="crispEdges" d="M573.4 99.11h12.2v24.4H573.4ZM585.6 111.31h36.6v12.2H585.6ZM622.2 99.11h12.2v12.2H622.2ZM658.8 99.11h12.2v24.4H658.8ZM671 111.31h36.6v12.2H671ZM707.6 99.11h12.2v24.4H707.6ZM744.2 99.11h12.2v24.4H744.2ZM756.4 99.11h12.2v12.2H756.4ZM768.6 99.11h12.2v24.4H768.6ZM780.8 111.31h12.2v12.2H780.8ZM793 99.11h12.2v24.4H793ZM854 99.11h12.2v24.4H854ZM915 99.11h12.2v24.4H915ZM927.2 99.11h36.6v12.2H927.2ZM963.8 99.11h12.2v24.4H963.8ZM1000.4 99.11h12.2v24.4H1000.4ZM1012.6 99.11h24.4v12.2H1012.6ZM1085.8 99.11h12.2v24.4H1085.8ZM1134.6 99.11h12.2v24.4H1134.6ZM1171.2 99.11h12.2v24.4H1171.2ZM1183.4 99.11h12.2v12.2H1183.4ZM1195.6 99.11h12.2v24.4H1195.6ZM1207.8 111.31h12.2v12.2H1207.8ZM1220 99.11h12.2v24.4H1220Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M85.4 123.51h12.2v12.2H85.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M97.6 123.51h12.2v12.2H97.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M109.8 123.51h12.2v24.4H109.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M122 123.51h12.2v24.4H122Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M134.2 135.71h12.2v12.2H134.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M195.2 135.71h12.2v12.2H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M207.4 123.51h12.2v12.2H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M219.6 123.51h12.2v12.2H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r5" shape-rendering="crispEdges" d="M231.8 123.51h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M244 123.51h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M256.2 123.51h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M268.4 123.51h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M280.6 123.51h12.2v24.4H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M292.8 123.51h12.2v24.4H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M305 123.51h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M317.2 123.51h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M329.4 123.51h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r5" shape-rendering="crispEdges" d="M341.6 123.51h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M353.8 123.51h12.2v12.2H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M366 123.51h12.2v12.2H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M378.2 135.71h12.2v12.2H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M439.2 135.71h12.2v12.2H439.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M451.4 123.51h12.2v24.4H451.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M463.6 123.51h12.2v24.4H463.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M475.8 123.51h12.2v12.2H475.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M488 123.51h12.2v12.2H488Z" />
+      </g>
+      <g>
+        <path class="pantheon-r2" shape-rendering="crispEdges" d="M573.4 123.51h12.2v24.4H573.4ZM658.8 123.51h12.2v24.4H658.8ZM707.6 123.51h12.2v24.4H707.6ZM744.2 123.51h12.2v24.4H744.2ZM780.8 123.51h12.2v12.2H780.8ZM793 123.51h12.2v24.4H793ZM854 123.51h12.2v24.4H854ZM915 123.51h12.2v24.4H915ZM963.8 123.51h12.2v24.4H963.8ZM1000.4 123.51h12.2v24.4H1000.4ZM1012.6 135.71h48.8v12.2H1012.6ZM1085.8 123.51h12.2v12.2H1085.8ZM1098 135.71h36.6v12.2H1098ZM1134.6 123.51h12.2v12.2H1134.6ZM1171.2 123.51h12.2v24.4H1171.2ZM1207.8 123.51h12.2v12.2H1207.8ZM1220 123.51h12.2v24.4H1220Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M85.4 160.11h12.2v12.2H85.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M109.8 147.91h12.2v12.2H109.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M122 147.91h12.2v12.2H122Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M134.2 147.91h12.2v12.2H134.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M146.4 147.91h12.2v24.4H146.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M170.8 160.11h12.2v12.2H170.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M183 147.91h12.2v12.2H183Z" />
+      </g>
+      <g>
+        <path class="pantheon-r5" shape-rendering="crispEdges" d="M195.2 147.91h12.2v12.2H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M207.4 147.91h12.2v12.2H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M219.6 147.91h12.2v12.2H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M231.8 147.91h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M244 147.91h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M256.2 147.91h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M268.4 147.91h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M280.6 147.91h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M292.8 147.91h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M305 147.91h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M317.2 147.91h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M329.4 147.91h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M341.6 147.91h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M353.8 147.91h12.2v12.2H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M366 147.91h12.2v12.2H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r5" shape-rendering="crispEdges" d="M378.2 147.91h12.2v12.2H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M390.4 147.91h12.2v12.2H390.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M402.6 160.11h12.2v12.2H402.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M427 147.91h12.2v24.4H427Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M439.2 147.91h12.2v12.2H439.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M451.4 147.91h12.2v12.2H451.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M463.6 147.91h12.2v12.2H463.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M488 160.11h12.2v12.2H488Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M85.4 172.31h12.2v12.2H85.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M97.6 172.31h12.2v24.4H97.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M109.8 172.31h12.2v24.4H109.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M122 184.51h12.2v12.2H122Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M134.2 184.51h12.2v12.2H134.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M146.4 172.31h12.2v12.2H146.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M183 172.31h12.2v12.2H183Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M195.2 172.31h12.2v12.2H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M207.4 172.31h12.2v12.2H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M219.6 172.31h12.2v12.2H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M231.8 172.31h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M244 172.31h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M256.2 172.31h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M268.4 172.31h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M280.6 172.31h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M292.8 172.31h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M305 172.31h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M317.2 172.31h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M329.4 172.31h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M341.6 172.31h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M353.8 172.31h12.2v12.2H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M366 172.31h12.2v12.2H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M378.2 172.31h12.2v12.2H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M390.4 172.31h12.2v12.2H390.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M427 172.31h12.2v12.2H427Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M439.2 184.51h12.2v12.2H439.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M451.4 184.51h12.2v12.2H451.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M463.6 172.31h12.2v24.4H463.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M475.8 172.31h12.2v24.4H475.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M488 172.31h12.2v12.2H488Z" />
+      </g>
+      <text class="pantheon-r10" x="573.4" y="190.8" textLength="73.2" clip-path="url(#pantheon-line-7)">ROSTER</text>
+      <text class="pantheon-r11" x="671" y="190.8" textLength="73.2" clip-path="url(#pantheon-line-7)">v0.4.0</text>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M109.8 196.71h12.2v12.2H109.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M122 196.71h12.2v12.2H122Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M134.2 196.71h12.2v12.2H134.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M146.4 196.71h12.2v12.2H146.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M158.6 196.71h12.2v24.4H158.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M195.2 196.71h12.2v24.4H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M207.4 196.71h12.2v24.4H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M219.6 196.71h12.2v24.4H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M231.8 196.71h12.2v24.4H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M244 196.71h12.2v24.4H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M256.2 196.71h12.2v24.4H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M268.4 196.71h12.2v24.4H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M280.6 196.71h12.2v24.4H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M292.8 196.71h12.2v24.4H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M305 196.71h12.2v24.4H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M317.2 196.71h12.2v24.4H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M329.4 196.71h12.2v24.4H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M341.6 196.71h12.2v24.4H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M353.8 196.71h12.2v24.4H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M366 196.71h12.2v24.4H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M378.2 196.71h12.2v24.4H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M414.8 196.71h12.2v24.4H414.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M427 196.71h12.2v12.2H427Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M439.2 196.71h12.2v12.2H439.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M451.4 196.71h12.2v12.2H451.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M463.6 196.71h12.2v12.2H463.6Z" />
+      </g>
+      <text class="pantheon-r2" x="573.4" y="215.2" textLength="719.8" clip-path="url(#pantheon-line-8)">Hermes and 5 specialists                                   </text>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M122 221.11h12.2v12.2H122Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M134.2 221.11h12.2v12.2H134.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M146.4 221.11h12.2v12.2H146.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M158.6 221.11h12.2v12.2H158.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M195.2 221.11h12.2v24.4H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M207.4 221.11h12.2v24.4H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M219.6 221.11h12.2v24.4H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M231.8 221.11h12.2v24.4H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M244 221.11h12.2v24.4H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M256.2 221.11h12.2v24.4H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M268.4 221.11h12.2v24.4H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M280.6 221.11h12.2v24.4H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M292.8 221.11h12.2v24.4H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M305 221.11h12.2v24.4H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M317.2 221.11h12.2v24.4H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r3" shape-rendering="crispEdges" d="M329.4 221.11h12.2v24.4H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M341.6 221.11h12.2v24.4H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M353.8 221.11h12.2v24.4H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M366 221.11h12.2v24.4H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M378.2 221.11h12.2v24.4H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M414.8 221.11h12.2v12.2H414.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M427 221.11h12.2v12.2H427Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M439.2 221.11h12.2v12.2H439.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M451.4 221.11h12.2v12.2H451.4Z" />
+      </g>
+      <text class="pantheon-r11" x="573.4" y="239.6" textLength="719.8" clip-path="url(#pantheon-line-9)">shared config  •  cwd garden                               </text>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M183 257.71h12.2v12.2H183Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M195.2 245.51h12.2v24.4H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M207.4 245.51h12.2v12.2H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M219.6 245.51h12.2v12.2H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M231.8 245.51h12.2v24.4H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M244 245.51h12.2v24.4H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M256.2 245.51h12.2v24.4H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M268.4 245.51h12.2v24.4H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M280.6 245.51h12.2v24.4H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M292.8 245.51h12.2v24.4H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M305 245.51h12.2v24.4H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M317.2 245.51h12.2v24.4H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M329.4 245.51h12.2v24.4H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M341.6 245.51h12.2v24.4H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r7" shape-rendering="crispEdges" d="M353.8 245.51h12.2v12.2H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M366 245.51h12.2v12.2H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M378.2 245.51h12.2v24.4H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r9" shape-rendering="crispEdges" d="M390.4 257.71h12.2v12.2H390.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M158.6 282.11h12.2v12.2H158.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M170.8 269.91h12.2v12.2H170.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M183 269.91h12.2v12.2H183Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M195.2 269.91h12.2v12.2H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M207.4 269.91h12.2v12.2H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M219.6 269.91h12.2v12.2H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M231.8 269.91h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M244 269.91h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M256.2 269.91h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M268.4 269.91h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M280.6 269.91h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M292.8 269.91h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M305 269.91h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M317.2 269.91h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M329.4 269.91h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M341.6 269.91h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M353.8 269.91h12.2v12.2H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M366 269.91h12.2v12.2H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M378.2 269.91h12.2v12.2H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M390.4 269.91h12.2v12.2H390.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r4" shape-rendering="crispEdges" d="M402.6 269.91h12.2v12.2H402.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r8" shape-rendering="crispEdges" d="M414.8 282.11h12.2v12.2H414.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M146.4 294.31h12.2v12.2H146.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M158.6 294.31h12.2v12.2H158.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M170.8 294.31h12.2v12.2H170.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M183 294.31h12.2v12.2H183Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M195.2 294.31h12.2v12.2H195.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M207.4 294.31h12.2v12.2H207.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M219.6 294.31h12.2v12.2H219.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M231.8 294.31h12.2v12.2H231.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M244 294.31h12.2v12.2H244Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M256.2 294.31h12.2v12.2H256.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M268.4 294.31h12.2v12.2H268.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M280.6 294.31h12.2v12.2H280.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M292.8 294.31h12.2v12.2H292.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M305 294.31h12.2v12.2H305Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M317.2 294.31h12.2v12.2H317.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M329.4 294.31h12.2v12.2H329.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M341.6 294.31h12.2v12.2H341.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M353.8 294.31h12.2v12.2H353.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M366 294.31h12.2v12.2H366Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M378.2 294.31h12.2v12.2H378.2Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M390.4 294.31h12.2v12.2H390.4Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M402.6 294.31h12.2v12.2H402.6Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M414.8 294.31h12.2v12.2H414.8Z" />
+      </g>
+      <g>
+        <path class="pantheon-r6" shape-rendering="crispEdges" d="M427 294.31h12.2v12.2H427Z" />
+      </g>
+      <text class="pantheon-r10" x="24.4" y="386" textLength="146.4" clip-path="url(#pantheon-line-15)">ROLE        </text>
+      <text class="pantheon-r10" x="207.4" y="386" textLength="329.4" clip-path="url(#pantheon-line-15)">MODEL / API ID             </text>
+      <text class="pantheon-r10" x="573.4" y="386" textLength="549" clip-path="url(#pantheon-line-15)">SPECIALTY                                    </text>
+      <text class="pantheon-r10" x="1159" y="386" textLength="134.2" clip-path="url(#pantheon-line-15)">     STATUS</text>
+      <text class="pantheon-r12" x="0" y="410.4" textLength="1317.6" clip-path="url(#pantheon-line-16)"> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ </text>
+      <text class="pantheon-r1" x="24.4" y="434.8" textLength="24.4" clip-path="url(#pantheon-line-17)">● </text>
+      <text class="pantheon-r13" x="48.8" y="434.8" textLength="73.2" clip-path="url(#pantheon-line-17)">Hermes</text>
+      <text class="pantheon-r10" x="207.4" y="434.8" textLength="329.4" clip-path="url(#pantheon-line-17)">Claude Opus 4.8            </text>
+      <text class="pantheon-r2" x="573.4" y="434.8" textLength="549" clip-path="url(#pantheon-line-17)">Plans tasks, routes work and combines results</text>
+      <text class="pantheon-r11" x="1159" y="434.8" textLength="134.2" clip-path="url(#pantheon-line-17)">   untested</text>
+      <text class="pantheon-r11" x="24.4" y="459.2" textLength="134.2" clip-path="url(#pantheon-line-18)">  anthropic</text>
+      <text class="pantheon-r14" x="207.4" y="459.2" textLength="183" clip-path="url(#pantheon-line-18)">claude-opus-4-8</text>
+      <text class="pantheon-r15" x="24.4" y="483.6" textLength="24.4" clip-path="url(#pantheon-line-19)">● </text>
+      <text class="pantheon-r16" x="48.8" y="483.6" textLength="122" clip-path="url(#pantheon-line-19)">Hephaestus</text>
+      <text class="pantheon-r10" x="207.4" y="483.6" textLength="329.4" clip-path="url(#pantheon-line-19)">Claude Sonnet 4.6          </text>
+      <text class="pantheon-r2" x="573.4" y="483.6" textLength="549" clip-path="url(#pantheon-line-19)">Writes and refactors code                    </text>
+      <text class="pantheon-r11" x="1159" y="483.6" textLength="134.2" clip-path="url(#pantheon-line-19)">   untested</text>
+      <text class="pantheon-r11" x="24.4" y="508" textLength="134.2" clip-path="url(#pantheon-line-20)">  anthropic</text>
+      <text class="pantheon-r14" x="207.4" y="508" textLength="207.4" clip-path="url(#pantheon-line-20)">claude-sonnet-4-6</text>
+      <text class="pantheon-r17" x="24.4" y="532.4" textLength="24.4" clip-path="url(#pantheon-line-21)">● </text>
+      <text class="pantheon-r18" x="48.8" y="532.4" textLength="73.2" clip-path="url(#pantheon-line-21)">Athena</text>
+      <text class="pantheon-r10" x="207.4" y="532.4" textLength="329.4" clip-path="url(#pantheon-line-21)">GPT-5.5                    </text>
+      <text class="pantheon-r2" x="573.4" y="532.4" textLength="549" clip-path="url(#pantheon-line-21)">Researches and gathers information           </text>
+      <text class="pantheon-r11" x="1159" y="532.4" textLength="134.2" clip-path="url(#pantheon-line-21)">   untested</text>
+      <text class="pantheon-r11" x="24.4" y="556.8" textLength="97.6" clip-path="url(#pantheon-line-22)">  openai</text>
+      <text class="pantheon-r14" x="207.4" y="556.8" textLength="85.4" clip-path="url(#pantheon-line-22)">gpt-5.5</text>
+      <text class="pantheon-r19" x="24.4" y="581.2" textLength="24.4" clip-path="url(#pantheon-line-23)">● </text>
+      <text class="pantheon-r20" x="48.8" y="581.2" textLength="73.2" clip-path="url(#pantheon-line-23)">Apollo</text>
+      <text class="pantheon-r10" x="207.4" y="581.2" textLength="329.4" clip-path="url(#pantheon-line-23)">GPT-5.4 mini               </text>
+      <text class="pantheon-r2" x="573.4" y="581.2" textLength="549" clip-path="url(#pantheon-line-23)">Writes image prompts, lyrics, and storyboards</text>
+      <text class="pantheon-r11" x="1159" y="581.2" textLength="134.2" clip-path="url(#pantheon-line-23)">   untested</text>
+      <text class="pantheon-r11" x="24.4" y="605.6" textLength="97.6" clip-path="url(#pantheon-line-24)">  openai</text>
+      <text class="pantheon-r14" x="207.4" y="605.6" textLength="146.4" clip-path="url(#pantheon-line-24)">gpt-5.4-mini</text>
+      <text class="pantheon-r21" x="24.4" y="630" textLength="24.4" clip-path="url(#pantheon-line-25)">● </text>
+      <text class="pantheon-r22" x="48.8" y="630" textLength="48.8" clip-path="url(#pantheon-line-25)">Iris</text>
+      <text class="pantheon-r10" x="207.4" y="630" textLength="329.4" clip-path="url(#pantheon-line-25)">GPT Image 2.6 Flare        </text>
+      <text class="pantheon-r2" x="573.4" y="630" textLength="549" clip-path="url(#pantheon-line-25)">Generates an image from a visual brief       </text>
+      <text class="pantheon-r11" x="1159" y="630" textLength="134.2" clip-path="url(#pantheon-line-25)">   untested</text>
+      <text class="pantheon-r11" x="24.4" y="654.4" textLength="97.6" clip-path="url(#pantheon-line-26)">  openai</text>
+      <text class="pantheon-r14" x="207.4" y="654.4" textLength="231.8" clip-path="url(#pantheon-line-26)">gpt-image-2.6-flare</text>
+      <text class="pantheon-r23" x="24.4" y="678.8" textLength="24.4" clip-path="url(#pantheon-line-27)">● </text>
+      <text class="pantheon-r24" x="48.8" y="678.8" textLength="85.4" clip-path="url(#pantheon-line-27)">Chronos</text>
+      <text class="pantheon-r11" x="207.4" y="678.8" textLength="329.4" clip-path="url(#pantheon-line-27)">No model required          </text>
+      <text class="pantheon-r2" x="573.4" y="678.8" textLength="549" clip-path="url(#pantheon-line-27)">Schedules and runs periodic tasks (no LLM)   </text>
+      <text class="pantheon-r25" x="1159" y="678.8" textLength="134.2" clip-path="url(#pantheon-line-27)">      local</text>
+      <text class="pantheon-r26" x="0" y="727.6" textLength="170.8" clip-path="url(#pantheon-line-29)">pantheon setup</text>
+      <text class="pantheon-r2" x="170.8" y="727.6" textLength="207.4" clip-path="url(#pantheon-line-29)">  Chat models    </text>
+      <text class="pantheon-r26" x="378.2" y="727.6" textLength="231.8" clip-path="url(#pantheon-line-29)">pantheon setup iris</text>
+      <text class="pantheon-r2" x="610" y="727.6" textLength="158.6" clip-path="url(#pantheon-line-29)">  Image model</text>
+      <text class="pantheon-r26" x="0" y="752" textLength="317.2" clip-path="url(#pantheon-line-30)">pantheon ask --role &lt;name&gt;</text>
+      <text class="pantheon-r2" x="317.2" y="752" textLength="219.6" clip-path="url(#pantheon-line-30)">  Ask a specialist</text>
     </g>
-    </g>
+  </g>
 </svg>

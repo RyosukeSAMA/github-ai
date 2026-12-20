@@ -174,18 +174,9 @@ class Pantheon:
 
     def _find_config(self) -> str:
         """Find the config file by searching in standard locations."""
-        candidates = [
-            os.environ.get("PANTHEON_CONFIG"),
-            str(self.paths.config),
-            str(self.paths.workspace / "config/pantheon.yaml"),
-            str(self.paths.workspace / "config/pantheon.yml"),
-            str(self.paths.workspace / "pantheon.yaml"),
-            str(self.paths.workspace / "pantheon.yml"),
-            str(Path.home() / ".pantheon.yaml"),
-        ]
-        for c in candidates:
-            if c and Path(c).exists():
-                return c
+        saved = self.paths.saved_config()
+        if saved:
+            return str(saved)
         # Fall back to the example file (read-only)
         example = self.paths.workspace / "config/pantheon.example.yaml"
         if not example.exists():

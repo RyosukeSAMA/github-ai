@@ -5,6 +5,8 @@ import logging
 from io import StringIO
 from types import SimpleNamespace
 
+import pytest
+from rich.cells import cell_len
 from rich.console import Console
 
 import pantheon.cli as cli
@@ -21,7 +23,7 @@ def _capture_console(monkeypatch) -> StringIO:
     return stream
 
 
-def test_council_header_uses_large_temple_on_wide_terminals(monkeypatch) -> None:
+def test_council_header_uses_sanctum_on_wide_terminals(monkeypatch) -> None:
     stream = StringIO()
     monkeypatch.setattr(
         cli,
@@ -39,12 +41,13 @@ def test_council_header_uses_large_temple_on_wide_terminals(monkeypatch) -> None
     )
 
     output = stream.getvalue()
-    assert "__||_|__|__|__|_||__" in output
-    assert "PANTHEON  COUNCIL" in output
+    assert "▀▀▄▄▄▄▄▄▀▀" in output
+    assert all(line in output for line in cli._WORDMARK)
+    assert "COUNCIL" in output
     assert "HEPHAESTUS • ATHENA • APOLLO • IRIS • CHRONOS" in output
 
 
-def test_council_header_keeps_large_temple_at_standard_width(monkeypatch) -> None:
+def test_council_header_keeps_sanctum_at_standard_width(monkeypatch) -> None:
     stream = StringIO()
     monkeypatch.setattr(
         cli,
@@ -62,8 +65,49 @@ def test_council_header_keeps_large_temple_at_standard_width(monkeypatch) -> Non
     )
 
     output = stream.getvalue()
-    assert "__||_|__|__|__|_||__" in output
+    assert "▀▀▄▄▄▄▄▄▀▀" in output
+    assert "PANTHEON  COUNCIL" in output
     assert "ROUTE  →  EXECUTE  →  SYNTHESIZE" in output
+
+
+@pytest.mark.parametrize("width", [21, 22, 32, 53, 54, 60, 73, 74, 80, 95, 96, 98, 102, 103, 108])
+def test_roster_header_fits_terminal(monkeypatch, width) -> None:
+    stream = StringIO()
+    console = Console(file=stream, width=width, color_system=None, force_terminal=False)
+    monkeypatch.setattr(cli, "console", console)
+    console.print(cli._brand_header("ROSTER", "Specialist agents available to Hermes", hero=True))
+
+    output = stream.getvalue()
+    assert all(cell_len(line) == width for line in output.splitlines())
+    assert "ROSTER" in output
+    assert "…" not in output
+    if width >= 22:
+        mark = cli._sanctum_mark(compact=width < 74)
+        assert all(line in output for line in mark.plain.splitlines())
+    else:
+        assert "█" not in output
+    if width >= 96:
+        assert all(line in output for line in cli._WORDMARK)
+    else:
+        assert "PANTHEON  ROSTER" in output
+
+
+@pytest.mark.parametrize("color", [None, "truecolor"])
+def test_sanctum_states_keep_their_shape(monkeypatch, color) -> None:
+    monkeypatch.setattr(cli, "console", Console(file=StringIO(), color_system=color, no_color=False))
+    for compact in (True, False):
+        ready = cli._sanctum_mark(compact=compact)
+        running = cli._sanctum_mark("running", compact=compact)
+        for mark in (ready, running):
+            rows = mark.plain.splitlines()
+            assert len(rows) == (5 if compact else 12)
+            assert all(cell_len(line) == (18 if compact else 34) for line in rows)
+        if color is None:
+            assert ready.plain != running.plain
+            assert ("█  █" if compact else "██    ██") in ready.plain
+        else:
+            assert any("#ffcb56" in str(span.style) for span in ready.spans)
+    assert all(cell_len(line) == 18 for line in cli._sanctum_mark("done").plain.splitlines())
 
 
 def test_cli_hides_dependency_request_logs_unless_verbose() -> None:
@@ -83,28 +127,28 @@ def test_cli_hides_dependency_request_logs_unless_verbose() -> None:
             logging.getLogger(name).setLevel(level)
 
 
-def test_roles_render_compact_roster(monkeypatch) -> None:
-    role = SimpleNamespace(
-        model="test-model",
-        description="Builds software",
-        config={"provider": "openai", "description": "Builds software"},
-    )
-    pantheon = SimpleNamespace(
-        router=SimpleNamespace(hermes_model="router-model"),
-        list_roles=lambda: ["hephaestus"],
-        get_role=lambda name: role,
-    )
-    monkeypatch.setattr(cli, "Pantheon", lambda config_path=None: pantheon)
+def test_roles_render_sanctum_and_roster(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("PANTHEON_WORKSPACE", str(tmp_path))
+    config = tmp_path / "pantheon.yaml"
+    config.write_text("""
+provider_connections:
+  deepseek: {api_key: test-key}
+pantheon:
+  hermes: {provider: deepseek, model: deepseek-flash}
+  roles:
+    hephaestus: {provider: deepseek, model: test-model, description: Builds software}
+""")
     stream = _capture_console(monkeypatch)
-
-    cli.list_roles(config=None)
+    cli.list_roles(config=str(config))
 
     output = stream.getvalue()
-    assert "🏛" in output
+    assert "▀▀▄▄▄▄▄▄▀▀" in output
     assert "PANTHEON  ROSTER" in output
     assert "Hephaestus" in output
     assert "test-model" in output
     assert "Builds software" in output
+    assert "DeepSeek V4.1 Flash" in output and "deepseek-flash" in output
+    assert "test-key" not in output
 
 
 def test_ask_raw_output_remains_machine_readable(monkeypatch) -> None:
@@ -233,6 +277,22 @@ def test_ask_renders_session_steps_and_answer(monkeypatch) -> None:
     assert "Athena" in output
     assert "Recommendation" in output
     assert "2/2 steps" in output
+    assert all(row in output for row in cli._sanctum_mark("running").plain.splitlines())
+    assert all(row in output for row in cli._sanctum_mark("done").plain.splitlines())
+
+
+def test_failed_ask_never_shows_success_mark(monkeypatch):
+    app = SimpleNamespace(
+        router=SimpleNamespace(hermes_model="router-model"),
+        ask=lambda *args, **kwargs: {"success": False, "error": "offline", "steps": []},
+    )
+    monkeypatch.setattr(cli, "Pantheon", lambda **kwargs: app)
+    stream = _capture_console(monkeypatch)
+    with pytest.raises(cli.typer.Exit) as exc:
+        cli.ask(task="test", role=None, multi=False, skill=None, config=None, raw=False, verbose=False)
+    assert exc.value.exit_code == 1
+    assert "Needs attention" in stream.getvalue()
+    assert cli._sanctum_mark("done").plain.splitlines()[0] not in stream.getvalue()
 
 
 def test_cli_uses_saved_mixed_models_without_provider_fallback(tmp_path, monkeypatch):
