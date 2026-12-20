@@ -101,15 +101,7 @@ def _choose(label, options, default):
         typer.echo('Choose a listed number or ID.')
 
 
-@media_app.command('setup')
-def setup(kind: str | None = typer.Argument(None, help='image, vision or audio')):
-    """Choose one workspace media model interactively. No provider request is made."""
-    if kind is None:
-        kind = _choose('Capability', KINDS, 'image')
-    if kind not in KINDS:
-        raise typer.BadParameter('Choose image, vision or audio.')
-    service = Pantheon().services.media
-    data = service.status()
+def choose_media_model(data, kind):
     active, current = _selection(data, kind)
     typer.echo(f'{KINDS[kind]} · currently {active} / {current}')
     provider = active
@@ -126,6 +118,19 @@ def setup(kind: str | None = typer.Argument(None, help='image, vision or audio')
     else:
         default = current if provider == active else data['vision_defaults'][provider]
         model = typer.prompt('Model ID', default=default).strip()
+    return provider, model
+
+
+@media_app.command('setup')
+def setup(kind: str | None = typer.Argument(None, help='image, vision or audio')):
+    """Choose one workspace media model interactively. No provider request is made."""
+    if kind is None:
+        kind = _choose('Capability', KINDS, 'image')
+    if kind not in KINDS:
+        raise typer.BadParameter('Choose image, vision or audio.')
+    service = Pantheon().services.media
+    data = service.status()
+    provider, model = choose_media_model(data, kind)
     if not typer.confirm(f'Save {provider} / {model} for {KINDS[kind]} only?', default=False):
         typer.echo('Cancelled. No settings changed.')
         return

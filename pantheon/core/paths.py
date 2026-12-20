@@ -48,3 +48,17 @@ class DataPaths:
         return cls(workspace, root, state,
                    config if explicit_config or config.exists() or use_legacy else root / 'config' / 'pantheon.yaml',
                    env if env.exists() or use_legacy else root / '.env', use_legacy)
+
+    def saved_config(self) -> Path | None:
+        """Find user configuration without falling back to bundled examples."""
+        if os.environ.get("PANTHEON_CONFIG"):
+            return self.config if self.config.exists() else None
+        candidates = [
+            self.config,
+            self.workspace / "config/pantheon.yaml",
+            self.workspace / "config/pantheon.yml",
+            self.workspace / "pantheon.yaml",
+            self.workspace / "pantheon.yml",
+            Path.home() / ".pantheon.yaml",
+        ]
+        return next((path for path in candidates if path.exists()), None)

@@ -384,9 +384,19 @@ pantheon tasks --archive TASK_ID > result.json
 
 ### CLI
 
-![Pantheon Council CLI](docs/images/pantheon-cli.svg)
+![Pantheon 命令行的飞翼神殿图标，以及 Hermes 可调度的五位专家和各自的模型](docs/images/pantheon-cli.svg)
 
-<p align="center"><sub>运行 <code>pantheon roles</code> 查看 Hermes 可调度的五位专家。Iris 一栏显示在 Media 中保存的绘图模型。</sub></p>
+首次在交互终端运行 `pantheon` 时，如果没有已保存的配置，会进入模型向导。已有配置时，运行 `pantheon setup` 可重新选择。向导先显示配置文件路径，保存前会请你确认。共享配置会影响使用它的其他工作区。新增的 API 密钥保存在向导显示的本机 `.env` 文件中。
+
+| 命令 | 用途 |
+| --- | --- |
+| `pantheon setup` | 给四个聊天角色统一选择模型，或只改一个角色 |
+| `pantheon setup athena` | 只改 Athena，其他角色保持原样 |
+| `pantheon setup iris` | 单独设置当前工作区的绘图模型 |
+| `pantheon roles` | 查看模型名称、API 调用 ID 和本地记录的验证状态 |
+| `pantheon paths` | 查看当前使用的配置路径 |
+
+配置和查看列表都不会调用模型。`untested` 表示当前工作区没有匹配的验证记录，`missing key` 表示缺少密钥，`local` 表示 Chronos 在本地运行。
 
 ```bash
 # 让 Hermes 自动决定路由

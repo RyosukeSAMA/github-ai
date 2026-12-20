@@ -10,7 +10,7 @@ import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import typer
 from rich import box
@@ -23,15 +23,19 @@ from rich.table import Table
 from rich.text import Text
 
 from pantheon.core.hermes import ExecutionStoppedError
+from pantheon.core.models import model_label_from_preset
 from pantheon.core.pantheon import Pantheon
+from pantheon.core.paths import DataPaths
 from pantheon.core.results import result_exit_code, result_payload
 from pantheon.media_cli import media_app
+from pantheon.model_cli import setup
 from pantheon.roles import register_default_roles
 
 app = typer.Typer(
     name="pantheon",
-    help="🏛️ Pantheon — multi-AI-role collaboration framework.",
-    no_args_is_help=True,
+    help="Pantheon — multi-AI-role collaboration framework.",
+    invoke_without_command=True,
+    no_args_is_help=False,
     add_completion=False,
 )
 console = Console()
@@ -41,10 +45,11 @@ service_app = typer.Typer(
     no_args_is_help=True,
 )
 app.add_typer(service_app, name="service")
+app.command("setup")(setup)
 
 BRAND_COLOR = "#1677c8"
 ACCENT_COLOR = "#7047c8"
-MUTED_COLOR = "grey42"
+MUTED_COLOR = "grey62"
 ROLE_COLORS = {
     "hephaestus": "#c93c37",
     "athena": "#376ac3",
@@ -55,26 +60,108 @@ ROLE_COLORS = {
 }
 
 
-def _temple_mark() -> Text:
-    """Return a fixed-grid Pantheon temple that stays aligned in terminals."""
-    lines = (
-        "/\\",
-        "/  \\",
-        "/____\\",
-        "___/______\\___",
-        "|==============|",
-        "|| |  |  |  | ||",
-        "|| |  |  |  | ||",
-        "__||_|__|__|__|_||__",
-    )
-    mark = Text()
-    for index, line in enumerate(lines):
-        mark.append(
-            line.center(20),
-            style=f"bold {ACCENT_COLOR if index < 4 else BRAND_COLOR}",
-        )
-        if index < len(lines) - 1:
+# Sanctum, the winged temple. Each pair of rows becomes one terminal line.
+# The README renderer uses the same grid so the wings and halo stay in sync.
+_SANCTUM = (
+    "..............gggggg..............",
+    "............gg......gg............",
+    "............gg......gg............",
+    "..............gggggg..............",
+    "..................................",
+    "................gg................",
+    "w.............ggyygg.............w",
+    "ww..........ggypddpygg..........ww",
+    "wwww......ggypdvggvdpygg......wwww",
+    ".swww....gypddvggggvddpyg....wwws.",
+    "..swww..gyppppppppppppppyg..wwws..",
+    "w..ssw.wwwwwwwwwwwwwwwwwwww.wss..w",
+    "www..s..vvvppppppppppppvvv..s..www",
+    ".wwwww..swwsddddddddddswws..wwwww.",
+    "..sswws..wvddggddddggddvw..swwss..",
+    "....sss..wvddggddddggddvw..sss....",
+    "...wwws..wvddggddddggddvw..swww...",
+    "....ss...wvddggddddggddvw...ss....",
+    ".........wvddddddddddddvw.........",
+    "........swwsddddddddddswws........",
+    ".......wwwwwwwwwwwwwwwwwwww.......",
+    "......vvvvvvvvvvvvvvvvvvvvvv......",
+    ".....pppppppppppppppppppppppp.....",
+    "..................................",
+)
+_SANCTUM_SMALL = (
+    ".......gggg.......",
+    "......g....g......",
+    ".......gggg.......",
+    "w.......gg.......w",
+    "www...ggppgg...www",
+    ".sww.wwwwwwww.wws.",
+    "wwss.wdgddgdw.ssww",
+    "..ww.wdgddgdw.ww..",
+    ".....wddddddw.....",
+    "....vvvvvvvvvv....",
+)
+_INK = {
+    "w": "#f5f4ff",
+    "s": "#c5d4ff",
+    "v": "#8f78ff",
+    "p": "#5246b7",
+    "d": "#1c1b42",
+    "g": "#ffcb56",
+    "y": "#fff5b0",
+}
+_WORDMARK = (
+    "█▀▀▀▄  ▄▀▀▀▄  █▄  █  ▀▀█▀▀  █   █  █▀▀▀▀  ▄▀▀▀▄  █▄  █",
+    "█▄▄▄▀  █▄▄▄█  █▀█▄█    █    █▀▀▀█  █▀▀    █   █  █▀█▄█",
+    "█      █   █  █  ▀█    █    █   █  █▄▄▄▄  ▀▄▄▄▀  █  ▀█",
+)
+
+
+def _sanctum_mark(
+    state: Literal["ready", "running", "done"] = "ready", *, compact: bool = False
+) -> Text:
+    """Render the temple in half blocks, preserving its face without ANSI colors."""
+    rows = list(_SANCTUM_SMALL if compact or state == "done" else _SANCTUM)
+    if state == "done":
+        # The footer uses the small mark with a check and two sparks.
+        rows[0:3] = [
+            "...g...gggg...g...",
+            "..gyg.g....g.gyg..",
+            "...g...gggg...g...",
+        ]
+        rows[6:9] = [
+            "wwss.wddddgdw.ssww",
+            "..ww.wdgdggdw.ww..",
+            ".....wddggddw.....",
+        ]
+    elif state == "running":
+        if compact:
+            rows[6:9] = [
+                "wwss.wdwddddw.ssww",
+                "..ww.wddwdddw.ww..",
+                ".....wdwdggdw.....",
+            ]
+        else:
+            prompt = ("dwwddddddd", "ddwwdddddd", "dddwwddddd", "ddwwdddddd", "dwwddggggd")
+            for y, face in enumerate(prompt, start=14):
+                rows[y] = rows[y][:12] + face + rows[y][22:]
+
+    monochrome = console.no_color or console.color_system is None
+    mark = Text(no_wrap=True)
+    for index in range(0, len(rows), 2):
+        if index:
             mark.append("\n")
+        top, bottom = rows[index : index + 2]
+        if monochrome:
+            top, bottom = top.replace("d", "."), bottom.replace("d", ".")
+        for upper, lower in zip(top, bottom, strict=True):
+            if upper == lower:
+                mark.append(" " if upper == "." else "█", style=_INK.get(upper))
+            elif upper == ".":
+                mark.append("▄", style=_INK[lower])
+            elif lower == "." or monochrome:
+                mark.append("▀" if lower == "." else "█", style=_INK[upper])
+            else:
+                mark.append("▀", style=f"{_INK[upper]} on {_INK[lower]}")
     return mark
 
 
@@ -88,58 +175,62 @@ def _brand_header(
     """Build the shared adaptive header used by human-facing CLI commands."""
     from pantheon import __version__
 
-    wide_hero = hero and console.width >= 96
-    side_by_side_hero = hero and console.width >= 68
-    heading = Text("" if hero else "🏛  ", style=f"bold {BRAND_COLOR}")
-    heading.append("PANTHEON", style=f"bold {BRAND_COLOR}")
-    heading.append(f"  {section.upper()}", style="bold")
+    wide = hero and console.width >= 96
+    heading = Text()
+    if not wide:
+        heading.append("PANTHEON  " if hero else "✦  PANTHEON  ", style=f"bold {BRAND_COLOR}")
+    heading.append(section.upper(), style="bold")
+    version = Text(f"v{__version__}", style=MUTED_COLOR)
 
     grid = Table.grid(expand=True)
     grid.add_column(ratio=1)
-    if wide_hero or not hero:
+    if not hero:
         grid.add_column(justify="right", no_wrap=True)
-        grid.add_row(heading, Text(f"v{__version__}", style=MUTED_COLOR))
+        grid.add_row(heading, version)
         grid.add_row(Text(subtitle), Text("HERMES · MULTI-AGENT", style=f"bold {ACCENT_COLOR}"))
         if metadata:
-            grid.add_row(Text("  •  ".join(metadata), style=MUTED_COLOR), Text(""))
-        if wide_hero:
-            grid.add_row(Text(""), Text(""))
-            grid.add_row(
-                Text("ROUTE  →  EXECUTE  →  SYNTHESIZE", style=f"bold {ACCENT_COLOR}"),
-                Text(""),
-            )
-            grid.add_row(
-                Text(" • ".join(name.upper() for name in register_default_roles()), style=MUTED_COLOR),
-                Text(""),
-            )
+            grid.add_row(Text("  •  ".join(metadata), style=MUTED_COLOR), "")
     else:
-        heading.append(f"  v{__version__}", style=MUTED_COLOR)
-        grid.add_row(heading)
+        if wide:
+            grid.add_row(Text("\n".join(_WORDMARK), no_wrap=True))
+            grid.add_row("")
+        grid.add_row(heading + "  " + version)
         grid.add_row(Text(subtitle))
         if metadata:
             grid.add_row(Text("  •  ".join(metadata), style=MUTED_COLOR))
-        grid.add_row(Text("HERMES · MULTI-AGENT", style=f"bold {ACCENT_COLOR}"))
-        grid.add_row(Text("ROUTE  →  EXECUTE  →  SYNTHESIZE", style=f"bold {ACCENT_COLOR}"))
+        if section == "COUNCIL":
+            grid.add_row(Text("ROUTE  →  EXECUTE  →  SYNTHESIZE", style=f"bold {ACCENT_COLOR}"))
+            if wide:
+                names = " • ".join(name.upper() for name in register_default_roles())
+                grid.add_row(Text(names, style="bright_black"))
 
-    content: object = grid
-    if side_by_side_hero:
-        hero_grid = Table.grid(expand=True, padding=(0, 2 if wide_hero else 1))
-        hero_grid.add_column(width=20)
-        hero_grid.add_column(ratio=1)
-        hero_grid.add_row(_temple_mark(), grid)
-        content = hero_grid
-    elif hero:
-        hero_stack = Table.grid(expand=True)
-        hero_stack.add_column(ratio=1)
-        hero_stack.add_row(Align.center(_temple_mark()))
-        hero_stack.add_row(grid)
-        content = hero_stack
+    content = grid
+    # The panel consumes four cells. Allow the wordmark to fit at exactly 96 columns.
+    left_inset = 1
+    if hero and console.width >= len(_SANCTUM_SMALL[0]) + 4:
+        compact = console.width < 74
+        icon = _sanctum_mark("running" if section == "COUNCIL" else "ready", compact=compact)
+        icon_width = len(_SANCTUM_SMALL[0] if compact else _SANCTUM[0])
+        gap = 3
+        if wide:
+            spare = console.width - 4 - icon_width - len(_WORDMARK[0])
+            gap = min(6, spare)
+            left_inset += min(5, spare - gap)
+        content = Table.grid(expand=True, padding=(0, gap))
+        if console.width >= 54:
+            content.add_column(width=icon_width, vertical="middle")
+            content.add_column(ratio=1, vertical="middle")
+            content.add_row(icon, grid)
+        else:
+            content.add_column(ratio=1)
+            content.add_row(Align.center(icon))
+            content.add_row(grid)
 
     return Panel(
         content,
         border_style=BRAND_COLOR,
-        box=box.ROUNDED,
-        padding=(0, 1),
+        box=box.SIMPLE if hero else box.ROUNDED,
+        padding=(0, 1, 0, left_inset),
     )
 
 
@@ -149,7 +240,12 @@ def _workspace_name() -> str:
 
 
 def _hermes_model(pantheon: Pantheon) -> str:
-    return str(getattr(pantheon.router, "hermes_model", None) or "not configured")
+    client = getattr(pantheon.router, "llm_client", None)
+    model = pantheon.router.hermes_model or getattr(client, "default_model", None)
+    if not model:
+        return "not configured"
+    label = model_label_from_preset(getattr(client, "provider_name", ""), model)
+    return f"{label} ({model})" if label != model else model
 
 
 def _duration_label(milliseconds: int | float) -> str:
@@ -302,6 +398,7 @@ def _version_callback(value: bool) -> None:
 
 @app.callback()
 def main(
+    ctx: typer.Context,
     workspace: Path | None = typer.Option(None, "--workspace", help="Project folder shared by CLI and Web."),
     version: bool | None = typer.Option(
         None,
@@ -311,13 +408,17 @@ def main(
         help="Show version and exit.",
     ),
 ) -> None:
-    """🏛️ Pantheon — multi-AI-role collaboration framework."""
+    """Pantheon — choose models with pantheon setup or view them with pantheon roles."""
     if workspace is not None:
         os.environ["PANTHEON_WORKSPACE"] = str(workspace.expanduser().resolve())
+    if ctx.invoked_subcommand is None:
+        if sys.stdin.isatty() and sys.stdout.isatty() and not DataPaths.for_workspace().saved_config():
+            setup(None)
+        else:
+            typer.echo(ctx.get_help())
 
 
 def _workspace_services():
-    from pantheon.core.paths import DataPaths
     from pantheon.core.services import WorkspaceServices
     return WorkspaceServices(DataPaths.for_workspace())
 
@@ -490,7 +591,6 @@ def tasks(stop: str | None = typer.Option(None, "--stop", help="Request cancella
           acknowledge_effects: bool = typer.Option(False, '--acknowledge-effects', help='Retry after reviewing unfinished external tool/scheduling actions.'),
           archive: str | None = typer.Option(None, '--archive', help='Print the full result archive for a task ID.')) -> None:
     """List shared task history or stop an executing task."""
-    from pantheon.core.paths import DataPaths
     from pantheon.core.tasks import TaskStore
     store = TaskStore(DataPaths.for_workspace().state / "tasks.sqlite")
     if sum(bool(value) for value in (stop, show, resume, archive)) > 1:
@@ -530,17 +630,15 @@ def tasks(stop: str | None = typer.Option(None, "--stop", help="Request cancella
 @app.command("paths")
 def paths() -> None:
     """Show effective data locations without displaying credentials."""
-    from pantheon.core.paths import DataPaths
     selected = DataPaths.for_workspace()
     console.print_json(data={"workspace": str(selected.workspace), "data": str(selected.state),
-                             "config": str(selected.config), "legacy": selected.legacy})
+                             "config": str(selected.saved_config() or selected.config), "legacy": selected.legacy})
 
 
 @app.command("backup")
 def backup(destination: Path, include_secrets: bool = typer.Option(False, "--include-secrets")) -> None:
     """Back up local data. Stop the Web service first; keep the archive private."""
     from pantheon.core.backup import export_backup
-    from pantheon.core.paths import DataPaths
     try:
         export_backup(DataPaths.for_workspace(), destination, include_secrets=include_secrets)
     except (ValueError, RuntimeError) as exc:
@@ -553,7 +651,6 @@ def backup(destination: Path, include_secrets: bool = typer.Option(False, "--inc
 def restore(source: Path) -> None:
     """Restore a trusted backup with a saved copy of overwritten files."""
     from pantheon.core.backup import restore_backup
-    from pantheon.core.paths import DataPaths
     try:
         previous = restore_backup(DataPaths.for_workspace(), source)
     except (ValueError, RuntimeError) as exc:
@@ -581,7 +678,6 @@ def chat(session: str | None = typer.Option(None, '--session', help='Explicit sa
     """Continue an explicit terminal conversation. /exit, /clear, /mode, /help."""
     from pantheon.core.cli_sessions import CliSessions
     from pantheon.core.context import bounded_history
-    from pantheon.core.paths import DataPaths
     store = CliSessions(DataPaths.for_workspace().state)
     if list_sessions:
         console.print_json(data={'sessions':store.list()})
@@ -716,7 +812,7 @@ def ask(
             _brand_header(
                 "COUNCIL",
                 "Hermes routes the task; specialist agents execute",
-                [f"model {_hermes_model(p)}", f"cwd {_workspace_name()}"],
+                [f"Hermes {_hermes_model(p)}", f"cwd {_workspace_name()}"],
                 hero=True,
             )
         )
@@ -796,7 +892,14 @@ def ask(
                       style="bold green" if payload["success"] else "bold red")
     completion.append(f"  •  {succeeded}/{len(steps)} steps", style=MUTED_COLOR)
     completion.append(f"  •  {_duration_label(elapsed_ms)}", style=MUTED_COLOR)
-    console.print(Panel(completion, border_style="grey37", box=box.MINIMAL, padding=(0, 1)))
+    if payload["success"] and console.width >= 54:
+        footer = Table.grid(padding=(0, 3))
+        footer.add_column(width=len(_SANCTUM_SMALL[0]))
+        footer.add_column(vertical="middle")
+        footer.add_row(_sanctum_mark("done"), completion)
+        console.print(footer)
+    else:
+        console.print(Panel(completion, border_style="grey37", box=box.MINIMAL, padding=(0, 1)))
     if exit_code:
         raise typer.Exit(exit_code)
 
@@ -913,66 +1016,118 @@ def delivery_checks(
         raise typer.Exit(1) from error
 
 
+def _chat_status(p: Pantheon, provider: str, model: str, client: Any) -> str:
+    if not p.config.get("llm_providers", {}).get(provider, {}).get("enabled", True):
+        return "disabled"
+    if client is None or not model:
+        return "not set"
+    if getattr(client, "provider_name", provider) != provider:
+        return "fallback"
+    key = getattr(client, "api_key", "") or ""
+    if not key and provider != "ollama":
+        return "missing key"
+    endpoint = getattr(client, "base_url", "") or ""
+    return p.services.readiness.health(provider, model, endpoint, key)["state"]
+
+
 @app.command("roles")
 def list_roles(
     config: str | None = typer.Option(None, "--config", "-c"),
 ) -> None:
-    """List all enabled roles."""
+    """View saved models and local check results. Use pantheon setup to edit."""
+    paths = DataPaths.for_workspace()
+    source = Path(config) if config else paths.saved_config()
+    if source is None:
+        typer.echo("No saved models. Run pantheon setup to choose your chat models.")
+        typer.echo("For Iris, run pantheon setup iris.")
+        return
     try:
-        p = Pantheon(config_path=config)
+        p = Pantheon(config_path=str(source))
     except FileNotFoundError as e:
-        console.print(f"[red]✗[/red] {e}")
-        raise typer.Exit(code=1)
+        console.print(Text(str(e), style="red"))
+        raise typer.Exit(code=1) from e
 
     role_names = p.list_roles()
-    console.print()
+    scope = "shared" if source == paths.root / "config/pantheon.yaml" else "workspace"
+    if config or os.environ.get("PANTHEON_CONFIG"):
+        scope = "custom"
     console.print(
         _brand_header(
             "ROSTER",
-            "Specialist agents available to Hermes",
-            [f"{len(role_names)} agents", f"model {_hermes_model(p)}", f"cwd {_workspace_name()}"],
+            f"Hermes and {len(role_names)} specialists",
+            [f"{scope} config", f"cwd {_workspace_name()}"],
+            hero=True,
         )
     )
-
+    compact = console.width < 80
+    stacked = console.width < 58
     table = Table(
         box=box.SIMPLE_HEAVY,
-        border_style="grey37",
+        border_style="grey50",
         header_style="bold",
         expand=True,
         padding=(0, 1),
     )
-    table.add_column("ROLE", width=16, no_wrap=True)
-    table.add_column("RUNTIME", ratio=2)
-    table.add_column("SPECIALTY", ratio=3)
-    table.add_column("STATUS", width=8, justify="right")
+    table.add_column("ROLE", width=12, no_wrap=True)
+    if compact:
+        table.add_column("MODEL / API ID", ratio=1, overflow="fold")
+    else:
+        table.add_column("MODEL / API ID", width=max(22, min(40, console.width // 4)), overflow="fold")
+    if not compact:
+        table.add_column("SPECIALTY", ratio=3)
+    if not stacked:
+        table.add_column("STATUS", width=11, justify="right")
 
-    for name in role_names:
-        role = p.get_role(name)
-        model = str(getattr(role, "model", "?") or "none")
-        role_config = getattr(role, "config", {}) or {}
-        provider = str(role_config.get("provider") or "none")
-        desc = str(role_config.get("description") or getattr(role, "description", ""))
-        if name == 'iris':
-            settings = p.services.media.settings()
-            model, provider = settings['image_model'], settings['image_provider']
+    def add_role(name: str, provider: str, model: str, label: str, desc: str, state: str) -> None:
         accent = ROLE_COLORS.get(name, BRAND_COLOR)
         role_label = Text("● ", style=accent)
         role_label.append(name.title(), style=f"bold {accent}")
-        runtime = Text(model, style=BRAND_COLOR if model != "none" else MUTED_COLOR)
-        if provider != "none":
-            runtime.append(f"\n{provider}", style=MUTED_COLOR)
-        table.add_row(
-            role_label,
-            runtime,
-            Text(desc),
-            Text("enabled", style="green"),
-        )
+        if provider:
+            role_label.append(f"\n  {provider}", style=MUTED_COLOR)
+        runtime = Text(label.split(" (", 1)[0] if label != model else label, style="bold" if model else MUTED_COLOR)
+        if model and label != model:
+            runtime.append(f"\n{model}", style=MUTED_COLOR)
+        status = Text(state, style={"verified": "green", "local": "cyan", "failed": "red",
+                                    "untested": MUTED_COLOR}.get(state, "yellow"))
+        cells = [role_label, runtime]
+        if not compact:
+            cells.append(Text(desc))
+        if stacked:
+            runtime.append("\n").append(status)
+        else:
+            cells.append(status)
+        table.add_row(*cells)
+
+    hermes = p.config.get("pantheon", {}).get("hermes", {})
+    provider = hermes.get("provider", "anthropic")
+    client = p.router.llm_client
+    model = p.router.hermes_model or getattr(client, "default_model", "")
+    add_role("hermes", provider, model, model_label_from_preset(provider, model) or "Not set",
+             "Plans tasks, routes work and combines results",
+             _chat_status(p, provider, model, client))
+    for name in role_names:
+        role = p.get_role(name)
+        desc = role.config.get("description") or role.description
+        if name == "chronos":
+            add_role(name, "", "", "No model required", desc, "local")
+        elif name == "iris":
+            media = p.services.media.status()
+            provider = media["settings"]["image_provider"]
+            model = media["settings"]["image_model"]
+            label = media["image_choices"][provider].get(model, model)
+            state = media["health"]["image"]["state"]
+            add_role(name, provider, model, label, desc, "missing key" if state == "missing" else state)
+        else:
+            provider = role.config.get("provider", role.default_provider) or "openai"
+            model = role.model
+            add_role(name, provider, model, model_label_from_preset(provider, model), desc,
+                     _chat_status(p, provider, model, role.llm_client))
     console.print(table)
-    hint = Text("Use ", style=MUTED_COLOR)
-    hint.append("pantheon ask --role <name>", style=f"bold {ACCENT_COLOR}")
-    hint.append(" to address one specialist directly.", style=MUTED_COLOR)
-    console.print(hint)
-    console.print()
+    if config:
+        console.print(Text(f"Viewing {source} · setup uses the active configuration", style=MUTED_COLOR))
+    console.print(Text.assemble(("pantheon setup", "bold cyan"), "  Chat models    ",
+                               ("pantheon setup iris", "bold cyan"), "  Image model"))
+    console.print(Text.assemble(("pantheon ask --role <name>", "bold cyan"), "  Ask a specialist"))
 
 
 @app.command("skills")

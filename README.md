@@ -385,9 +385,19 @@ Completed checkpoints are reused. An unfinished external operation needs review 
 
 ### CLI
 
-![Pantheon Council CLI](docs/images/pantheon-cli.svg)
+![Pantheon CLI with the winged temple and the five specialists available to Hermes](docs/images/pantheon-cli.svg)
 
-<p align="center"><sub>Run <code>pantheon roles</code> to see the five specialists available to Hermes. Iris shows the image model saved in Media.</sub></p>
+When no configuration is saved, running `pantheon` in an interactive terminal opens the model wizard. Use `pantheon setup` to revisit it. The wizard shows the configuration path and asks before saving. Changes to shared defaults affect other workspaces using that file. New API keys are stored in the local `.env` file shown by the wizard.
+
+| Command | Purpose |
+| --- | --- |
+| `pantheon setup` | Choose one model for all four chat roles or change a single role |
+| `pantheon setup athena` | Change Athena alone |
+| `pantheon setup iris` | Choose the image model for this workspace |
+| `pantheon roles` | View model names, API IDs and local check results |
+| `pantheon paths` | Find the active configuration file |
+
+Setup and listing make no model requests. `untested` means this workspace has no matching check on record. `missing key` means the provider needs a key. Chronos runs locally.
 
 ```bash
 # Let Hermes choose the route
