@@ -27,10 +27,6 @@
 
 </div>
 
-![Pantheon 模型配置示意](docs/images/pantheon-cli.svg)
-
-*这是配置示意图，并非实时截图。模型可用性取决于版本和提供商；图中的 API 调用尚未测试。*
-
 ![Pantheon Web UI 的月光神殿与 Iris 绘图入口](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">晨光浅色</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">月光暗色</a> · <a href="docs/web-appearance.md">更多截图与验证说明</a></p>
@@ -389,6 +385,8 @@ pantheon tasks --archive TASK_ID > result.json
 ### CLI
 
 ![Pantheon 命令行的飞翼神殿图标，以及 Hermes 可调度的五位专家和各自的模型](docs/images/pantheon-cli.svg)
+
+*这是配置示意图，并非实时截图。模型可用性取决于版本和提供商；图中的 API 调用尚未测试。*
 
 首次在交互终端运行 `pantheon` 时，如果没有已保存的配置，会进入模型向导。已有配置时，运行 `pantheon setup` 可重新选择。向导先显示配置文件路径，保存前会请你确认。共享配置会影响使用它的其他工作区。新增的 API 密钥保存在向导显示的本机 `.env` 文件中。
 
