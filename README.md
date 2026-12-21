@@ -27,10 +27,6 @@
 
 </div>
 
-![Pantheon model selection](docs/images/pantheon-cli.svg)
-
-*Illustrative configuration, not a live capture. Model availability varies by version and provider; the API calls shown have not been tested.*
-
 ![Pantheon Web UI with Iris in the specialist picker](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">Morning light theme</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">Moonlit dark theme</a> · <a href="docs/web-appearance.md">More views and verification</a></p>
@@ -390,6 +386,8 @@ Completed checkpoints are reused. An unfinished external operation needs review 
 ### CLI
 
 ![Pantheon CLI with the winged temple and the five specialists available to Hermes](docs/images/pantheon-cli.svg)
+
+*Illustrative configuration, not a live capture. Model availability varies by version and provider; the API calls shown have not been tested.*
 
 When no configuration is saved, running `pantheon` in an interactive terminal opens the model wizard. Use `pantheon setup` to revisit it. The wizard shows the configuration path and asks before saving. Changes to shared defaults affect other workspaces using that file. New API keys are stored in the local `.env` file shown by the wizard.
 
