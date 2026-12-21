@@ -27,6 +27,10 @@
 
 </div>
 
+![Pantheon 模型配置示意](docs/images/pantheon-cli.svg)
+
+*这是配置示意图，并非实时截图。模型可用性取决于版本和提供商；图中的 API 调用尚未测试。*
+
 ![Pantheon Web UI 的月光神殿与 Iris 绘图入口](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">晨光浅色</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">月光暗色</a> · <a href="docs/web-appearance.md">更多截图与验证说明</a></p>
