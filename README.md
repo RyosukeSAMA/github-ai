@@ -27,6 +27,10 @@
 
 </div>
 
+![Pantheon model selection](docs/images/pantheon-cli.svg)
+
+*Illustrative configuration, not a live capture. Model availability varies by version and provider; the API calls shown have not been tested.*
+
 ![Pantheon Web UI with Iris in the specialist picker](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">Morning light theme</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">Moonlit dark theme</a> · <a href="docs/web-appearance.md">More views and verification</a></p>
