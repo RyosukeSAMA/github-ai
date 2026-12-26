@@ -2,14 +2,23 @@
 
 All notable changes to Pantheon are documented in this file.
 
-## Unreleased — Iris and Gemini (Desktop beta.26, Web and CLI)
+## Web and CLI · Unreleased on main
+
+- Add the [CLI model wizard](docs/cli.md). Use `pantheon setup` to choose chat models, `pantheon setup iris` for the workspace image model and `pantheon roles` to inspect assignments and local check results.
+- Separate the English and Chinese guides for [Desktop](docs/desktop.md), [Web](docs/web.md) and [CLI](docs/cli.md). The one-line installer still targets [stable v0.4.0](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.4.0).
+
+## [Desktop v0.5.0-beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26)
+
+The Desktop preview includes the features below. Corresponding standalone Web and CLI changes remain on main until a new stable release.
+
+### Iris and Gemini
 
 - Add [Iris](docs/roles/iris.md) as the sixth member of the council. Render one image from a brief with a separately configured Gemini or OpenAI image model. Keep the four chat assignments and local scheduler independent.
 - Add Gemini connections, chat model selection and image/PDF analysis. Show results next to the role or media capability tested. Keep saved model IDs when switching providers.
 - Save image generation, file analysis and audio transcription separately. Show confirmation before paid media checks. Add `pantheon media status`, `setup` and `test` while preserving existing JSON commands.
 - Refresh the English and Chinese guides, six role posters, desktop and browser screenshots, and CLI roster.
 
-## Unreleased — Checked website delivery (Desktop beta.22, Web and CLI)
+### Checked website delivery (since Desktop beta.22)
 
 - Add versioned user-reviewed website criteria and inject the accepted snapshot into task planning/execution. Preserve existing positional Task arguments and keep running tasks on their original criteria.
 - Run actual desktop/mobile browser checks against bounded approved file snapshots, with screenshots, interaction outcomes, overflow and uncaught page-error observations. Keep missing browsers and blocked dependencies unverified.
@@ -17,20 +26,20 @@ All notable changes to Pantheon are documented in this file.
 - Separate execution, current automated verification and user acceptance. Invalidate prior acceptance when files/criteria change. Add reviewed, revision-checked project handoff and CLI summaries/full report access.
 - Preserve Web drafts/attachments through both preflight and server-side criteria conflicts, show a checking state, and retain edited criteria on concurrent-save conflicts.
 
-## Unreleased — Project continuity (Desktop beta.21 and Web)
+### Project continuity (since Desktop beta.21)
 
 - Add revisioned project goals, candidate/confirmed/superseded decisions, current outputs, todos and explicitly unverified check notes. New dispatches share a bounded current-state snapshot across planning and role execution; ordinary memory and prior model summaries are not promoted to confirmed decisions.
 - Add a shared Project overview in Desktop and Web, editable provenance, correction/deletion and conflict-retaining edits. Explicit reviewed/file saves register actual output references without turning hash matches into passed tests.
 - Prepare a new continuation conversation while retaining the previous draft. Validate the reviewed project identity, revision and file observations again before dispatch; stale drafts remain unsent for review. Track only public, bounded, explicitly registered files.
 - Keep both Desktop floral themes and Web fresco artwork. Require core API revision 3 for the new Desktop client and add packaged cross-client continuity acceptance with fixture models.
 
-## Unreleased — Web workspace
+## Web workspace · Unreleased on main
 
 - Add locally bundled morning and moonlit fresco-style temple backgrounds, showing a complete pediment, colonnade and broad steps above the foreground courtyard. Keep artwork centered in narrow panels, fade it during conversations and honor reduced-motion preferences.
 - Keep the composer at the viewport bottom with explicit grid areas for the header, update banner, scrolling conversation and input. Contain narrow toolbars so Send remains reachable. Use a lighter welcome group while retaining role controls and draft-only examples.
 - Replace the old English and Chinese README screenshot with the current Web UI, link both themes and document artwork provenance and browser verification.
 
-## Unreleased — Desktop beta
+## Desktop beta history
 
 - Run full native, provider UI and toolbar UI checks against packaged apps on all CI platforms. Add bounded per-suite budgets, stage timings and aggregate failure reporting; upload every suite's evidence even on failure.
 

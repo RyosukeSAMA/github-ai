@@ -1,26 +1,14 @@
-# Pantheon Beginner Setup Guide
+# Pantheon Web and CLI · Installation and maintenance
 
-**English** | [简体中文](setup.zh-CN.md)
+[简体中文](setup.zh-CN.md) · [Home](../README.md) · [Desktop](desktop.md) · [Web](web.md) · [CLI](cli.md)
 
-> The one-line installer uses the stable release. For Iris and Gemini, [install this version from source](../README.md#source-install).
+For the packaged app, follow [Desktop](desktop.md). For Web or CLI, prepare your system, then choose **one** installation below.
 
-This guide starts with a computer that does not yet have Python, Git, or Pantheon. Follow one operating-system path from top to bottom. Do not skip ahead when a version check fails.
+[Stable](#install) · [Source](#source-install) · [Paths](#paths) · [Backup](#backup) · [Update](#update) · [Troubleshooting](#troubleshooting)
 
-You are finished when all four statements are true:
+## Choose one model provider
 
-- `pantheon --version` prints a version.
-- <http://127.0.0.1:8000/> opens in your browser.
-- **Settings → Setup → Test API** succeeds for one provider.
-- A New Chat returns a model response and Activity shows the task as complete.
-
-## 1. Choose how Pantheon will run models
-
-Pantheon itself is free and runs on your computer. Model execution needs one of these:
-
-| Choice | What you need | Best for |
-|---|---|---|
-| Cloud provider | An API key from OpenAI, Anthropic, DeepSeek, or Gemini | Easiest first installation |
-| Local Ollama | Ollama plus enough memory and disk for the selected model | Users who want local inference |
+For chat, use OpenAI, Anthropic, DeepSeek or [local Ollama](#ollama). Gemini requires main. One provider can serve all four chat roles. Keep API keys out of chat, screenshots and Git. A cloud test or task may cost money.
 
 An account or chat subscription is not necessarily an API account. In particular, a ChatGPT subscription does not include OpenAI API credits. Create and fund an API account in the official console of the provider you choose.
 
@@ -34,11 +22,7 @@ If you do not have an API key yet, use the provider's own instructions:
 | Gemini | [Google AI Studio API keys](https://aistudio.google.com/apikey) |
 | Ollama | [Official download](https://ollama.com/download) (no cloud API key needed for a local model) |
 
-Create a regular project or personal API key, copy it once, and paste it into Pantheon's **Settings → Setup** page in step 6. Provider billing and available models depend on that account.
-
-Start with one provider. Pantheon can assign different providers to different agents later.
-
-## 2. Check that your computer is supported
+## Prepare the system
 
 | System | Supported path | Python |
 |---|---|---|
@@ -48,27 +32,6 @@ Start with one provider. Pantheon can assign different providers to different ag
 | Windows + WSL2 | Optional Ubuntu environment | 3.10–3.12 |
 
 Pantheon CI tests Python 3.10, 3.11, and 3.12 on Ubuntu. Python 3.13 and newer may work, but are not yet part of the tested support range.
-
-After preparing the prerequisites below, install with one command.
-
-**macOS / Ubuntu:**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.sh | bash
-```
-
-**Native Windows 11 PowerShell:**
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.ps1 | iex"
-```
-
-Open a new terminal after installation, run `pantheon web`, and continue at section 6. Windows needs neither WSL nor a virtual environment activation script. The default checkout is `%LOCALAPPDATA%\Pantheon\app` on Windows and `~/github-ai` on macOS/Ubuntu. The installer selects the latest stable release, prepares and verifies a separate permanent environment, then promotes the checkout and `.venv` entry point. It adds a launcher to the current user's PATH.
-
-
-## 3. Prepare the operating system
-
-Use only the section for your computer.
 
 ### macOS 13 or newer
 
@@ -135,7 +98,7 @@ git --version
 py -3.12 --version
 ```
 
-Run the PowerShell installer in section 2, open a new window, and run `pantheon --version` and `pantheon web`. Continue at section 6. No `source .venv/bin/activate` is needed. If WinGet is missing, use [Git for Windows](https://git-scm.com/install/windows) and [Python for Windows](https://www.python.org/downloads/windows/), enabling the Python launcher.
+If WinGet is missing, use [Git for Windows](https://git-scm.com/install/windows) and [Python for Windows](https://www.python.org/downloads/windows/) with the launcher enabled.
 
 ### Windows with WSL2 (optional)
 
@@ -163,142 +126,68 @@ Keep the project in the Linux home folder, such as `/home/your-name/github-ai`. 
 
 If PowerShell says `Ubuntu-24.04` is unavailable, run `wsl --list --online` and choose a listed Ubuntu 22.04 or 24.04 distribution. See [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install) for Windows-specific errors.
 
-## 4. Download and install Pantheon
+<a id="install"></a>
 
-This manual source path applies to macOS, Ubuntu and WSL. One-line installer users have already installed dependencies and can continue at section 5.
+## Option A · Stable Web and CLI
 
-1. Go to your home folder and download the repository:
+The scripts are hosted on main and select the latest stable release (v0.4.0 when checked). Review the [shell](../scripts/install.sh) or [PowerShell](../scripts/install.ps1) script before running it.
 
-   ```bash
-   cd ~
-   git clone https://github.com/RyosukeSAMA/github-ai.git
-   cd github-ai
-   ```
-
-2. Create an isolated Python environment.
-
-   On macOS:
-
-   ```bash
-   python3.12 -m venv .venv
-   ```
-
-   On Ubuntu or WSL:
-
-   ```bash
-   python3 -m venv .venv
-   ```
-
-   Then activate the environment:
-
-   ```bash
-   source .venv/bin/activate
-   ```
-
-   Your prompt should now begin with `(.venv)`. This keeps Pantheon's packages separate from the rest of the computer.
-
-3. Install Pantheon:
-
-   ```bash
-   python -m pip install --upgrade pip
-   python -m pip install -e .
-   pantheon --version
-   ```
-
-Expected result:
-
-```text
-pantheon 0.4.0
-```
-
-A newer version number is also valid. Do not use `sudo pip install`.
-
-## 5. Start the Web UI
-
-One-line installer users can open a new terminal; manual source users should keep `(.venv)` active. Run:
+**macOS / Ubuntu**
 
 ```bash
-pantheon web
+curl -fsSL https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.sh | bash
 ```
 
-A successful launch includes a line similar to:
+**Native Windows 11 PowerShell**
 
-```text
-Uvicorn running on http://127.0.0.1:8000
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.ps1 | iex"
 ```
 
-Keep this terminal window open. Open <http://127.0.0.1:8000/> in a current version of Chrome, Edge, Firefox, or Safari.
+Open a **new terminal** in the project folder. Native Windows users stay in PowerShell. Use Ubuntu only for a WSL installation. No activation is needed. Run `pantheon --version` and `pantheon paths`. Continue to [Web](web.md) or [CLI](cli.md).
 
-`127.0.0.1` means only this computer can reach Pantheon. Do not change the host to `0.0.0.0` during initial setup.
+<a id="source-install"></a>
 
-## 6. Configure a provider and assign role models
+## Option B · Install main for the terminal wizard, Iris and Gemini
 
-1. Open **Settings → Setup**. Select DeepSeek, OpenAI, Anthropic, Gemini, or a locally running Ollama.
-2. Enter that provider's key and keep the official Base URL. Choose a model for the connection test.
-3. Click **Test API**. This sends one short request and may incur a charge. **API connected** confirms that exact key, endpoint and model combination.
-4. Choose private `.env` or available **System credential storage**, then **Save provider connection**. This does not change any role's model or make another API call.
-5. Open **Models → New chat defaults**. Under **Use one model for all chat roles**, select the same provider and model, then **Apply to all chat roles → Save new chat defaults**.
-6. Create **New Chat**. All four chat roles can share this connection. Set up [Iris](roles/iris.md) separately under **Settings → Media** for image generation. Chronos schedules jobs locally.
+Keep this checkout separate from the managed installation. Both can share user defaults. Back up existing settings before changing them.
 
-Multiple providers are optional. Add each provider independently in Setup, then assign providers/models per role in Models. **Current chat only** saves choices automatically for that conversation. **New chat defaults** requires an explicit save and affects future chats; existing chats retain their assignments. Role skills are independent of the chosen provider. Costs depend on prices, tokens and calls, not simply the number of connected providers. Review usage and budgets in Info.
-
-For each chat role, use **Test this role** to verify the role's selected model. Testing one model does not establish access to all models at that provider. Evidence expires after 24 hours. Catalog visibility is separate from API verification. Check setup validates local configuration only.
-
-Setup shows the actual config and credential paths. Existing source installations keep local `.env` and `config/pantheon.yaml`; new workspaces default to user application data. System credential storage uses a supported OS keyring; `pantheon credentials --migrate` explicitly migrates saved API keys and channel tokens, verifies them, then removes dotenv values. Do not paste secrets into issues, screenshots, or chat messages.
-
-If the test fails, do not save yet. Use the matching troubleshooting entry below.
-
-## 7. Complete the first task
-
-1. Select **New Chat**.
-2. Leave **Auto** selected.
-3. Send:
-
-   ```text
-   Write a Python hello world example and explain how to run it.
-   ```
-
-The installation is working when:
-
-- a model answer appears;
-- Activity shows Hermes and the selected agent;
-- the run reaches a completed state without an API error.
-
-Press `Control-C` in the terminal to stop Pantheon.
-
-## 8. Start Pantheon on another day
-
-Open Terminal (or Ubuntu on Windows) and run:
+**macOS / Ubuntu / WSL** — In the block below, Ubuntu and WSL users substitute `python3` for `python3.12` when using the supported system Python.
 
 ```bash
-cd ~/github-ai
+cd "$HOME"
+git clone --branch main https://github.com/RyosukeSAMA/github-ai.git github-ai-main
+cd github-ai-main
+python3.12 -m venv .venv
 source .venv/bin/activate
-pantheon web
+python -m pip install -e .
+pantheon setup --help
 ```
 
-Then open <http://127.0.0.1:8000/>. If you cloned the repository somewhere else, use that path after `cd`.
+In a new terminal, run `source "$HOME/github-ai-main/.venv/bin/activate"`, then change to the target project directory.
 
-## 9. Optional: start automatically after login
+**Windows 11 · PowerShell**
 
-First complete one successful manual launch. Then macOS and native Linux users can run:
-
-```bash
-pantheon service install
-pantheon service status
+```powershell
+Set-Location $HOME
+git clone --branch main https://github.com/RyosukeSAMA/github-ai.git github-ai-main
+Set-Location github-ai-main
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\pantheon.exe setup --help
 ```
 
-Maintenance commands:
+In the target project, replace the leading `pantheon` in subsequent commands with `& "$HOME\github-ai-main\.venv\Scripts\pantheon.exe"`. No activation script is required. For example, check the workspace from any project with this command.
 
-```bash
-pantheon service restart
-pantheon service logs
-pantheon service stop
-pantheon service uninstall
+```powershell
+& "$HOME\github-ai-main\.venv\Scripts\pantheon.exe" paths
 ```
 
-The service uses your selected workspace and installation. macOS uses a LaunchAgent, Linux uses user systemd, and Windows uses a current-user Startup shortcut and windowless runner, without administrator rights. Windows jobs run after login; WSL needs systemd for background service management. Stop a manually running Web instance before installing the service.
+Now open the [Web guide](web.md) or [CLI guide](cli.md). For an explicit workspace, put `--workspace` before the command, for example `pantheon --workspace . web`. Both builds can report `0.4.0`. Use `pantheon setup --help` to check for the wizard.
 
-## 10. Optional: use Ollama without a cloud API key
+<a id="ollama"></a>
+
+## Use a local model
 
 1. [Install Ollama](https://ollama.com/download) and start it. On WSL, install the Linux version inside the same Ubuntu environment where Pantheon runs.
 2. Download a model:
@@ -308,84 +197,67 @@ The service uses your selected workspace and installation. macOS uses a LaunchAg
    ollama list
    ```
 
-3. Start Pantheon and open **Settings → Setup**.
-4. Select **Ollama** and keep `http://localhost:11434` as the Base URL.
-5. Select or enter the model ID shown by `ollama list`.
-6. Run **Test API → Save provider connection**. In **Models → New chat defaults**, select Ollama and the downloaded model, then **Apply to all chat roles → Save new chat defaults**. Create a new chat to use it.
+3. In **Settings → Setup**, select **Ollama**, keep `http://localhost:11434` for a local server, and enter the ID shown by `ollama list`. Follow [model assignment](web.md#models). On main you can also run `pantheon setup` and choose Ollama.
 
-Ollama model downloads can be several gigabytes. Performance depends on the model and computer hardware.
+## Optional Web startup service
 
-## 11. Update Pantheon
-
-Wait for active tasks to finish and stop a manually running Web instance, then run:
-
-```text
-pantheon update
-pantheon update --rollback
-```
-
-Use the second command only when restoring the previous installation. Updates prepare and verify a new environment, create an offline data backup, and then promote code. A background service belonging to this installation is paused and restarted. If startup or health verification fails, the previous code and environment are restored. Active tasks and uncommitted source changes block promotion. Config and current workspace data are preserved. Rollback switches program versions; it does not silently revert data formats. Use the offline backup if downgrading across incompatible formats.
-
-Older versions without `update` can use this on macOS/Ubuntu:
+After a successful manual launch, stop it with **Ctrl+C**. From the same workspace and environment, run the following on macOS, Linux or Windows.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.sh | PANTHEON_UPDATE=1 bash
+pantheon service install
+pantheon service status
 ```
 
-On Windows set `$env:PANTHEON_UPDATE='1'` before running the native installer. Development source checkouts can continue to use `git pull --ff-only` and `python -m pip install -e .`; do not apply release updates to uncommitted development work.
+The service uses your selected workspace and installation. macOS uses a LaunchAgent, Linux uses user systemd, and Windows uses a current-user Startup shortcut and windowless runner, without administrator rights. Windows jobs run after login; WSL needs systemd for background service management. Stop a manually running Web instance before installing the service.
 
-The Web UI checks published GitHub Releases about every six hours and displays an upgrade banner. Settings → Info includes Check now, a Release link and the update command. Merged code without a Release does not trigger an alert; the page never installs a version automatically.
+Inspect with `pantheon service logs`. Use `pantheon service stop` before maintenance, `pantheon service restart` afterwards, or `pantheon service uninstall` to remove automatic startup.
 
-`pantheon doctor` shows real workspace, state, config and credential paths. `pantheon backup /path/to/backup.zip` exports an offline workspace backup after stopping the service and waiting for CLI tasks. `pantheon restore /path/to/backup.zip` restores it and retains a rollback copy. System keyring secrets are not in ordinary backups; configure credentials again on another computer. Info's Export backup/Import backup controls export conversation JSON, not the entire workspace.
+<a id="paths"></a>
 
-Info's API usage shows provider-reported tokens. Budgets limit task and rolling 24-hour attempts and output tokens; 0 disables a limit. Optional model rates enable local cost estimates; unpriced calls have unknown cost. CLI uses `pantheon budgets` and SDK uses `p.services.budget`. Estimates are not provider invoices.
+## Find data before making changes
 
-## 12. Troubleshooting
+Run `pantheon paths` from the same project and environment. Check `workspace` (project), `data` (workspace state), `config` (configuration path) and `legacy` (project-local state mode). For the credential path, check **Settings → Setup**. It is absent from this command's output.
 
-### `python3: command not found`
+| System | Default user data root |
+| --- | --- |
+| macOS | `~/Library/Application Support/Pantheon` |
+| Windows | `%LOCALAPPDATA%\Pantheon` |
+| Linux / WSL | `$XDG_DATA_HOME/pantheon` or `~/.local/share/pantheon` |
 
-Return to the operating-system preparation section. Install Python, close the terminal, and reopen it. On macOS check `python3.12 --version`; on Ubuntu or WSL check `python3 --version`.
+- Under this root, `workspaces/<id>` separates state by project path. Moving a folder can change its ID. Defaults in `config/pantheon.yaml` and `.env` can be shared. Existing project copies take precedence independently.
+- A project with `.pantheon/` or `PANTHEON_STATE_MODE=workspace` uses project-local state and local configuration by default. Check overrides `PANTHEON_WORKSPACE`, `PANTHEON_DATA_DIR` and `PANTHEON_CONFIG`. Avoid creating empty legacy directories to look for data.
 
-### Python is older than 3.10
+<a id="backup"></a>
 
-Do not continue with that interpreter. On macOS, run `brew install python@3.12`. On Ubuntu, use Ubuntu 22.04/24.04 or install a supported Python before creating `.venv`.
+## Back up and restore
 
-### `No module named venv` or virtual-environment creation fails on Ubuntu
+Finish tasks, stop Web and its startup service, and close any app using the workspace. Check `pantheon paths`. Choose a new filename in a private folder outside the data directory and project. Replace the example path below before running.
 
-```bash
-sudo apt update
-sudo apt install -y python3-venv
-python3 -m venv .venv
+```sh
+pantheon backup "../private/pantheon-before-update.zip"
 ```
 
-### `source: no such file or directory: .venv/bin/activate`
+The ZIP may contain conversations, memory and media. Keep it private. The default excludes model YAML, `.env`, `mcp_servers.json` and `plugins.json`. Add `--include-secrets` only for a protected copy that also includes those files when present. Back up project files separately. Neither mode exports OS keyring secrets. Be ready to reconnect providers.
 
-Make sure you are inside the repository. On macOS, recreate the environment with:
+**Only for recovery** — Back up the current state first. Verify the target workspace and use a trusted archive with `pantheon restore "../private/pantheon-before-update.zip"`. Restore merges files and keeps copies of overwritten files. Check settings, paused schedules and callbacks before re-enabling anything.
 
-```bash
-cd ~/github-ai
-python3.12 -m venv .venv
-source .venv/bin/activate
-```
+<a id="update"></a>
 
-On Ubuntu or WSL, use:
+## Update the installation you use
 
-```bash
-cd ~/github-ai
-python3 -m venv .venv
-source .venv/bin/activate
-```
+- **Managed stable** — After backup, run `pantheon update`. Check `pantheon --version` and `pantheon paths`. Only if you need the previous managed version, run `pantheon update --rollback`. This changes program files. Data restoration is separate.
+- **Source main** — Save local changes, return to `github-ai-main` and run `git pull --ff-only`. If successful, reinstall with `.venv/bin/python -m pip install -e .` on macOS/Linux or `.\.venv\Scripts\python.exe -m pip install -e .` on Windows. Return to your project and restart.
+- **Desktop** — Use [Service & updates](desktop.md).
 
-### `pantheon: command not found`
+<a id="troubleshooting"></a>
 
-Activate the environment and install the package again:
+## Troubleshooting
 
-```bash
-cd ~/github-ai
-source .venv/bin/activate
-python -m pip install -e .
-pantheon --version
-```
+### Command missing or wrong version
+
+- **Stable** — Reopen the terminal. Check `~/.local/bin/pantheon` on macOS/Linux or `%LOCALAPPDATA%\Pantheon\bin\pantheon.cmd` on native Windows. Confirm that the containing folder is on PATH.
+- **Source** — Follow the [source steps](#source-install) for your shell. On Ubuntu, install `python3-venv` if virtual environment creation fails. For a missing `setup` subcommand, [check which executable runs](cli.md#version).
+- **Missing role key** — Verify the role's provider and exact model ID. Check both the saved connection and [new chat defaults](web.md#models). **Test API** sends a real request and can incur charges.
 
 ### Port 8000 is already in use
 
@@ -399,7 +271,7 @@ Then open <http://127.0.0.1:8001/>.
 
 ### The browser cannot open Pantheon
 
-Confirm the terminal is still running and shows no traceback. Use the exact URL printed by Uvicorn. On WSL, current Windows versions normally forward `127.0.0.1`; if they do not, run `wsl --shutdown` in PowerShell, reopen Ubuntu, and start Pantheon again.
+Confirm the terminal is still running and shows no traceback. Use the exact URL printed by Uvicorn. On WSL, current Windows versions normally forward `127.0.0.1`; if they do not, save any work in all WSL distributions, run `wsl --shutdown` in PowerShell, reopen Ubuntu, and start Pantheon again.
 
 ### `401`, `authentication`, or `invalid API key`
 
@@ -413,60 +285,28 @@ The model is unavailable to the account or does not match the selected provider.
 
 The provider rejected the request because of account quota, billing, or rate limits. Check that provider's API console or select another configured provider.
 
-### The Web UI opens, but a task says another agent has no key
+### Reset or uninstall
 
-Open **Models** and review the affected role. Add its provider key in **Setup**, or use **Apply to all chat roles** to assign your existing provider/model to all four chat roles. Saving a connection alone does not change role assignments.
+1. Check [paths](#paths) and [back up](#backup). To change one model, edit its assignment. To reset settings, first check which other workspaces share them. Move only the intended files to a new private location and verify the result. Keep originals until recovery is confirmed.
+2. To uninstall, run `pantheon service uninstall` if installed. Check for project files and local changes. Remove only the verified launcher above and the managed checkout (default `~/github-ai` or `%LOCALAPPDATA%\Pantheon\app`), or the separate source checkout and its environment.
+3. Workspace data, shared settings, OS credentials and installer backups can remain. Do not delete the entire user data root. Removing a key locally does not revoke it at the provider.
 
-### Reset the local setup
+## Advanced configuration
 
-Stop Pantheon and back up the files first. Then rename them:
-
-```bash
-cd ~/github-ai
-mv .env .env.backup 2>/dev/null || true
-mv config/pantheon.yaml config/pantheon.yaml.backup 2>/dev/null || true
-pantheon web
-```
-
-Open Setup and configure the provider again.
-
-### Get useful diagnostics
-
-In the Web UI, open **Settings → Info → Copy diagnostics**. It masks saved API keys. For service installations, run `pantheon service logs`.
-
-If the problem remains, open a GitHub issue and include the operating system, `python3 --version`, `pantheon --version`, the exact failing command, and the sanitized error. Never include an API key.
-
-## 13. Uninstall
-
-Stop and remove the optional service first:
+Prefer the [Web form](web.md#models) or [main wizard](cli.md). For project-local configuration in a source checkout, first verify paths and back up shared settings. Only when you intend to override those settings, use the following in the checkout on macOS/Linux. Existing files are skipped.
 
 ```bash
-cd ~/github-ai
-source .venv/bin/activate
-pantheon service uninstall
+cp -n .env.example .env
+cp -n config/pantheon.example.yaml config/pantheon.yaml
 ```
 
-Back up `.env`, `config/pantheon.yaml`, and `.pantheon/` if you need their settings, schedules, or memory. Then leave the folder and delete it using the file manager. Deleting the repository also deletes the local virtual environment and Pantheon data stored inside it.
+On Windows copy the same templates only if the destinations are absent. Edit provider references, model IDs and keys locally. Never commit these files. On main, use `GEMINI_API_KEY` for Gemini.
 
-## 14. Advanced manual configuration
-
-The browser Setup flow is recommended for new users. To configure files manually:
-
-```bash
-cd ~/github-ai
-cp .env.example .env
-cp config/pantheon.example.yaml config/pantheon.yaml
-```
-
-Add keys to `.env`, then set matching providers, models, and Base URLs in `config/pantheon.yaml`. Never commit either file.
-
-For Gemini from the CLI, set `GEMINI_API_KEY` in your local environment or `.env`. Add `gemini: {api_key: '${GEMINI_API_KEY}'}` under `llm_providers` in `pantheon.yaml`. Set `provider: gemini` and `model: gemini-4-hydrogen` for the roles you want to use Gemini. To verify Athena's saved connection, run `pantheon provider-test --role athena --live`. The test sends a real request and may incur usage.
-
-Pantheon refreshes configured official model catalogs in the background and caches results in `.pantheon/model_catalog.json`. After a successful refresh, the model menus show only models returned for that API key. A saved model that is absent from the list remains visible with a warning so you can test or change it; refreshing never rewrites your saved configuration. A model-list result alone does not prove that a generation request will succeed, so use **Test API** before saving a new choice. If refresh fails, Pantheon keeps the cached list or the built-in recommendations.
+Here `<data>` means the `data` directory from `pantheon paths`. Pantheon refreshes configured official model catalogs in the background and caches results in `<data>/model_catalog.json`. After a successful refresh, the model menus show only models returned for that API key. A saved model that is absent from the list remains visible with a warning so you can test or change it; refreshing never rewrites your saved configuration. A model-list result alone does not prove that a generation request will succeed, so use **Test API** before saving a new choice. If refresh fails, Pantheon keeps the cached list or the built-in recommendations.
 
 Official account catalogs synchronize at startup and hourly, with failed attempts retried every five minutes. Open pages pick up changes every minute and when refocused, preserving Setup drafts. Without OpenAI or Anthropic keys, public official recommendations still synchronize every six hours; these do not claim account access. Add the matching API key to query the account catalog. Setup shows sync time and failures. Set `PANTHEON_MODEL_DOCS_SYNC=0` to disable public-document synchronization for offline use.
 
-## 15. Contributor installation
+## Contributor installation
 
 Regular users should install only `-e .`. Contributors can add development or browser-test dependencies:
 

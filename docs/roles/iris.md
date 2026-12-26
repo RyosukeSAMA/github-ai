@@ -2,6 +2,8 @@
 
 <p align="center"><img src="../images/posters/iris.webp" alt="Iris paints a rainbow over a floating temple" width="300"></p>
 
+Available in [Desktop beta.26](../desktop.md) and [Web](../web.md) or [CLI](../cli.md) installed [from main](../setup.md#source-install). Stable Web/CLI v0.4.0 does not register Iris.
+
 Choose **Iris** when you want an image file. Choose [Apollo](apollo.md) for ideas, a storyboard or a written prompt. For an existing image or PDF, use the [file reader](../workflows.md#images-and-pdfs).
 
 ## Make a first illustration

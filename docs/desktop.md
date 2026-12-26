@@ -1,0 +1,37 @@
+# Pantheon Desktop · First project
+
+[简体中文](desktop.zh-CN.md) · [Home](../README.md) · [Web](web.md) · [CLI](cli.md)
+
+**Desktop v0.5.0-beta.26** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
+
+## 1. Install the app
+
+Download one installer from [beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). These previews lack Apple notarization and Windows code signing. If the system blocks the app, check the source and your device policy before proceeding.
+
+| System | File suffix | Action |
+| --- | --- | --- |
+| macOS 13+, Apple Silicon | `mac-arm64.dmg` | Open and drag Pantheon to Applications. |
+| Windows 11, x64 | `win-x64.exe` | Run the installer in Windows. |
+| Ubuntu 24.04, amd64 | `linux-amd64.deb` | Open with the package manager. |
+| Linux x86_64 with AppImage support | `linux-x86_64.AppImage` | Allow execution in file properties and open. |
+
+## 2. Connect a model and verify the first task
+
+1. Open a local project folder. For a trial, use an empty folder. Wait for the folder name and connection confirmation.
+2. In **Models & connections**, choose a provider, enter its API key and select a model your account can use. **Test API** is optional, sends a real request and may cost money. Click **Save connection** even if the test passed.
+3. Choose **Use this provider for new tasks** and check the confirmation. For a one-off change, use **Assign this task → Apply to this task** instead. Existing tasks retain their own choices.
+4. Start a new task with *Suggest three headings for a portfolio homepage. Text only.* Expect three headings in the reply. Cloud requests may incur charges. If the wrong model answers, check the assignment on this task.
+
+## 3. Save work and continue later
+
+- For a file change, choose **Review and save**, inspect the diff in **Changes**, then click **Accept and save** to write the file. In **Project overview**, confirm decisions, outputs and next steps before starting a continuation. Open the same folder next time.
+- For a static site, open [Delivery checks](../desktop/delivery-checks.md). Review the browser evidence and any unverified items before accepting. A finished task alone does not establish that the site passed.
+- For an illustration, save a Gemini or OpenAI connection, then choose **Capabilities → Media → Iris · Art studio → Save Iris settings**. Select Iris and send a complete brief. Generation can incur a separate charge. [Image settings](desktop/iris-media.png)
+
+![Project overview with decisions and next steps](desktop/continuity/desktop-project-light.png)
+
+## 4. Upgrade or recover
+
+Open **Service & updates** to check the installed version. Select **Beta + Stable** for preview releases. After tasks finish, choose **Back up & open installer**, quit, install, reopen and verify the version. Back up project files separately. The default workspace backup excludes credentials and configuration.
+
+**Version recovery** changes the app version. For a data restore, first use **Backups & recovery → Inspect backup** and check the workspace. Review paused jobs before restarting them. Manage remote services on their host. [Detailed controls (中文)](desktop/controls.zh-CN.md)
