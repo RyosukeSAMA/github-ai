@@ -1,5 +1,9 @@
 # 媒体、工作流与任务恢复
 
+[English](workflows.md) · [Desktop](desktop.zh-CN.md) · [Web](web.zh-CN.md) · [CLI](cli.zh-CN.md)
+
+> **稳定版 v0.4.0** 请运行 `pantheon media` 查看 JSON 设置。可用 OpenAI 通过 `pantheon image` 绘图。下文的 Gemini 和 Iris 示例需要 **main** 或 **Desktop beta.26**。 [源码安装](setup.zh-CN.md#source-install)
+
 任务成功标记、CLI 退出码与网页断流恢复规则见[任务结果与恢复协议](task-results.md)。
 
 先完成[新手安装](setup.zh-CN.md)，打开 Settings → Setup 保存至少一个聊天供应商。下面的设置按工作区保存，CLI、Web、SDK 共用；会话内的模型覆盖不会改动其他聊天或全局默认值。
@@ -8,7 +12,7 @@ Web 普通追问会携带当前聊天的近期文字，最多 16 条用户/助�
 
 提示词优化使用当前聊天分配给 Hermes 的模型。Models 中可以选择已保存的自定义模型，也可为单个角色或四个聊天角色输入精确模型 ID。目录未列出不代表模型不可用，可用 Test this role 验证访问权限。回复标签保存本次调用的模型，切换模型或刷新后保持原记录；旧消息缺少来源时显示 “Model not recorded”，不会推测其使用了哪个模型。
 
-需要连续终端对话时，使用 `pantheon chat --session my-project`，见[交互增强说明](interaction-upgrades.md)。每次 `pantheon ask` CLI 命令仍是独立任务，不会自动续接网页聊天或上一条 CLI 命令。CLI 从同一个工作区读取已保存的角色默认模型与供应商连接。网页选择 “Current chat only” 不影响 CLI；保存 “New chat defaults” 也会更新后续 CLI 任务使用的工作区默认模型，可统一使用一家或按角色混用。v0.3.2 不改变 CLI 命令语法或神殿布局。
+需要连续终端对话时，使用 `pantheon chat --session my-project`，见[交互增强说明](interaction-upgrades.md)。每次 `pantheon ask` CLI 命令仍是独立任务，不会自动续接网页聊天或上一条 CLI 命令。CLI 从同一个工作区读取已保存的角色默认模型与供应商连接。网页选择 “Current chat only” 不影响 CLI；保存 “New chat defaults” 也会更新后续 CLI 任务使用的工作区默认模型，可统一使用一家或按角色混用。
 
 ## 图片和 PDF 理解
 
@@ -45,6 +49,8 @@ result = p.ask("解释这个图表", attachments=[Path("chart.png")])
 | OpenAI | GPT Image 2.6 Flare（`gpt-image-2.6-flare`） | GPT Image 2.6 Sunburst（`gpt-image-2.6-sunburst`）或自定义模型 ID |
 
 已保存的旧模型会保留，选择新模型并保存即可升级。Google 官方连接通过 Gemini 原生接口调用 Nano Banana，自定义网关需支持 OpenAI 兼容绘图接口。
+
+**以下 CLI 媒体子命令仅限 main**
 
 先在工作区配置相应密钥。用 `pantheon media status` 查看各项模型、验证状态和上次测试时间，用 `pantheon media setup` 单独修改一项。这两条命令不会调用模型。
 
@@ -104,7 +110,7 @@ Info → Budgets 可以设置每任务请求数、24 小时请求数、输出 to
 
 ## 恢复与完整归档
 
-在 Info → Task history 查看结果、Resume failed steps 或 Download full archive。CLI：
+在 Info → Task history 查看结果、Resume failed steps 或 Download full archive。以下命令请按需单独执行，将 `TASK_ID` 替换为实际任务编号。归档时请使用新文件名，避免覆盖上次导出。
 
 ```sh
 pantheon tasks
@@ -117,7 +123,7 @@ pantheon tasks --archive TASK_ID > result.json
 
 旧任务没有检查点时，从保存的请求新建。结果详情最多显示 200,000 字符，完整 JSON 归档不截断。停止任务会阻止后续调用，已被供应商接受的同步请求可能仍会完成并计费。
 
-离线备份包含媒体和任务数据，恢复合并文件但不删除备份之外的文件。恢复后平台入口关闭、排队事件标为中断，不自动重发。见[备份说明](core-readiness.zh-CN.md)。
+离线备份包含媒体和任务数据，恢复合并文件但不删除备份之外的文件。恢复后平台入口关闭、排队事件标为中断，不自动重发。见[备份说明](setup.zh-CN.md#backup)。
 
 
 当前 Media 页（未配置密钥，不表示调用成功）：

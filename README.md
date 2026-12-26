@@ -25,6 +25,8 @@
 
 [Quick Start](#quick-start) | [Agent Roles](#agent-roles) | [Integrations](#integrations) | [Architecture](#architecture) | [Documentation](#documentation)
 
+**User guides** · [Desktop](docs/desktop.md) · [Web](docs/web.md) · [CLI](docs/cli.md)
+
 </div>
 
 ![Pantheon Web UI with Iris in the specialist picker](docs/images/pantheon-web-temple-v2-dark.png)
@@ -60,7 +62,7 @@ For a travel site, ask **Apollo** for three cover concepts. Pick a favorite and 
 | Task control | Checkpoints, resume failed steps, full JSON archives, request and cost estimate limits |
 | Local setup | Provider/model wizard, configuration checks, API tests, login lock, and optional auto-start service |
 
-Pantheon is local-first. Configuration, memory, scheduled jobs, and extension state stay in the selected workspace. Conversations persist locally, with a browser cache; display preferences stay in the browser. Task content is sent only to model providers and external integrations that you enable.
+Pantheon stores conversations, memory and jobs locally per workspace. Several workspaces can share provider defaults and credentials. Tasks can send content to the providers and integrations you enable.
 
 ### Desktop · Continue a project and review the delivery
 
@@ -76,20 +78,18 @@ Project continuity and website checks are also available in this source tree for
 
 ## Quick Start
 
-This path is for a first-time user starting from a new computer. Pantheon is tested with Python 3.10-3.12; Python 3.11 or 3.12 is recommended.
+| Guide | Installation | First action |
+| --- | --- | --- |
+| [Desktop](docs/desktop.md) | [v0.5.0-beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26) · Python included | Choose a project folder, then open **Models & connections** |
+| [Web](docs/web.md) | Stable v0.4.0 or main | `pantheon web` → **Settings → Setup** → **Models** |
+| [CLI](docs/cli.md) | Stable v0.4.0 | Save defaults in Web, then run `pantheon roles` |
+| [CLI](docs/cli.md) | Source main | `pantheon setup` → `pantheon roles` |
 
-| Computer | Use | Status |
-|---|---|---|
-| macOS 13 or newer | Terminal + Homebrew + Python 3.11/3.12 | Recommended |
-| Ubuntu 22.04/24.04 | Terminal + system Python | Recommended; covered by CI |
-| Windows 11 | Native PowerShell + Python 3.11/3.12 | Native installer, startup and ConPTY checks in CI |
-| Windows + WSL2 Ubuntu | Ubuntu 22.04/24.04 | Optional Linux environment |
+Desktop and the Web/CLI installer update independently. For Web or CLI, run commands from your project folder. One cloud API key or a local Ollama model can serve all four chat roles. Live tests and cloud tasks may incur charges.
 
-You also need Git, a modern browser (`curl` is used on macOS/Linux), and either one provider API key or a local Ollama installation. A ChatGPT subscription does not include OpenAI API access. If you do not have a key yet, follow the [provider preparation guide](docs/setup.md).
+### Stable Web and CLI
 
-### One-line install
-
-Prepare Git and Python 3.10–3.12; macOS/Ubuntu also need `curl` and `venv`. The installer checks prerequisites and prints the missing component's installation command.
+Prepare Git and Python 3.10–3.12, plus `curl` and `venv` on macOS/Linux. See [system prerequisites and installation](docs/setup.md).
 
 **macOS / Ubuntu:**
 
@@ -103,107 +103,13 @@ curl -fsSL https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.ps1 | iex"
 ```
 
-If needed, install Windows prerequisites first and open a new PowerShell window:
-
-```powershell
-winget install --id Git.Git -e --source winget
-winget install --id Python.Python.3.12 -e --scope user
-```
-
-After installation, open a new terminal, run `pantheon web`, open <http://127.0.0.1:8000/>, and follow Settings → Setup. The default checkout is `~/github-ai` on macOS/Ubuntu and `%LOCALAPPDATA%\Pantheon\app` on Windows. A CLI launcher is added to the current user's PATH.
-
-The installer selects the latest stable release. Use `pantheon update` to upgrade and `pantheon update --rollback` to restore the previous installation. New dependencies are verified before promotion; active tasks or uncommitted source changes block updates. Settings and workspace data are preserved. See [installation and updates](docs/setup.md).
-
-To install each component manually, follow the steps below.
-
-### 1. Prepare your computer
-
-**macOS:** open Terminal and run:
-
-```bash
-xcode-select --install
-```
-
-Finish the system installation window before continuing. Then check for Homebrew:
-
-```bash
-brew --version
-```
-
-If that command is not found, install Homebrew and follow any shell-path instruction it prints:
-
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-Close and reopen Terminal, then run:
-
-```bash
-brew install python@3.12 git
-python3.12 --version
-git --version
-```
-
-**Ubuntu Linux:** open Terminal and run:
-
-```bash
-sudo apt update
-sudo apt install -y git curl python3 python3-venv python3-pip
-python3 --version
-git --version
-```
-
-**Windows 11:** open PowerShell as Administrator, run `wsl --install -d Ubuntu-24.04`, restart the computer, open **Ubuntu 24.04**, and then use the Ubuntu commands above. Clone Pantheon inside the Linux home folder, not under `/mnt/c`.
+Open a new terminal, enter your project folder and run `pantheon paths` to confirm the workspace. Choose [Web](docs/web.md) or [CLI](docs/cli.md).
 
 <a id="source-install"></a>
 
-### 2. Download and install Pantheon
+### Web and CLI from main
 
-Run these commands in Terminal (or the Ubuntu window on Windows):
-
-```bash
-cd ~
-git clone https://github.com/RyosukeSAMA/github-ai.git
-cd github-ai
-```
-
-On **macOS**, create the environment with:
-
-```bash
-python3.12 -m venv .venv
-```
-
-On **Ubuntu or WSL**, create it with:
-
-```bash
-python3 -m venv .venv
-```
-
-Then continue on every system:
-
-```bash
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-pantheon --version
-```
-
-The last command should print `pantheon 0.4.0` or a newer version.
-
-### 3. Start and configure the Web UI
-
-```bash
-pantheon web
-```
-
-Keep the terminal open and visit <http://127.0.0.1:8000/>. Then:
-
-1. In **Settings → Setup**, select the provider whose API key you own (or local Ollama), enter the key, and keep its official Base URL.
-2. Select a test model, run **Test API**, then **Save provider connection**. A connection save never changes role models.
-3. Open **Models**, choose **New chat defaults**, select your provider/model under **Use one model for all chat roles**, and click **Apply to all chat roles → Save new chat defaults**. One provider is enough.
-4. Optionally add other provider connections and select a different provider/model for each role. **Current chat only** changes that chat; existing chats retain their choices.
-
-Create a **New Chat** and send a simple first task such as `Write a Python hello world example`. A model response and a completed Activity timeline confirm that the installation works. Press `Control-C` in Terminal to stop Pantheon.
+For the terminal setup wizard, Iris, Gemini and delivery checks, follow the [source instructions for macOS, Linux and Windows](docs/setup.md#source-install). Both builds may report `0.4.0`. Check `pantheon setup --help` to identify wizard support.
 
 <details>
 <summary>Provider connections and role model settings</summary>
@@ -213,52 +119,6 @@ Create a **New Chat** and send a simple first task such as `Write a Python hello
 </p>
 Example configuration. Connection tests verify the selected model; adding providers is optional.
 </details>
-
-### Start Pantheon again later
-
-```bash
-cd ~/github-ai
-source .venv/bin/activate
-pantheon web
-```
-
-For operating-system commands, expected output, API-key explanations, updating, uninstalling, and step-by-step troubleshooting, use the [complete beginner setup guide](docs/setup.md). A separate [Chinese beginner guide](docs/setup.zh-CN.md) is also available.
-
-<details>
-<summary>Optional: start Pantheon automatically after login</summary>
-
-After the manual launch works, macOS and Linux users can run:
-
-```bash
-pantheon service install
-pantheon service status
-```
-
-The service remains bound to `127.0.0.1:8000`. WSL users should keep using the manual start command unless systemd is enabled in their WSL installation.
-
-</details>
-
-<details>
-<summary>Advanced: configure files manually</summary>
-
-```bash
-cp config/pantheon.example.yaml config/pantheon.yaml
-cp .env.example .env
-```
-
-Add the required keys to `.env`, then set matching providers, models, and base URLs in `config/pantheon.yaml`. Do not commit either local file.
-
-</details>
-
-### Your First Real Task
-
-1. Select **New Chat** and keep **Auto** mode enabled.
-2. Enter a concrete task, such as `Build a responsive personal site and return complete HTML`.
-3. Open **Workspace** to follow the Hermes plan, active agent, and execution steps.
-4. Use **Preview** for HTML, **Files** for saved artifacts, and **Terminal** for local commands.
-5. Type `/` in the composer to access commands such as `/multi`, `/schedule`, `/memory`, `/skills`, and `/preview`.
-
-The Web UI saves API keys to `.env` or supported system credential storage, and writes provider/base URL/model choices to the config. Setup shows the actual paths. Restart `pantheon web` when a backend configuration change needs a complete runtime reload.
 
 <a id="agent-roles"></a>
 
@@ -316,9 +176,11 @@ Generated code starts as a message artifact. It becomes a local file only when t
 
 ## Memory and Scheduling
 
+For Web and CLI, `<data>` below means the `data` directory reported by `pantheon paths` in your project.
+
 ### Memory
 
-Memory is stored in `.pantheon/memory.sqlite` and can be global or scoped to Hermes, Hephaestus, Athena, Apollo, or Chronos.
+Memory is stored in `<data>/memory.sqlite` and can be global or scoped to Hermes, Hephaestus, Athena, Apollo, or Chronos.
 
 - Say "remember..." or use `/remember` to save something explicitly.
 - Pantheon can suggest useful memories from ordinary conversation for one-click confirmation.
@@ -327,7 +189,7 @@ Memory is stored in `.pantheon/memory.sqlite` and can be global or scoped to Her
 
 ### Chronos
 
-Chronos converts supported natural-language time expressions into persistent jobs stored in `.pantheon/chronos_jobs.json`. Select Chronos or use `/schedule` to create, inspect, pause, resume, run now, or delete jobs.
+Chronos converts supported natural-language time expressions into persistent jobs stored in `<data>/chronos_jobs.json`. Select Chronos or use `/schedule` to create, inspect, pause, resume, run now, or delete jobs.
 
 Jobs survive a restart, but Chronos is a local scheduler. Nothing runs while the Pantheon Web service is stopped.
 
@@ -369,7 +231,11 @@ Configure Telegram, Slack or Discord in **Settings → Integrations → Channels
 
 In **Settings → Info**, set simultaneous independent steps, recovery attempts and workspace budgets. The same controls are available through `pantheon workflow`, `pantheon budgets` and `p.services`. A zero budget disables that limit; USD limits require your own model/media cost estimates.
 
+**Web/CLI on main and Desktop beta.26** support Iris and Gemini. Stable v0.4.0 uses `pantheon media` for JSON settings and lacks the Iris role. The examples below target main. Run individual commands as needed.
+
 Save a Gemini or OpenAI connection in **Settings → Setup**. In **Settings → Media → Iris · Art studio**, choose the image provider and click **Save Iris settings**. Save a reader separately under **Read images & PDFs**. A Google AI Studio key can serve both features and Gemini chat. Each has its own access check. On desktop, use **Capabilities → Media**. In the CLI, run `pantheon media status` to review your settings and `pantheon media setup` to change one capability. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
+
+Replace sample file paths and `TASK_ID` before use. For exports, choose a new file name to avoid overwriting a previous archive.
 
 ```sh
 pantheon ask --file report.pdf "Summarize the evidence in this document"
@@ -389,7 +255,9 @@ Completed checkpoints are reused. An unfinished external operation needs review 
 
 *Illustrative configuration, not a live capture. Model availability varies by version and provider; the API calls shown have not been tested.*
 
-When no configuration is saved, running `pantheon` in an interactive terminal opens the model wizard. Use `pantheon setup` to revisit it. The wizard shows the configuration path and asks before saving. Changes to shared defaults affect other workspaces using that file. New API keys are stored in the local `.env` file shown by the wizard.
+**Stable v0.4.0** — [Save model defaults in Web](docs/web.md#models), then run `pantheon roles`. This command displays the roster.
+
+**On main** — When no configuration is saved, running `pantheon` in an interactive terminal opens the model wizard. Use `pantheon setup` to revisit it. The wizard shows the configuration path and asks before saving. Changes to shared defaults affect other workspaces using that file. New API keys are stored in the local `.env` file shown by the wizard.
 
 | Command | Purpose |
 | --- | --- |
@@ -400,6 +268,10 @@ When no configuration is saved, running `pantheon` in an interactive terminal op
 | `pantheon paths` | Find the active configuration file |
 
 Setup and listing make no model requests. `untested` means this workspace has no matching check on record. `missing key` means the provider needs a key. Chronos runs locally.
+
+Continue a terminal chat with `pantheon chat --session my-project`. Inspect task/role/phase usage with `pantheon usage`. See [interaction upgrades](docs/interaction-upgrades.md) for streaming controls, connection lifecycle and keyboard shortcuts.
+
+The following task examples work on both builds and may incur charges.
 
 ```bash
 # Let Hermes choose the route
@@ -435,17 +307,17 @@ for step in result["steps"]:
 | Location | Stored data |
 |---|---|
 | Browser `localStorage` | Conversation cache, display preferences, and selected UI state |
-| `.pantheon/conversations.json` | Web conversations; export/import backups from Settings → Info |
-| `.pantheon/usage.sqlite` | Provider-reported API call and token statistics |
-| `.env` | API keys, Webhook token, and local login settings |
-| `config/pantheon.yaml` | Providers, models, roles, Web settings, and logging |
-| `.pantheon/memory.sqlite` | Long-term memories and memory suggestions |
-| `.pantheon/chronos_jobs.json` | Chronos jobs and run state |
-| `.pantheon/mcp_servers.json` | MCP servers and policy; secrets are stored only as environment-variable references |
-| `.pantheon/plugins.json` | Local plugin prompt packs |
-| `.pantheon/skills/` | Local standard Skills |
+| `<data>/conversations.json` | Web conversations; export/import backups from Settings → Info |
+| `<data>/usage.sqlite` | Provider-reported API call and token statistics |
+| `.env` or system credential storage | API keys. Check Setup for storage details. Local login settings use `.env`. |
+| `config` in `pantheon paths` | Providers, models, roles, Web settings, and logging |
+| `<data>/memory.sqlite` | Long-term memories and memory suggestions |
+| `<data>/chronos_jobs.json` | Chronos jobs and run state |
+| `<data>/mcp_servers.json` | MCP servers and policy; secrets are stored only as environment-variable references |
+| `<data>/plugins.json` | Local plugin prompt packs |
+| `<data>/skills/` | Local standard Skills |
 
-These repository-local state files are covered by `.gitignore` and should remain on the user's machine.
+Keep state and credentials private. Check the [actual paths](docs/setup.md#paths) and [backup exclusions](docs/setup.md#backup) before updating or moving a project.
 
 > [!IMPORTANT]
 > Pantheon includes file-write and terminal-execution APIs and listens on `127.0.0.1` by default. Before binding to `0.0.0.0`, a LAN address, NAS, remote server, or reverse proxy, enable the login lock in **Settings -> Security** and add firewall or proxy access controls. The current login lock protects a single local operator; it is not a public multi-user authentication system.
@@ -454,9 +326,9 @@ These repository-local state files are covered by `.gitignore` and should remain
 
 ## Current Boundaries
 
-Pantheon v0.4.0 is still an alpha local workspace. Understand these limits before deployment:
+Pantheon is designed for local use. These limits describe the current source.
 
-- Independent safe steps run concurrently (default 3, maximum 4); dependencies and side-effecting steps retain order. Model responses arrive as complete messages, not token streams.
+- Independent safe steps run concurrently (default 3, maximum 4); dependencies and side-effecting steps retain order. Supported connections can stream role replies and summaries. Use `pantheon ask --stream` for a single CLI request.
 - Recovery repairs failed instructions within the original plan (default 1 round, maximum 2). It cannot expand scope, change roles/dependencies or silently repeat external actions.
 - Image/PDF understanding uses a configured Gemini, OpenAI or Anthropic vision model. Iris supports Gemini and OpenAI image generation. Audio transcription requires OpenAI access. Uploads are local until you send or explicitly invoke a media action. Other binary formats are not supported.
 - Chat platforms accept text tasks through verified callbacks while Web/service runs. This release does not forward platform file attachments or maintain a separate conversational transcript per platform thread.
@@ -486,7 +358,7 @@ Pantheon v0.4.0 is still an alpha local workspace. Understand these limits befor
       Chat models   |   Image model   |   Local scheduler
 
 Web runtime: SSE Activity | Workspace | Preview | Files | Terminal
-Local state: .env | pantheon.yaml | .pantheon/ | browser session
+Local state: .env | pantheon.yaml | <data>/ | browser session
 ```
 
 The runtime handles routing, role execution, Memory/Skill context injection, MCP approval and invocation, result synthesis, and SSE progress events. See [docs/architecture.md](docs/architecture.md) for the detailed flow.
@@ -546,12 +418,15 @@ Chromium E2E job. CI never receives or tests real provider credentials.
 
 | Document | Contents |
 |---|---|
-| [Beginner setup guide](docs/setup.md) | OS-specific installation, first launch, updating, uninstalling, and troubleshooting |
-| [中文新手安装指南](docs/setup.zh-CN.md) | 中文系统准备、安装、首次配置和逐项排错 |
+| [Desktop](docs/desktop.md) | Install the app, connect a model, review files and recover a project |
+| [Web](docs/web.md) | Start a local server, save chat defaults and troubleshoot replies |
+| [CLI](docs/cli.md) | Identify the build, configure roles and resume a terminal session |
+| [Web and CLI installation](docs/setup.md) | OS-specific installation, first launch, updating, uninstalling, and troubleshooting |
+| [Web 与 CLI 安装维护](docs/setup.zh-CN.md) | 中文系统准备、安装、首次配置和逐项排错 |
 | [Core readiness and backup (中文)](docs/core-readiness.zh-CN.md) | Development status, data paths, task management, and offline backup/restore |
 | [Workflow and media guide](docs/workflows.md) | Budgets, parallel execution, recovery, images/PDFs and audio |
 | [Chat platforms](docs/channels.md) | Telegram, Slack and Discord setup |
-| [Web UI guide](docs/web-ui.md) | Workspace, Memory, Integrations, testing, and shortcuts |
+| [Advanced Web reference (中文)](docs/web-ui.md) | Workspace, Memory, Integrations, testing, and shortcuts |
 | [Architecture](docs/architecture.md) | Routing, execution flow, and component design |
 | [Role guides](docs/roles/) | Prompts and responsibilities for every god |
 | [FAQ](docs/faq.md) | Common configuration and behavior questions |
@@ -564,8 +439,8 @@ Chromium E2E job. CI never receives or tests real provider credentials.
 - [x] **v0.1**: 5 roles, Hermes orchestration, CLI, Web UI, and SDK
 - [x] **v0.2**: Multi-conversation workspace, live Activity, Chronos, Memory, Skills, MCP, Webhook input, and local login lock
 - [x] **v0.2.1**: Auto-start service, Playwright regression tests, provider smoke tests, and FastAPI lifespan migration
-- [ ] **v0.3**: Native channel adapters, MCP resources/prompts, and visual task orchestration
-- [ ] **v0.4**: Installable extension catalog, semantic memory retrieval, and observability
+- [ ] MCP resources/prompts and visual task orchestration
+- [ ] Installable extension catalog, semantic memory retrieval, and observability
 - [ ] **v1.0**: Multi-user identity, audit logs, rate limiting, and distributed execution
 
 ## Contributing
@@ -575,5 +450,3 @@ Contributions to roles, Skills, Integrations, tests, documentation, and accessib
 ## License
 
 MIT (c) 2024-2026 RyosukeSAMA
-
-Continuous terminal chats: `pantheon chat --session my-project`. Inspect task/role/phase usage with `pantheon usage`. See [interaction upgrades](docs/interaction-upgrades.md) for streaming controls, connection lifecycle and keyboard shortcuts.

@@ -1,10 +1,10 @@
-# Pantheon Web UI 使用说明
+# Pantheon Web UI 进阶参考
 
-v0.3.0 新增 Media 页、首次启动引导、系统凭据选项、Info 中的预算/工作流/任务恢复，以及 Integrations 中的 Telegram、Slack、Discord。先阅读[新手安装](setup.zh-CN.md)、[媒体与恢复](workflows.zh-CN.md)和[聊天平台配置](channels.zh-CN.md)。下面保留详细操作说明。
+[Web 上手指南](web.zh-CN.md) · [Desktop](desktop.zh-CN.md) · [CLI](cli.zh-CN.md) · [媒体与恢复](workflows.zh-CN.md) · [聊天平台](channels.zh-CN.md)
 
-本文记录当前 Web UI 与 Workspace 的主要改动、使用方式、测试方法，以及后续发布到 GitHub 前需要检查的事项。
+本文以 main 源码版为准。稳定版 v0.4.0 的模型分配按钮为 **Apply to all AI roles**，没有 Iris 和 Gemini。初次配置请按[版本对照表](web.zh-CN.md#models)操作。
 
-当前界面标识：`UI v0.4.0`
+在目标项目中运行 `pantheon paths`。下文的 `<data>` 指 `data` 目录，`pantheon.yaml` 指当前配置文件，凭据位置见 **Settings → Setup**。备份前请核对[路径和存储范围](setup.zh-CN.md#paths)。
 
 ## 改动总览
 
@@ -37,7 +37,7 @@ v0.3.0 新增 Media 页、首次启动引导、系统凭据选项、Info 中的�
   - 当前模式
   - 模型覆盖配置
   - Workspace 相关状态
-- 会话数据保存在本地 `.pantheon/conversations.json`，浏览器 `localStorage` 保留缓存。可在 Settings → Info 导入/导出备份、显示归档会话，在侧栏归档或删除；保存失败会在侧栏提示。
+- 会话数据保存在本地 `<data>/conversations.json`，浏览器 `localStorage` 保留缓存。可在 Settings → Info 导入/导出备份、显示归档会话，在侧栏归档或删除；保存失败会在侧栏提示。
 
 ### Agent 模式
 
@@ -177,7 +177,7 @@ Setup 是给本地安装用户准备的配置入口，适合不熟悉命令行�
 保存规则：
 
 - API key 保存到 Setup 显示的 `.env` 或受支持的系统凭据存储；后者由用户明确选择。
-- 独立连接保存在 `config/pantheon.yaml` 的 `provider_connections`，密钥只保存引用。默认模型在 Models 中另行保存。
+- 独立连接保存在 `pantheon.yaml` 的 `provider_connections`，密钥只保存引用。默认模型在 Models 中另行保存。
 - API key 不会写入浏览器 `localStorage`。
 - 后端接口不会返回完整 API key，只返回 mask 后的状态，例如 `sk-t••••1234`。
 - 保存连接后后端重载连接；默认角色模型和会话选择不变。每家可单独保存，不再需要恢复 Hermes。
@@ -186,7 +186,7 @@ Setup 是给本地安装用户准备的配置入口，适合不熟悉命令行�
 - 在 Setup 查看各家连接，在 Models 查看四个聊天角色的分配，在 Media 查看 Iris 的绘图模型。
 - 顶部摘要区分 configured 与 API verified；仅有 key 不表示模型实际可调用，未验证/过期/失败会分别显示。
 - `4/4` 统计的是聊天相关 agent：Hermes、Hephaestus、Athena、Apollo。Chronos 是调度角色，不需要 API key。
-- `Check setup` 只读取本地 `.env` 和 `config/pantheon.yaml`，不会保存表单改动，也不会调用真实模型 API。
+- `Check setup` 检查本地配置，不会保存表单改动，也不会调用真实模型 API。
 - `Check setup` 不会把表单切回已保存配置；用户正在编辑的 provider/model/base URL 会保留。
 - `Test API` 会发出一次极短真实请求，可能产生极小 token 消耗。
 - `Test API` 不会把表单切回已保存配置；测试失败后仍保留用户当前选择的 provider/model/base URL。
@@ -200,7 +200,7 @@ Security 是一个可选的本地登录锁，适合用户把服务开放到局�
 
 - 首次在 UI 里开启 `Require login for this UI`。
 - 设置本地登录用户名和密码。
-- 用户名、启用状态和密码哈希写入项目根目录 `.env`。
+- 用户名、启用状态和密码哈希写入当前使用的 `.env`。
 - 登录成功后写入 HttpOnly session cookie。
 - 保护聊天、Setup、Workspace、Files、Preview、Terminal 等敏感 API。
 - 默认不开启；不开启时保持原来的本地免登录体验。
@@ -234,9 +234,9 @@ Memory 是本地长期记忆模块，用来保存用户明确希望 Pantheon 以
 
 保存规则：
 
-- 记忆保存在项目根目录 `.pantheon/memory.sqlite`。
+- 记忆保存在 `<data>/memory.sqlite`。
 - 当前版本不依赖 embedding、向量数据库或额外 API key。
-- `.pantheon/` 不提交到 Git，属于用户本机私有数据。
+- `<data>/` 不提交到 Git，属于用户本机私有数据。
 - 记忆不会自动同步到 GitHub。
 - 如果登录锁开启，Memory API 也会受登录保护。
 
@@ -259,7 +259,7 @@ Display 偏好保存在浏览器本地，刷新后会保留。
 Info 是轻量只读诊断页，不放完整说明书。
 
 - `About`：显示 UI / Backend / Python 版本。
-- `Local paths`：显示 Workspace、`config/pantheon.yaml` 和 `.env` 路径。
+- `Local paths`：显示 Workspace、`pantheon.yaml` 和 `.env` 路径。
 - `Current setup`：显示当前 provider、model 和聊天 agent ready 摘要。
 - `Support`：提供 `Copy diagnostics`、GitHub 和 Setup Guide。
 - `Copy diagnostics` 不会复制完整 API key。
@@ -270,7 +270,7 @@ Info 是轻量只读诊断页，不放完整说明书。
 - DeepSeek 走 OpenAI-compatible API。
 - Setup 里选择 DeepSeek 时，会把 `llm_providers.openai.base_url` 写成 `https://api.deepseek.com`。
 - 角色配置里的 provider 仍然是 `openai`，新安装的默认模型是 `deepseek-flash`。
-- API key 写入 `.env` 的 `DEEPSEEK_API_KEY`。
+- 使用 `.env` 保存时，DeepSeek 密钥对应 `DEEPSEEK_API_KEY`。
 
 ### Models
 
@@ -428,7 +428,7 @@ Settings 里新增 `Integrations` 扩展中心，参考 Hermes 设置模块的�
 - `Skills`：加载标准 `SKILL.md` 工作流，支持内置与本地 Skill、角色归属、自动匹配、显式调用和启停。内置 Skill 只读，本地 Skill 可编辑删除。
 - `Channels`：启用 token 保护的 Webhook，把脚本或其他服务提交的任务送进同一个 Pantheon runtime。
 
-所有状态都来自本地运行时，而不是静态文案。MCP server 配置和 Plugin pack 会保存到项目的 `.pantheon/` 目录；MCP/API 密钥与 Webhook token 保存到 `.env`，注册表只保存环境变量名；本地 Skill 使用 `.pantheon/skills/<skill-id>/SKILL.md` 标准目录，旧 `.pantheon/skills.json` 首次启动时自动迁移。
+所有状态都来自本地运行时，而不是静态文案。MCP server 配置和 Plugin pack 会保存到项目的 `<data>/` 目录；MCP/API 密钥与 Webhook token 保存到 `.env`，注册表只保存环境变量名；本地 Skill 使用 `<data>/skills/<skill-id>/SKILL.md` 标准目录，旧 `<data>/skills.json` 首次启动时自动迁移。
 
 内置 Skill：
 
@@ -482,10 +482,10 @@ Workspace 相关 API：
 
 其中：
 
-- `POST /api/setup/save` 用来把 Settings / Setup 的 provider、model、API key 保存到本地 `.env` 和 `config/pantheon.yaml`。
+- `POST /api/setup/save` 用来把 Settings / Setup 的 provider、model、API key 保存到本地 `.env` 和 `pantheon.yaml`。
 - `POST /api/security/save` 用来开启或关闭本地 UI 登录锁，并把用户名、密码哈希和 session secret 保存到 `.env`。
 - `POST /api/workspace/file` 用来把前端 artifact 保存到 workspace 文件系统，会做路径保护和重名处理。
-- `POST /api/chronos/jobs` 用来创建本地定时任务，任务会保存到 `.pantheon/chronos_jobs.json`。
+- `POST /api/chronos/jobs` 用来创建本地定时任务，任务会保存到 `<data>/chronos_jobs.json`。
 - `GET /api/integrations` 返回扩展中心的运行时汇总与本地状态路径。
 - `/api/skills` 管理标准目录式 Skill；`/api/plugins` 管理数据型 prompt pack。
 - `/api/mcp/servers` 管理真实 MCP server；`test` 会启动/连接 server 并读取工具目录；`policy` 保存工具级神职和审批权限；`call` 只用于手动诊断已发现的工具；`approvals` 处理流式对话中的一次性授权。
@@ -609,7 +609,7 @@ Settings / Security，并显式传入 `--allow-network`。Chronos 仍依赖该�
 2. 分别点击 `MCP`、`Plugins`、`Skills`、`Channels`，确认每个区域都有真实操作按钮。
 3. 在 `Skills` 中确认显示 6 个内置 Skill，且每项显示归属神、触发词和 `built-in`。
 4. 点击 `Fix and Verify` 的 `Use`，补充“修复这个 Python 函数的空值错误”，发送后确认 Hephaestus 消息头与 Activity 显示该 Skill。
-5. 新建一个本地 Skill，选择 `Hephaestus`，填写触发词和工作方法，确认 `.pantheon/skills/<id>/SKILL.md` 被创建，再停用/启用各一次。
+5. 新建一个本地 Skill，选择 `Hephaestus`，填写触发词和工作方法，确认 `<data>/skills/<id>/SKILL.md` 被创建，再停用/启用各一次。
 6. 新建一个 Plugin pack，选择 `Global`，写入一条项目规则；回到对话发送任务，确认该规则会进入 agent 上下文。
 7. 在 `Channels` 中启用 Webhook 并生成 Token。使用下面的本地测试命令：
 
@@ -628,12 +628,12 @@ curl -X POST http://127.0.0.1:8000/api/channels/webhook \
 10. 在普通对话中让 Athena 完成需要该工具的任务，确认 Workspace Activity 出现 MCP 子步骤。
 11. 触发 `Ask every time` 工具，确认出现参数审批弹窗；分别测试 `Deny` 和 `Allow once`。
 12. 展开 `Schema and manual diagnostic`，填写合法 JSON 并点击 `Run diagnostic`，确认能看到真实返回值。这里是排障入口，不是日常调用方式。
-13. 确认 `.env` 只在本地保存密钥，`.pantheon/mcp_servers.json` 只保存环境变量名；同时确认 `.pantheon/skills/`、`.pantheon/plugins.json` 和 `.pantheon/mcp_servers.json` 被创建。
+13. 确认 `.env` 只在本地保存密钥，`<data>/mcp_servers.json` 只保存环境变量名；同时确认 `<data>/skills/`、`<data>/plugins.json` 和 `<data>/mcp_servers.json` 被创建。
 
 ### Memory 长期记忆
 
 1. 打开 Settings -> Memory。
-2. 确认状态为 `manual` 或 `auto`，Store 指向 `.pantheon/memory.sqlite`。
+2. 确认状态为 `manual` 或 `auto`，Store 指向 `<data>/memory.sqlite`。
 3. 在 `New memory` 输入：
 
 ```text
@@ -692,7 +692,7 @@ every 10 seconds remind me to stretch
 
 说明：
 
-- Chronos 任务保存在 `.pantheon/chronos_jobs.json`。
+- Chronos 任务保存在 `<data>/chronos_jobs.json`。
 - Web 服务停止时，后台调度循环也会停止；重启服务后会继续读取本地任务。
 - 任务真正执行时会再次调用 Pantheon，所以如果任务需要模型回答，仍然要有对应 API key。
 

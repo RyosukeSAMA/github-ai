@@ -1,5 +1,9 @@
 # Media, workflow and task recovery
 
+[简体中文](workflows.zh-CN.md) · [Desktop](desktop.md) · [Web](web.md) · [CLI](cli.md)
+
+> For **stable v0.4.0**, run `pantheon media` to read JSON settings. Use OpenAI for image generation with `pantheon image`. The Gemini and Iris examples below require **main** or **Desktop beta.26**. [Source installation](setup.md#source-install)
+
 Task success flags, CLI exit codes and Web interruption recovery are described in [Task outcomes and recovery](task-results.md).
 
 Finish [installation](setup.md), then save a chat provider in Settings → Setup. Workspace settings are shared by Web, CLI and SDK; model overrides in one conversation do not change other chats or global defaults.
@@ -8,7 +12,7 @@ Web follow-ups include recent text from the active chat: up to 16 user/assistant
 
 Prompt enhancement uses the Hermes model assigned to the current chat. Models supports saved custom model IDs and optional exact-ID entry for one role or all chat roles. A model being absent from a supplier catalog does not prove it is unusable; use Test this role to check access. Reply model labels record the execution model and survive model changes and reloads. Older messages without that record display “Model not recorded.”
 
-Use `pantheon chat --session my-project` for an explicit continuous CLI conversation (see [continuous sessions](interaction-upgrades.md)). Each `pantheon ask` CLI command remains an independent task; it does not automatically continue a Web chat or an earlier CLI command. CLI tasks read the saved role defaults and provider connections from the same workspace. Web “Current chat only” selections do not change CLI models; saving “New chat defaults” updates the workspace defaults used by subsequent CLI tasks as well. These defaults can use one provider or different providers per role. The CLI command syntax and temple layout are unchanged in v0.3.2.
+Use `pantheon chat --session my-project` for an explicit continuous CLI conversation (see [continuous sessions](interaction-upgrades.md)). Each `pantheon ask` CLI command remains an independent task; it does not automatically continue a Web chat or an earlier CLI command. CLI tasks read the saved role defaults and provider connections from the same workspace. Web “Current chat only” selections do not change CLI models; saving “New chat defaults” updates the workspace defaults used by subsequent CLI tasks as well. These defaults can use one provider or different providers per role.
 
 ## Images and PDFs
 
@@ -43,6 +47,8 @@ Save a Gemini or OpenAI connection and select an image model in Web **Settings �
 | OpenAI | GPT Image 2.6 Flare (`gpt-image-2.6-flare`) | GPT Image 2.6 Sunburst (`gpt-image-2.6-sunburst`) or a custom ID |
 
 Existing IDs remain selected. To upgrade, choose a preset and save it. The official Google connection uses the native Gemini API for Nano Banana. A custom gateway must support the OpenAI-compatible image endpoint.
+
+**Media subcommands on main only**
 
 For the CLI, configure the provider key in your workspace. Run `pantheon media status` to see each saved model, test result and time. Run `pantheon media setup` to change one selection. Neither command contacts a provider.
 
@@ -89,11 +95,20 @@ Info → Budgets controls task/24-hour attempts, output tokens and local cost es
 
 Token prices use your input/output USD rates per million tokens. Media uses your conservative USD estimate per request rather than counting base64 as text tokens. A USD cap blocks unpriced models before sending. Failed/unmetered calls retain reservations; estimates are not provider invoices.
 
+```json
+{
+  "task_requests": 12,
+  "daily_requests": 100,
+  "prices": {},
+  "operation_prices": {}
+}
+```
+
 Save a JSON policy with `pantheon budgets --policy policy.json`. Prices are keyed by `provider/model-id`: `prices` values contain `input`/`output` rates, while `operation_prices` values are USD per media request. Request limits can be used without price estimates.
 
 ## Resume and archives
 
-Use Info → Task history → Resume failed steps / Download full archive, or:
+Use Info → Task history → Resume failed steps / Download full archive, or run one of these commands. Replace `TASK_ID` with the recorded ID. Choose a new filename for the archive to avoid overwriting an earlier export.
 
 ```sh
 pantheon tasks
@@ -106,7 +121,7 @@ Resume uses saved defaults and the original plan; successful checkpoints are reu
 
 Task details may show a marked 200,000-character excerpt; full JSON archives are not truncated. Stop prevents subsequent calls, but an accepted synchronous provider request can still finish and be billed.
 
-Offline backups include uploaded/generated media. Restore disables chat callbacks and marks queued events interrupted, preventing automatic message replay. It merges saved files without deleting files absent from the backup.
+Offline backups include uploaded/generated media. Restore disables chat callbacks and marks queued events interrupted, preventing automatic message replay. It merges saved files without deleting files absent from the backup. [Backup instructions](setup.md#backup)
 
 
 Current Media page, without configured keys or a claimed successful generation:

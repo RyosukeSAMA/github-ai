@@ -1,6 +1,8 @@
 # Pantheon Desktop：按钮与功能说明
 
-本文以 **0.5.0-beta.20** 为基础，角色、连接与媒体章节已更新到 **beta.26**。客户端保持英文；本说明保留实际英文名称，中文解释用途。依据当前桌面界面及点击处理代码整理，不代表每项功能都已经通过真实第三方账号或所有操作系统的验收。
+[Desktop 入门](../desktop.zh-CN.md) · [下载与升级](../../desktop/downloads.md) · [Web](../web.zh-CN.md) · [CLI](../cli.zh-CN.md)
+
+以下按钮说明覆盖 **Desktop beta.26** 的使用流程。保留界面英文名称，使用中文解释操作。章节中的早期版本号标记功能加入的阶段。真实第三方账号和不同系统的权限表现需在使用时核对。
 
 ## 先认识界面
 
@@ -326,7 +328,7 @@ DeepSeek、OpenAI 和 Anthropic 使用对应图标，Gemini 使用通用服务�
 - **Review for gaps / Refine this result**：只生成可编辑的追问草稿，仍需手动发送。
 
 
-## beta.21 本地预览：项目概览与续做
+## 项目概览与续做（beta.21 起）
 
 客户端左侧 **Project overview**、Web 左侧 **Project overview & continue** 打开同一套项目状态界面。**Add project entry** 可以添加目标、决定、成果、待办或检查说明；候选决定要确认后才进入新任务上下文。**Edit / Delete / Replace decision / Mark done** 用于纠正、删除、替换或完成条目。
 
@@ -335,7 +337,7 @@ DeepSeek、OpenAI 和 Anthropic 使用对应图标，Gemini 使用通用服务�
 **Accept current file version** 只更新已登记文件的哈希基线；“文件未变化”“任务执行完成”“独立测试通过”是不同的状态。检查说明始终是用户报告，不会显示为独立验收通过。两端需要连接同一个工作区/服务才能共享数据；不同电脑上的独立文件夹不会自动同步。完整边界见[项目续做说明](../../desktop/project-continuity.md)。
 
 
-## beta.22 本地预览：网站验收、修复和交接
+## 网站验收、修复和交接（beta.22 起）
 
 左侧 **Delivery checks** 打开网站交付流程。先填写目标、HTML 入口文件和所需输出文件，保存 **Save criteria**；模型生成后先审阅保存文件，再用 **Run checks** 对实际文件做浏览器检查，此操作不调用模型。可选交互检查用于点击指定按钮并核对可见结果。
 

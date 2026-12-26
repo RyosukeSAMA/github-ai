@@ -1,50 +1,39 @@
-# Frequently Asked Questions
+# Frequently asked questions
 
-## General
+[简体中文](faq.zh-CN.md) · [Home](../README.md) · [Desktop](desktop.md) · [Web](web.md) · [CLI](cli.md)
 
-### What is Pantheon, in one sentence?
+## Getting started
 
-A framework where multiple specialized AI agents (called "gods") collaborate on tasks, coordinated by an orchestrator (Hermes).
+### What is Pantheon?
 
-### Why the Greek mythology theme?
+Pantheon is a local workspace where Hermes routes tasks to specialists. The names describe their jobs. For example, Hephaestus writes code and Athena researches. You can pick a role, let Hermes plan or request a multi-role task. [Role guides](roles/README.md)
 
-It's a memorable mental model: each "god" has a domain (Hephaestus = forge = code, Athena = wisdom = research). You can rename them however you like.
+### Which installation do I have?
 
-### Is Pantheon production-ready?
+[Desktop](desktop.md) bundles its own runtime. The [stable installer](setup.md#install) installs Web and CLI together. Stable v0.4.0 and [main](setup.md#source-install) may print the same version. If `pantheon setup --help` reports an unknown command, use [Web model settings](web.md#models). On main, `pantheon setup` edits models and `pantheon roles` displays them.
 
-**No.** Pantheon is still in alpha. It now includes an optional local login lock and persistent local memory, but it is not a multi-user security boundary and does not yet provide production-grade rate limiting, audit logs, or distributed execution. Use it for local experiments and prototypes.
+### Does Windows require WSL?
 
-### How is this different from LangChain / AutoGen / CrewAI?
+No. Use the native Windows 11 installer for Desktop or PowerShell for Web and CLI. Open Ubuntu only if you deliberately chose WSL.
 
-| Framework | Focus | Pantheon |
-|-----------|-------|----------|
-| LangChain | Composable LLM chains | Different abstraction (role-based, not chain-based) |
-| AutoGen | Multi-agent conversations | Pantheon has one orchestrator, not free-form chats |
-| CrewAI | Roles + tasks | Very similar! Pantheon is lighter, has explicit models per role, no CrewAI-specific dependencies |
+### Can I deploy this for a team?
 
-Pantheon is intentionally **small**. No heavy framework. Read the code in an afternoon.
+Use Pantheon for local work. The optional login lock is designed for one operator. Before changing the local bind address, review the [remote access requirements](setup.md). Do not expose project files or the terminal to public access.
 
 ## Configuration
 
-### Do I need both OpenAI and Anthropic keys?
+### Do I need multiple API keys?
 
-No. All four chat roles can share a single provider, including a local Ollama installation. Chronos schedules tasks locally. [Iris](roles/iris.md) uses a separately configured Gemini or OpenAI image model.
+One provider can serve the four chat roles, including [local Ollama](setup.md#ollama). Chronos runs locally. Desktop beta.26 and main also include [Iris](roles/iris.md), which needs a separate image model. A suitable Gemini key can cover chat, image generation and file analysis. Verify each capability separately.
 
-### Why does Pantheon show six gods but only four chat models?
+### Why is a model missing or unchanged?
 
-Hermes, Hephaestus, Athena and Apollo use chat models. Set their assignments in **Models**. Choose the image model for Iris in **Media**. Chronos needs no model to schedule a job. You can use one Google AI Studio key for Gemini chat, file analysis and image generation if the account has access to each model. Test the capabilities separately.
+Check the provider, endpoint and exact model ID. Where available, choose **Use custom model ID**. A display label may differ from the API ID. A saved connection still needs a role assignment. Check the current task or chat before changing shared defaults. **Test API** may incur charges.
 
-### Can I use a model not in the dropdown?
+### How do I change Hermes or disable a role?
 
-Yes. In Web Setup, enable `Use custom model ID`, or edit the role's `model:` field directly. Pantheon passes that ID to the provider, so an invalid or unavailable model will fail when the API is tested or called.
+Use **Models → New chat defaults** in Web or `pantheon setup hermes` on main. For manual YAML edits, check the [active file](setup.md#paths) and merge only the relevant keys into the existing sections. For example, disable Chronos as follows.
 
-### Can I add a new provider (e.g. Cohere, Mistral)?
-
-Yes. Create `pantheon/llm/<provider>_client.py` implementing `BaseLLMClient`, then register it in `pantheon/llm/__init__.py: get_llm_client()`. The interface is two methods: `complete()`.
-
-### Can I disable a role?
-
-In `pantheon.yaml`:
 ```yaml
 pantheon:
   roles:
@@ -52,78 +41,37 @@ pantheon:
       enabled: false
 ```
 
-### How do I change the planner (Hermes's) model?
-
-In `pantheon.yaml`:
-```yaml
-pantheon:
-  hermes:
-    model: gpt-5.5
-    provider: openai
-```
-
-Use your strongest model here — Hermes's planning quality bounds the whole system's quality.
-
 ## Usage
 
 ### Can I stream the output?
 
-The Web UI streams lifecycle, planning, tool, and completion events over SSE. The current LLM adapters still return each model response as one completed result rather than provider-level token chunks.
-
-### Can roles call each other?
-
-Only via Hermes in `multi` mode. There is no unrestricted role-to-role conversation loop; Hermes owns the plan, executes the steps, and synthesizes the result.
+Supported Web connections stream role replies and final summaries. Planning and some internal operations still use complete responses. Use `pantheon ask --stream "Explain SQLite"` for one CLI task. For incompatible gateways, turn off **Show incremental output** or use `pantheon chat --session my-project --no-stream`.
 
 ### Can I save conversation history?
 
-Yes in the Web UI. Conversations are stored in `.pantheon/conversations.json` with a browser cache, JSON export/import, archive/restore, and deletion controls, while confirmed long-term memories are stored in `.pantheon/memory.sqlite`. CLI and SDK callers should still manage their own conversation transcript when they need full session history.
+Web stores conversations in `conversations.json` under the `data` directory from `pantheon paths`. Use **Settings → Info** to export or import chats. For CLI history, reuse `pantheon chat --session my-project` in the same workspace. Each `pantheon ask` starts independently. SDK callers supply `history` explicitly. [Backups](setup.md#backup)
 
-### Can I use Pantheon from a FastAPI / Django app?
+### Can roles call each other?
 
-Yes — just instantiate `Pantheon()` once at startup and call `p.ask()` from your endpoints. Don't create a new instance per request.
+Hermes coordinates the plan and combines results. If Auto chooses the wrong role, specify `--role athena` for research or `--multi` for a multi-step task with `pantheon ask`.
 
 ### How much do calls cost?
 
-Request counts vary: explicit direct-role tasks skip planning; Auto uses a planner, Multi-role adds synthesis, and tools/context compaction/media or bounded recovery can add calls. Use Settings → Info → Budgets or `pantheon budgets` to inspect actual attempts and set caps. Token rates and per-media-operation prices are user-supplied local estimates, not provider invoices.
+Planning, execution, synthesis, recovery and media can each make calls. Inspect **Settings → Info**, `pantheon usage` and `pantheon budgets`. Estimates depend on the prices you enter. Check the provider's bill for actual charges. Interrupted requests may still be billed.
 
 ### Can I use images, PDFs or audio?
 
-Yes. Gemini, OpenAI and Anthropic can read images and PDFs. Iris uses a Gemini or OpenAI image model. Audio transcription uses OpenAI. See [workflows](workflows.md). Browser dictation is separate and depends on browser support.
+OpenAI and Anthropic support image and PDF analysis with compatible models. OpenAI supports transcription and image generation. Desktop beta.26 and main add Gemini for file analysis and image generation with Iris. Browser dictation depends on the browser. [Media settings](workflows.md)
 
 ### Can I continue a failed task?
 
-Use Web Info → Task history → Resume failed steps or `pantheon tasks --resume ID`. Successful checkpoints are reused. Review uncertain external actions first. Older tasks without checkpoints must be restarted from their saved request.
-
-### Is Windows native now?
-
-Yes: the PowerShell installer, per-user startup service and ConPTY terminal do not require Ubuntu/WSL. WSL remains optional. See [setup](setup.md).
+Check the task record and external actions before retrying. Use **Settings → Info → Task history → Resume failed steps** or `pantheon tasks --resume TASK_ID`. Tasks without checkpoints require a new request.
 
 ## Errors
 
-### "No API key for provider 'X'"
+- **No API key** — Check the assigned connection, credential store and workspace. [Troubleshooting](setup.md#troubleshooting)
+- **Role is not registered** — Check `pantheon roles`, spelling, enabled roles and build. Stable v0.4.0 lacks Iris.
 
-Set the key in `.env` or the shell. See [setup.md](setup.md).
+## Development
 
-### "Role 'X' is not registered"
-
-You used `p.ask(..., mode="role:nonexistent")` or the planner hallucinated a role. Check `pantheon.yaml` and `pantheon.roles.__init__`.
-
-### Hermes keeps picking the wrong god
-
-Try lowering the planner temperature (set `hermes.temperature: 0.0` in `pantheon.yaml`). Also check the role `description` strings — Hermes decides based on those.
-
-### Hermes always picks single role and never uses multi
-
-Either your tasks are genuinely single-step, or your task descriptions are too vague. Try `mode="multi"` explicitly first to see if multi-step works, then iterate on task phrasing.
-
-## Contributing
-
-See [CONTRIBUTING.md](../CONTRIBUTING.md). Short version:
-
-- New role? → subclass `Role`, register in YAML.
-- Bug? → open an issue with a minimal repro.
-- Feature? → open an issue first to discuss; PRs without alignment often stall.
-
-## License
-
-MIT. Do what you want, just keep the copyright notice.
+Reuse a `Pantheon()` instance in a web application and call `p.ask()` with the intended history. For a new provider, implement `BaseLLMClient.complete()` and register the client in [the factory](../pantheon/llm/__init__.py). See [architecture](architecture.md), [contributing](../CONTRIBUTING.md) and the [MIT license](../LICENSE).

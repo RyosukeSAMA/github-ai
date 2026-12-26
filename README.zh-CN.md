@@ -25,6 +25,8 @@
 
 [快速开始](#quick-start) · [神祇角色](#agent-roles) · [扩展中心](#integrations) · [架构](#architecture) · [文档](#documentation)
 
+**使用手册** · [Desktop](docs/desktop.zh-CN.md) · [Web](docs/web.zh-CN.md) · [CLI](docs/cli.zh-CN.md)
+
 </div>
 
 ![Pantheon Web UI 的月光神殿与 Iris 绘图入口](docs/images/pantheon-web-temple-v2-dark.png)
@@ -59,7 +61,7 @@ Pantheon 把一个需求变成可观察、可控制的本地协作流程。使�
 
 新增能力：图片/PDF 理解、Iris 图片生成（Gemini 或 OpenAI）、音频转文字、Telegram/Slack/Discord 回调、任务检查点与完整归档、工作区预算、系统凭据存储和原生 Windows 安装。CLI、Web、SDK 共用这些能力。
 
-Pantheon 以本地为中心：配置、Memory、定时任务、扩展状态和 Web 会话保存在所选工作区；浏览器还保留会话缓存和显示偏好。只有在执行任务时，相关内容才会发送给你启用的模型 Provider 或外部集成。
+Pantheon 按工作区在本机保存会话、记忆和定时任务。多个工作区可能共用供应商默认配置和凭据。任务内容可能发送给你启用的供应商和外部集成。
 
 ### 桌面端 · 续做项目，检查交付
 
@@ -75,20 +77,18 @@ Pantheon 以本地为中心：配置、Memory、定时任务、扩展状态和 W
 
 ## 快速开始
 
-下面的流程假设用户第一次接触 Python 和命令行，并从一台尚未准备开发环境的电脑开始。Pantheon 已测试 Python 3.10-3.12，推荐使用 Python 3.11 或 3.12。
+| 使用指南 | 安装方式 | 第一步 |
+| --- | --- | --- |
+| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
+| [Web](docs/web.zh-CN.md) | 稳定版 v0.4.0 或 main | `pantheon web` → **Settings → Setup** → **Models** |
+| [CLI](docs/cli.zh-CN.md) | 稳定版 v0.4.0 | 先在 Web 保存默认模型，再运行 `pantheon roles` |
+| [CLI](docs/cli.zh-CN.md) | 源码版 main | `pantheon setup` → `pantheon roles` |
 
-| 电脑系统 | 使用环境 | 当前支持状态 |
-|---|---|---|
-| macOS 13 或更新版本 | Terminal + Homebrew + Python 3.11/3.12 | 推荐 |
-| Ubuntu 22.04/24.04 | Terminal + 系统 Python | 推荐，CI 已覆盖 |
-| Windows 11 | 原生 PowerShell + Python 3.11/3.12 | 原生安装、后台启动和 ConPTY 终端；CI 验收 |
-| Windows + WSL2 Ubuntu | Ubuntu 22.04/24.04 | 可选 Linux 环境 |
+Desktop 与单独安装的 Web/CLI 分别更新。Web 和 CLI 命令请在目标项目文件夹内执行。四个聊天角色可共用一个云端 API 密钥或本地 Ollama 模型。真实测试和云端任务可能计费。
 
-此外还需要 Git、现代浏览器（macOS/Linux 安装还使用 `curl`），以及一个模型 Provider 的 API key，或者本地 Ollama。ChatGPT 订阅不包含 OpenAI API 使用权限。如果还没有 key，请先阅读[服务商准备说明](docs/setup.zh-CN.md)。
+### Web 与 CLI 稳定版
 
-### 一行安装
-
-先准备 Git 和 Python 3.10–3.12。macOS/Ubuntu 还需要 `curl` 与 `venv`。脚本会检查缺少的组件并给出对应命令。
+准备 Git 和 Python 3.10–3.12，macOS/Linux 还需 `curl` 和 `venv`。详见 [分系统安装步骤](docs/setup.zh-CN.md)。
 
 **macOS / Ubuntu：**
 
@@ -102,107 +102,13 @@ curl -fsSL https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RyosukeSAMA/github-ai/main/scripts/install.ps1 | iex"
 ```
 
-Windows 缺少基础组件时，先运行以下命令，再打开新的 PowerShell 窗口：
-
-```powershell
-winget install --id Git.Git -e --source winget
-winget install --id Python.Python.3.12 -e --scope user
-```
-
-安装完成后，打开一个新的终端窗口，运行 `pantheon web`，再打开 <http://127.0.0.1:8000/>，按 Settings → Setup 的引导配置模型服务商。macOS/Ubuntu 默认安装到 `~/github-ai`，Windows 默认安装到 `%LOCALAPPDATA%\Pantheon\app`。CLI 启动器加入当前用户 PATH。
-
-安装脚本选择最新稳定 Release。更新使用 `pantheon update`，回退使用 `pantheon update --rollback`。先验证新环境再切换；有未提交源码或运行中任务时会停止更新；已有设置和工作区数据保留。详见[安装与更新说明](docs/setup.zh-CN.md)。
-
-如果希望逐项安装，请按下面的步骤操作。
-
-### 第一步：准备电脑
-
-**macOS：**打开“终端”，先运行：
-
-```bash
-xcode-select --install
-```
-
-完成弹出的系统安装窗口后，再检查 Homebrew：
-
-```bash
-brew --version
-```
-
-如果提示找不到命令，安装 Homebrew，并按照安装程序最后显示的说明设置 shell 路径：
-
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-关闭并重新打开终端，然后执行：
-
-```bash
-brew install python@3.12 git
-python3.12 --version
-git --version
-```
-
-**Ubuntu Linux：**打开终端，依次运行：
-
-```bash
-sudo apt update
-sudo apt install -y git curl python3 python3-venv python3-pip
-python3 --version
-git --version
-```
-
-**Windows 11：**以管理员身份打开 PowerShell，执行 `wsl --install -d Ubuntu-24.04`，重启电脑后打开 **Ubuntu 24.04**，再执行上面的 Ubuntu 命令。请把 Pantheon 下载到 Linux 主目录，不要放在 `/mnt/c` 下。
+新开终端，进入项目目录，运行 `pantheon paths` 核对工作区。接下来请选择 [Web](docs/web.zh-CN.md) 或 [CLI](docs/cli.zh-CN.md)。
 
 <a id="source-install"></a>
 
-### 第二步：下载并安装 Pantheon
+### Web 与 CLI 源码版
 
-以下手动源码安装步骤适用于 macOS、Ubuntu 和 WSL。原生 Windows 用户使用上方一行安装后，直接进入第三步配置服务商。
-
-```bash
-cd ~
-git clone https://github.com/RyosukeSAMA/github-ai.git
-cd github-ai
-```
-
-**macOS** 用户执行：
-
-```bash
-python3.12 -m venv .venv
-```
-
-**Ubuntu 或 WSL** 用户执行：
-
-```bash
-python3 -m venv .venv
-```
-
-然后所有系统继续执行：
-
-```bash
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-pantheon --version
-```
-
-最后一条命令应显示 `pantheon 0.4.0` 或更新版本。
-
-### 第三步：启动并配置 Web UI
-
-```bash
-pantheon web
-```
-
-保持终端窗口打开，并访问 <http://127.0.0.1:8000/>。然后：
-
-1. 在 **Settings → Setup** 选择你拥有 API key 的供应商（或本地 Ollama），填写密钥，保留官方 Base URL。
-2. 选择用于测试的模型，点击 **Test API → Save provider connection**。保存连接不会更改角色模型。
-3. 打开 **Models**，选择 **New chat defaults**，在 **Use one model for all chat roles** 中选择供应商和模型，点击 **Apply to all chat roles → Save new chat defaults**。只配置一家即可使用。
-4. 多家混用是可选功能：分别添加供应商连接，再逐个角色选择模型。**Current chat only** 只更改当前聊天；旧聊天保留各自的模型选择。
-
-点击 **New Chat**，发送一个简单任务，例如 `写一个 Python hello world 示例`。看到模型回复，并且 Activity 显示任务完成，就代表安装成功。按终端中的 `Control-C` 可以停止 Pantheon。
+需要终端配置向导、Iris、Gemini 或交付检查时，请按 [macOS、Linux 和 Windows 源码步骤](docs/setup.zh-CN.md#source-install)安装。两版可能都显示 `0.4.0`，请用 `pantheon setup --help` 确认是否支持向导。
 
 <details>
 <summary>查看供应商连接与角色模型设置</summary>
@@ -212,52 +118,6 @@ pantheon web
 </p>
 示例配置。连接测试验证所选模型，添加多家供应商是可选功能。
 </details>
-
-### 以后再次启动
-
-```bash
-cd ~/github-ai
-source .venv/bin/activate
-pantheon web
-```
-
-各系统命令、预期输出、API key 说明、更新、卸载和逐项排错请阅读[中文新手安装指南](docs/setup.zh-CN.md)。英文用户可阅读 [English beginner setup guide](docs/setup.md)。
-
-<details>
-<summary>可选：登录电脑后自动启动</summary>
-
-确认手动启动成功后，macOS 和 Linux 用户可以执行：
-
-```bash
-pantheon service install
-pantheon service status
-```
-
-服务仍然只监听 `127.0.0.1:8000`。WSL 用户应继续手动启动，除非 WSL 已启用 systemd。
-
-</details>
-
-<details>
-<summary>高级用法：手动配置文件</summary>
-
-```bash
-cp config/pantheon.example.yaml config/pantheon.yaml
-cp .env.example .env
-```
-
-把需要的 key 写入 `.env`，再在 `config/pantheon.yaml` 中设置对应的 Provider、模型和 Base URL。不要提交这两个本地文件。
-
-</details>
-
-### 第一个正式任务
-
-1. 点击 **New Chat**，保持 **Auto** 模式。
-2. 输入一个明确任务，例如 `构建一个响应式个人主页并返回完整 HTML`。
-3. 打开 **Workspace**，查看 Hermes 计划、当前 Agent 和执行步骤。
-4. 使用 **Preview** 查看 HTML，使用 **Files** 管理文件，使用 **Terminal** 执行本地命令。
-5. 在输入框键入 `/`，可以使用 `/multi`、`/schedule`、`/memory`、`/skills`、`/preview` 等命令。
-
-Web UI 可将 API key 保存到 `.env` 或受支持的系统凭据存储，Provider、Base URL 和模型选择写入配置文件；实际路径在 Setup 中显示。修改后端配置后，如需完整重载运行时，请重启 `pantheon web`。
 
 <a id="agent-roles"></a>
 
@@ -315,9 +175,11 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 
 ## Memory 与定时任务
 
+下文的 `<data>` 指在目标项目运行 `pantheon paths` 得到的 `data` 目录，适用于 Web 和 CLI。
+
 ### Memory
 
-Memory 保存在 `.pantheon/memory.sqlite`，可以设为全局，或只作用于 Hermes、Hephaestus、Athena、Apollo、Chronos 中的某个角色。
+Memory 保存在 `<data>/memory.sqlite`，可以设为全局，或只作用于 Hermes、Hephaestus、Athena、Apollo、Chronos 中的某个角色。
 
 - 说“记住……”或使用 `/remember` 可以明确保存记忆。
 - Pantheon 可以从普通对话中提出记忆建议，由用户一键确认。
@@ -326,7 +188,7 @@ Memory 保存在 `.pantheon/memory.sqlite`，可以设为全局，或只作用�
 
 ### Chronos
 
-Chronos 会把支持的自然语言时间表达转换为持久化任务，并保存到 `.pantheon/chronos_jobs.json`。选择 Chronos 或使用 `/schedule`，可以创建、查看、暂停、恢复、立即运行和删除任务。
+Chronos 会把支持的自然语言时间表达转换为持久化任务，并保存到 `<data>/chronos_jobs.json`。选择 Chronos 或使用 `/schedule`，可以创建、查看、暂停、恢复、立即运行和删除任务。
 
 定时任务会在重启后恢复，但它是本地调度器：Pantheon Web 服务停止期间不会执行任务。
 
@@ -368,7 +230,11 @@ GitHub、Context7 和 Figma Desktop 是连接表单预设，不是 Pantheon 内�
 
 在 **Settings → Info** 设置独立步骤并发数、失败恢复次数和预算；CLI 的 `pantheon workflow`、`pantheon budgets` 及 SDK 的 `p.services` 共用这些设置。额度为 0 表示不限；金额额度需要用户提供模型单价或每次媒体请求的费用估算。
 
+**Web/CLI 的 main 源码版和 Desktop beta.26** 支持 Iris、Gemini。稳定版 v0.4.0 用 `pantheon media` 查看 JSON 设置，没有 Iris 角色。下方命令以 main 为例，请按需单独执行。
+
 在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。命令行用 `pantheon media status` 查看状态，用 `pantheon media setup` 逐项设置。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
+
+请替换示例路径和 `TASK_ID`。导出时使用新文件名，避免覆盖之前的归档。
 
 ```sh
 pantheon ask --file report.pdf "总结这个文件中的关键证据"
@@ -388,7 +254,9 @@ pantheon tasks --archive TASK_ID > result.json
 
 *这是配置示意图，并非实时截图。模型可用性取决于版本和提供商；图中的 API 调用尚未测试。*
 
-首次在交互终端运行 `pantheon` 时，如果没有已保存的配置，会进入模型向导。已有配置时，运行 `pantheon setup` 可重新选择。向导先显示配置文件路径，保存前会请你确认。共享配置会影响使用它的其他工作区。新增的 API 密钥保存在向导显示的本机 `.env` 文件中。
+**稳定版 v0.4.0**　[在 Web 保存默认模型](docs/web.zh-CN.md#models)，再用 `pantheon roles` 查看名单。
+
+**main 源码版**　首次在交互终端运行 `pantheon` 时，如果没有已保存的配置，会进入模型向导。已有配置时，运行 `pantheon setup` 可重新选择。向导先显示配置文件路径，保存前会请你确认。共享配置会影响使用它的其他工作区。新增的 API 密钥保存在向导显示的本机 `.env` 文件中。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -399,6 +267,10 @@ pantheon tasks --archive TASK_ID > result.json
 | `pantheon paths` | 查看当前使用的配置路径 |
 
 配置和查看列表都不会调用模型。`untested` 表示当前工作区没有匹配的验证记录，`missing key` 表示缺少密钥，`local` 表示 Chronos 在本地运行。
+
+使用 `pantheon chat --session my-project` 续接终端会话。按任务/角色/阶段查看用量：`pantheon usage`。流式开关、连接管理及键盘操作见[交互增强说明](docs/interaction-upgrades.md)。
+
+以下任务示例两版均可使用，调用模型可能产生费用。
 
 ```bash
 # 让 Hermes 自动决定路由
@@ -434,17 +306,17 @@ for step in result["steps"]:
 | 位置 | 保存内容 |
 |---|---|
 | 浏览器 `localStorage` | 会话缓存、显示偏好和部分 UI 状态 |
-| `.pantheon/conversations.json` | Web 会话；在 Settings → Info 导出或导入备份 |
-| `.pantheon/usage.sqlite` | Provider 返回的 API 调用及 token 统计 |
-| `.env` | API key、Webhook Token 和本地登录配置 |
-| `config/pantheon.yaml` | Provider、模型、角色、Web 和日志配置 |
-| `.pantheon/memory.sqlite` | 长期记忆和记忆建议 |
-| `.pantheon/chronos_jobs.json` | Chronos 任务和运行状态 |
-| `.pantheon/mcp_servers.json` | MCP Server 与策略；密钥只保存环境变量名引用 |
-| `.pantheon/plugins.json` | 本地 Plugin Prompt Packs |
-| `.pantheon/skills/` | 本地标准 Skills |
+| `<data>/conversations.json` | Web 会话；在 Settings → Info 导出或导入备份 |
+| `<data>/usage.sqlite` | Provider 返回的 API 调用及 token 统计 |
+| `.env` 或系统凭据存储 | API 密钥，实际位置见 Setup。本地登录设置保存在 `.env`。 |
+| `pantheon paths` 的 `config` | Provider、模型、角色、Web 和日志配置 |
+| `<data>/memory.sqlite` | 长期记忆和记忆建议 |
+| `<data>/chronos_jobs.json` | Chronos 任务和运行状态 |
+| `<data>/mcp_servers.json` | MCP Server 与策略；密钥只保存环境变量名引用 |
+| `<data>/plugins.json` | 本地 Plugin Prompt Packs |
+| `<data>/skills/` | 本地标准 Skills |
 
-仓库内的这些本地文件均已加入 `.gitignore`，应继续保留在本机。
+请妥善保管数据和凭据。更新或移动项目前，核对[实际路径](docs/setup.zh-CN.md#paths)和[备份范围](docs/setup.zh-CN.md#backup)。
 
 > [!IMPORTANT]
 > Pantheon 包含文件写入和终端执行 API，默认只监听 `127.0.0.1`。使用 `0.0.0.0`、局域网地址、NAS、远程服务器或反向代理前，请先在 **Settings → Security** 开启登录锁，并增加防火墙或代理访问控制。当前登录锁面向单个本地操作者，不是公网多用户鉴权系统。
@@ -453,9 +325,9 @@ for step in result["steps"]:
 
 ## 当前边界
 
-Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以下限制：
+Pantheon 面向本机使用。以下限制对应当前源码。
 
-- 安全的独立步骤可并行，默认 3 个、最多 4 个；依赖步骤和有外部操作的步骤保持顺序。模型响应目前按完整消息返回，不是供应商逐 token 流式输出。
+- 安全的独立步骤可并行，默认 3 个、最多 4 个；依赖步骤和有外部操作的步骤保持顺序。支持流式的连接可逐段显示角色回复和总结。单次 CLI 提问可用 `pantheon ask --stream`。
 - 失败恢复默认最多 1 轮，可设置 0–2 轮；仅修复原计划内失败指令，不扩大任务、不改变角色或依赖、不静默重跑外部操作。
 - 图片/PDF 理解使用配置的 Gemini、OpenAI 或 Anthropic 视觉模型。Iris 支持 Gemini 或 OpenAI 绘图，音频转写需要 OpenAI API 权限。上传只保存在本地，发送任务或明确点击媒体操作才调用供应商。其他二进制格式暂不支持。
 - 聊天平台支持文本任务，Web 或后台服务需要运行。本版不转发平台附件，也不为每个平台线程维护独立连续对话。
@@ -485,7 +357,7 @@ Pantheon v0.4.0 仍是 Alpha 阶段的本地工作区，部署前需要了解以
             聊天模型   ·   绘图模型   ·   本地调度
 
 Web 运行时：SSE Activity · Workspace · Preview · Files · Terminal
-本地状态：.env · pantheon.yaml · .pantheon/ · 浏览器会话
+本地状态：.env · pantheon.yaml · <data>/ · 浏览器会话
 ```
 
 运行时负责路由、角色执行、Memory/Skill 上下文注入、MCP 审批与调用、结果汇总和 SSE 进度事件。详细流程见 [docs/architecture.md](docs/architecture.md)。
@@ -544,15 +416,19 @@ CI 不会获取或测试真实 Provider 密钥。
 
 | 文档 | 内容 |
 |---|---|
-| [中文新手安装指南](docs/setup.zh-CN.md) | 按系统准备环境、安装、首次配置、更新、卸载和逐项排错 |
+| [Desktop](docs/desktop.zh-CN.md) | 安装桌面应用、连接模型、审阅文件和恢复项目 |
+| [Web](docs/web.zh-CN.md) | 启动本机服务、保存新会话默认值和排查回复问题 |
+| [CLI](docs/cli.zh-CN.md) | 判断版本、配置角色和续接终端会话 |
+| [Web 与 CLI 安装维护](docs/setup.zh-CN.md) | 按系统准备环境、安装、首次配置、更新、卸载和逐项排错 |
+| [Desktop 按钮说明](docs/desktop/controls.zh-CN.md) | 英文界面逐项中文说明 |
 | [核心补齐进度与数据备份](docs/core-readiness.zh-CN.md) | 开发进度、数据路径、任务管理和离线备份恢复 |
 | [English setup guide](docs/setup.md) | English OS-specific installation and troubleshooting |
 | [工作流与媒体指南](docs/workflows.zh-CN.md) | 预算、并行、恢复、图片/PDF 和音频 |
 | [聊天平台](docs/channels.zh-CN.md) | Telegram、Slack、Discord 配置 |
-| [Web UI 指南](docs/web-ui.md) | Workspace、Memory、Integrations、测试和快捷键 |
+| [Web 进阶参考](docs/web-ui.md) | Workspace、Memory、Integrations、测试和快捷键 |
 | [架构说明](docs/architecture.md) | 路由、执行流程与组件设计 |
 | [角色说明](docs/roles/) | 各神祇 Prompt 与职责 |
-| [FAQ](docs/faq.md) | 常见配置和行为问题 |
+| [FAQ](docs/faq.zh-CN.md) | 常见配置和行为问题 |
 | [Changelog](CHANGELOG.md) | 版本更新记录 |
 | [贡献指南](CONTRIBUTING.md) | 开发与贡献流程 |
 
@@ -561,8 +437,8 @@ CI 不会获取或测试真实 Provider 密钥。
 - [x] **v0.1**：5 个角色、Hermes 调度、CLI、Web UI 和 SDK
 - [x] **v0.2**：多会话工作区、实时 Activity、Chronos、Memory、Skills、MCP、Webhook 和本地登录锁
 - [x] **v0.2.1**：自动启动服务、Playwright 回归、Provider smoke test 和 FastAPI lifespan 迁移
-- [ ] **v0.3**：原生频道适配器、MCP resources/prompts 和可视化任务编排
-- [ ] **v0.4**：可安装扩展目录、语义记忆检索和可观测性
+- [ ] MCP resources/prompts 和可视化任务编排
+- [ ] 可安装扩展目录、语义记忆检索和可观测性
 - [ ] **v1.0**：多用户身份、审计日志、限流和分布式执行
 
 ## 贡献
@@ -572,5 +448,3 @@ CI 不会获取或测试真实 Provider 密钥。
 ## License
 
 MIT © 2024–2026 RyosukeSAMA
-
-连续终端会话：`pantheon chat --session my-project`。按任务/角色/阶段查看用量：`pantheon usage`。流式开关、连接管理及键盘操作见[交互增强说明](docs/interaction-upgrades.md)。
