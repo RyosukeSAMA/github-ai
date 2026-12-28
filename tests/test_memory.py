@@ -157,6 +157,7 @@ def test_auto_capture_scopes_single_role_results(tmp_path, monkeypatch) -> None:
     )
     services.capture_result("route work", {"content": "Hermes split the task."}, "auto")
     services.capture_result("collaborate", {"content": "Several roles replied."}, "multi")
+    services.capture_result("bare role", {"content": "Athena kept the citations."}, "athena")
     services.capture_result("schedule ping", {"content": "Chronos queued a reminder."}, "role:chronos")
     services.capture_result("draw icon", {"content": "Iris generated an image."}, "role:iris")
 
@@ -168,6 +169,7 @@ def test_auto_capture_scopes_single_role_results(tmp_path, monkeypatch) -> None:
     )
     assert items["Task: route work Result: Hermes split the task."] == ""
     assert items["Task: collaborate Result: Several roles replied."] == ""
+    assert items["Task: bare role Result: Athena kept the citations."] == "athena"
     assert "Task: schedule ping Result: Chronos queued a reminder." not in items
     assert "Task: draw icon Result: Iris generated an image." not in items
 
@@ -190,3 +192,23 @@ def test_memory_search_avoids_latin_substring_false_hits(tmp_path) -> None:
     assert chinese["id"] in chinese_hits
     assert concise["id"] not in chinese_hits
     assert pipeline["id"] not in chinese_hits
+
+    deploy_hits = {item["id"] for item in store.search("deploy")}
+    assert pipeline["id"] in deploy_hits
+    assert concise["id"] not in deploy_hits
+
+    answer_hits = {item["id"] for item in store.search("answer")}
+    assert concise["id"] in answer_hits
+    assert pipeline["id"] not in answer_hits
+
+    listed_ci = {item["id"] for item in store.list(query="CI")}
+    assert concise["id"] not in listed_ci
+    assert ci_note["id"] in listed_ci
+
+    listed_deploy = {item["id"] for item in store.list(query="deploy")}
+    assert pipeline["id"] in listed_deploy
+    assert concise["id"] not in listed_deploy
+
+    listed_chinese = {item["id"] for item in store.list(query="简洁的回答")}
+    assert chinese["id"] in listed_chinese
+    assert concise["id"] not in listed_chinese

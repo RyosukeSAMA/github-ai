@@ -58,10 +58,8 @@ class WorkspaceServices:
         if not settings['enabled'] or not settings['auto_capture'] or not content or mode in {'role:chronos', 'role:iris'}:
             return
         summary = f"Task: {task.strip()[:500]}\nResult: {' '.join(content.split())[:1000]}"
-        role = ''
         clean_mode = (mode or '').strip().lower()
-        if clean_mode.startswith('role:'):
-            role = clean_mode.split(':', 1)[1]
+        role = clean_mode.split(':', 1)[1] if clean_mode.startswith('role:') else clean_mode
         self.memory.add(summary, kind='task', source='auto', role=normalize_memory_role(role))
 
     def execute_tool(self, call: dict[str, Any], *, role_name: str = '', on_event=None):

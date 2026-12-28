@@ -117,6 +117,7 @@ def _now() -> float:
 
 _CJK_CHAR = re.compile(r"[\u4e00-\u9fff]")
 _LATIN_TOKEN_BOUNDARY = r"[A-Za-z0-9_]"
+_MIN_LATIN_PREFIX_LEN = 3
 
 
 def _tokens(text: str) -> set[str]:
@@ -132,11 +133,10 @@ def _contains_cjk(text: str) -> bool:
 
 
 def _latin_token_in_text(token: str, text: str) -> bool:
-    """Match a Latin-script token on ASCII word boundaries.
+    """Match a Latin-script token as a whole ASCII word.
 
-    Short tokens such as "ci" or "it" must not hit unrelated words like
-    "concise" or "github". CJK text is handled separately because it has
-    no spaces between words.
+    Used for role aliases and for short query tokens such as "ci" or "it",
+    which must not hit unrelated words like "concise" or "github".
     """
     if not token:
         return False
@@ -145,6 +145,18 @@ def _latin_token_in_text(token: str, text: str) -> bool:
         rf"{re.escape(token)}"
         rf"(?!{_LATIN_TOKEN_BOUNDARY})"
     )
+    return re.search(pattern, text or "") is not None
+
+
+def _latin_prefix_in_text(token: str, text: str) -> bool:
+    """Match a longer Latin token at the start of a word.
+
+    This keeps common variants such as deploy/deployment and answer/answers
+    without letting a short token match inside an unrelated word.
+    """
+    if not token:
+        return False
+    pattern = rf"(?<!{_LATIN_TOKEN_BOUNDARY}){re.escape(token)}"
     return re.search(pattern, text or "") is not None
 
 
@@ -162,7 +174,27 @@ def _query_token_matches(token: str, content_lower: str, content_tokens: set[str
         return True
     if _contains_cjk(token):
         return token in content_lower
-    return _latin_token_in_text(token, content_lower)
+    if len(token) < _MIN_LATIN_PREFIX_LEN:
+        return _latin_token_in_text(token, content_lower)
+    if any(
+        candidate.startswith(token)
+        for candidate in content_tokens
+        if not _contains_cjk(candidate)
+    ):
+        return True
+    return _latin_prefix_in_text(token, content_lower)
+
+
+def _content_matches_query(query: str, content: str) -> bool:
+    query_tokens = _tokens(query)
+    content_lower = (content or "").lower()
+    if not query_tokens:
+        needle = (query or "").strip().lower()
+        return bool(needle) and needle in content_lower
+    content_tokens = _tokens(content)
+    return all(
+        _query_token_matches(token, content_lower, content_tokens) for token in query_tokens
+    )
 
 
 def _row_to_record(row: sqlite3.Row) -> dict[str, Any]:
@@ -438,17 +470,25 @@ class MemoryStore:
                 params.append(normalized_role)
             else:
                 clauses.append("(role = '' OR role = 'global')")
-        if query:
-            clauses.append("content LIKE ?")
-            params.append(f"%{query}%")
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        params.append(max(1, min(limit, 200)))
+        capped_limit = max(1, min(limit, 200))
         with self._connect() as conn:
-            rows = conn.execute(
-                f"SELECT * FROM memories {where} ORDER BY updated_at DESC LIMIT ?",
-                params,
-            ).fetchall()
-        return [_row_to_record(row) for row in rows]
+            if query:
+                rows = conn.execute(
+                    f"SELECT * FROM memories {where} ORDER BY updated_at DESC",
+                    params,
+                ).fetchall()
+            else:
+                params.append(capped_limit)
+                rows = conn.execute(
+                    f"SELECT * FROM memories {where} ORDER BY updated_at DESC LIMIT ?",
+                    params,
+                ).fetchall()
+        items = [_row_to_record(row) for row in rows]
+        if query:
+            items = [item for item in items if _content_matches_query(query, item["content"])]
+            return items[:capped_limit]
+        return items
 
     def search(self, query: str, *, role: str = "", limit: int = 6) -> list[dict[str, Any]]:
         if not self.settings()["enabled"]:
