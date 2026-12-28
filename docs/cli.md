@@ -60,3 +60,19 @@ List sessions with `pantheon chat --list`. If streaming fails, try `pantheon cha
 Run `pantheon usage` and `pantheon tasks`. Replace `TASK_ID` with the recorded ID in `pantheon tasks --show TASK_ID`. Check whether external actions already ran. For a recoverable task, `pantheon tasks --resume TASK_ID` reuses completed checkpoints and may make new paid calls.
 
 [Media and recovery](workflows.md) · [Backup](setup.md#backup) · [Updates](setup.md#update) · [FAQ](faq.md)
+
+<a id="memory-scope"></a>
+
+## Review historical memory on main
+
+Older versions could store a single-role summary as global or associate a note with the wrong role. In the original workspace, list automatic summaries visible to every role. For misclassified notes, use `pantheon memory --role hephaestus --source detected` or omit `--source` to include all sources. Use `--query` to search or `--offset 50` for the next page.
+
+```sh
+pantheon memory --source auto --role global
+```
+
+After checking the content, replace `MEMORY_ID` with one ID. The following example moves a global summary to Athena. Each change requires the previous scope. If that scope changed, list the entries again. Choosing `--role global` makes a memory available to all roles.
+
+```sh
+pantheon memory --reassign MEMORY_ID --from-role global --role athena
+```

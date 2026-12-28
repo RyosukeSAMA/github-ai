@@ -35,3 +35,7 @@
 在 **Service & updates** 核对已装版本。接收预览版更新请选择 **Beta + Stable**。等任务结束后点 **Back up & open installer**，退出应用，安装后重新打开并核对版本。项目文件请另行备份。默认工作区备份不含凭据和配置。
 
 **Version recovery** 用于回退应用版本。恢复数据前，先用 **Backups & recovery → Inspect backup** 核对备份所属工作区。恢复后请检查暂停的任务再启用。远程服务需在所在主机上管理。[查看完整按钮说明](desktop/controls.zh-CN.md)
+
+## 纠正历史记忆（main 构建版本）
+
+打开 **Capabilities → Memory**，在筛选区选择 **Global** 和 **Task summaries**，检查旧版本保存的全局任务摘要。检查误归火神的笔记可选 **Hephaestus** 和 **Remember requests**。逐条核对内容，选择正确的角色，点击 **Change scope**。改为 **Global** 后所有角色都能使用这条记忆。修改保留原文和使用记录，升级不会批量迁移旧数据。

@@ -15,12 +15,14 @@ DEFAULT_MEMORY_KINDS = {"note", "user_profile", "project", "agent", "task"}
 DEFAULT_MEMORY_ROLES = {"", "global", "hermes", "hephaestus", "athena", "apollo", "chronos"}
 DEFAULT_SUGGESTION_STATUSES = {"pending", "saved", "ignored"}
 
+# A role scope affects who receives a memory. Ordinary verbs and the pronoun
+# "he" cannot identify a recipient reliably.
 ROLE_ALIASES = {
-    "hermes": ("hermes", "赫尔墨斯", "路由", "规划"),
-    "hephaestus": ("hephaestus", "he", "赫菲斯托斯", "火神", "代码", "开发", "实现"),
-    "athena": ("athena", "雅典娜", "调研", "研究", "分析"),
-    "apollo": ("apollo", "阿波罗", "表达", "文案", "创意", "润色"),
-    "chronos": ("chronos", "克洛诺斯", "定时", "提醒", "调度"),
+    "hermes": ("hermes", "赫尔墨斯"),
+    "hephaestus": ("hephaestus", "赫菲斯托斯", "火神"),
+    "athena": ("athena", "雅典娜"),
+    "apollo": ("apollo", "阿波罗"),
+    "chronos": ("chronos", "克洛诺斯"),
 }
 
 EXPLICIT_MEMORY_PATTERNS = (
@@ -115,11 +117,38 @@ def _now() -> float:
     return time.time()
 
 
-def _tokens(text: str) -> set[str]:
+_CJK_CHAR = re.compile(r"[\u4e00-\u9fff]")
+_TERM = re.compile(
+    r"[a-z](?:\+\+|#)|[a-z_]*[0-9]+(?:\.[0-9]+)+|[\u4e00-\u9fff]+|[^\W\u4e00-\u9fff]+"
+)
+
+
+def _word_pattern(term: str, *, variants: bool = False) -> re.Pattern[str]:
+    literal = re.escape(term)
+    if _CJK_CHAR.search(term):
+        return re.compile(literal)
+    # Retain word variants while keeping short acronyms, versions and IDs exact.
+    if variants and term.isascii() and term.isalpha() and len(term) >= 3:
+        literal += r"(?:s|es|ed|ing|ment|ments)?"
+    # Treat Han characters as word boundaries, including in "用CI测试".
+    boundary = r"[^\W\u4e00-\u9fff]"
+    if "." in term:
+        return re.compile(rf"(?<!\d\.)(?<!{boundary}){literal}(?!{boundary}|\.\d)")
+    return re.compile(rf"(?<!{boundary}){literal}(?!{boundary})")
+
+
+_ROLE_PATTERNS = [
+    (name, _word_pattern(alias)) for name, aliases in ROLE_ALIASES.items() for alias in aliases
+]
+
+
+def _query_terms(query: str, *, filtering: bool) -> dict[str, re.Pattern[str]]:
+    # The explicit list filter needs even one-letter labels (Plan A vs Plan B).
+    # Free-form context recall ignores single-letter noise.
+    terms = dict.fromkeys(_TERM.findall(query.lower()))
     return {
-        token.lower()
-        for token in re.findall(r"[\w\u4e00-\u9fff]{2,}", text or "")
-        if token.strip()
+        word: _word_pattern(word, variants=True)
+        for word in terms if filtering or len(word) >= 2
     }
 
 
@@ -164,16 +193,26 @@ def normalize_memory_role(role: str | None) -> str:
     return clean if clean in DEFAULT_MEMORY_ROLES else ""
 
 
+class MemoryScopeConflictError(ValueError):
+    """Another client changed this entry after it was shown."""
+
+
+def checked_memory_role(role: str) -> str:
+    """Validate explicit writes. An unknown scope must never become global."""
+    clean = role.strip().lower()
+    if clean not in DEFAULT_MEMORY_ROLES and clean != "all":
+        raise ValueError("unsupported memory role")
+    return normalize_memory_role(clean)
+
+
 def classify_memory_text(text: str) -> tuple[str, str]:
     lowered = (text or "").lower()
-    role = ""
-    for role_name, aliases in ROLE_ALIASES.items():
-        if any(alias.lower() in lowered for alias in aliases):
-            role = role_name
-            break
-
-    if role:
-        return "agent", role
+    # The first explicit name wins in a multi-role sentence, independent of
+    # registration order. A manually selected scope bypasses this inference.
+    mentions = [(m.start(), role) for role, pattern in _ROLE_PATTERNS
+                if (m := pattern.search(lowered))]
+    if mentions:
+        return "agent", min(mentions)[1]
     if any(word in text for word in ("项目", "产品", "架构", "技术栈")) or any(
         word in lowered for word in ("repo", "repository", "pantheon", "project")
     ):
@@ -346,7 +385,7 @@ class MemoryStore:
         if not clean:
             raise ValueError("memory content is required")
         memory_kind = kind if kind in DEFAULT_MEMORY_KINDS else "note"
-        memory_role = normalize_memory_role(role)
+        memory_role = checked_memory_role(role)
         now = _now()
         item_id = uuid.uuid4().hex[:12]
         with self._connect() as conn:
@@ -376,66 +415,108 @@ class MemoryStore:
             row = conn.execute("SELECT * FROM memories WHERE id = ?", (memory_id,)).fetchone()
         return _row_to_record(row) if row else None
 
+    def reassign(self, memory_id: str, role: str, *, expected_role: str) -> dict[str, Any]:
+        """Move just the reviewed record. Preserve its content, age and usage."""
+        if not role.strip():
+            raise ValueError("choose a role or explicitly select global")
+        target = checked_memory_role(role)
+        previous = checked_memory_role(expected_role)
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE memories SET role = ? WHERE id = ? AND role IN (?, ?)",
+                (target, memory_id, previous, previous or "global"),
+            )
+            row = conn.execute("SELECT * FROM memories WHERE id = ?", (memory_id,)).fetchone()
+            if row is None:
+                raise KeyError(memory_id)
+            if not cur.rowcount:
+                raise MemoryScopeConflictError("memory scope changed, refresh before saving")
+            return _row_to_record(row)
+
     def list(
-        self,
-        *,
-        query: str = "",
-        kind: str = "",
-        role: str = "",
-        limit: int = 50,
+        self, *, query: str = "", kind: str = "", role: str = "", source: str = "",
+        limit: int = 50, offset: int = 0,
     ) -> list[dict[str, Any]]:
+        items, _ = self.list_page(
+            query=query, kind=kind, role=role, source=source, limit=limit, offset=offset,
+        )
+        return items
+
+    def list_page(
+        self, *, query: str = "", kind: str = "", role: str = "", source: str = "",
+        limit: int = 50, offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], bool]:
+        """Filter before pagination. Read one extra match to detect another page."""
+        query = query.strip().lower()
         clauses = []
         params: list[Any] = []
         if kind:
             clauses.append("kind = ?")
             params.append(kind)
-        normalized_role = normalize_memory_role(role)
+        if source:
+            clauses.append("source = ?")
+            params.append(source)
         if role:
+            normalized_role = checked_memory_role(role)
             if normalized_role:
                 clauses.append("role = ?")
                 params.append(normalized_role)
             else:
                 clauses.append("(role = '' OR role = 'global')")
-        if query:
-            clauses.append("content LIKE ?")
-            params.append(f"%{query}%")
-        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        params.append(max(1, min(limit, 200)))
+        terms = _query_terms(query, filtering=True)
+        # An ASCII term is a necessary condition for an AND match. SQLite lower()
+        # handles ASCII only, so leave other terms to the Python matcher.
+        anchor = max((t for t in terms if t.isascii()), key=len, default="")
+        if anchor:
+            clauses.append("instr(lower(content), ?) > 0")
+            params.append(anchor)
+        limit = max(1, min(limit, 200))
+        offset = max(0, offset)
+
+        def matches(content: str) -> int:
+            lowered = content.lower()
+            if not terms:
+                return int(query in lowered)
+            return int(all(pattern.search(lowered) for pattern in terms.values()))
+
         with self._connect() as conn:
+            if query:
+                conn.create_function("matches_query", 1, matches)
+                clauses.append("matches_query(content)")
+            where = "WHERE " + " AND ".join(clauses) if clauses else ""
             rows = conn.execute(
-                f"SELECT * FROM memories {where} ORDER BY updated_at DESC LIMIT ?",
-                params,
+                f"SELECT * FROM memories {where} ORDER BY updated_at DESC, rowid DESC "
+                "LIMIT ? OFFSET ?",
+                [*params, limit + 1, offset],
             ).fetchall()
-        return [_row_to_record(row) for row in rows]
+        return [_row_to_record(row) for row in rows[:limit]], len(rows) > limit
 
     def search(self, query: str, *, role: str = "", limit: int = 6) -> list[dict[str, Any]]:
         if not self.settings()["enabled"]:
             return []
-        query_tokens = _tokens(query)
-        if not query_tokens:
+        terms = _query_terms(query, filtering=False)
+        if not terms:
             return []
+        # Do not recall a different version or language just because a
+        # generic term (e.g. "guide") overlaps with the user request.
+        identifiers = [pattern for term, pattern in terms.items() if "." in term or term.endswith(("++", "#"))]
         normalized_role = normalize_memory_role(role)
-        allowed_roles = {""}
-        if normalized_role:
-            allowed_roles.add(normalized_role)
         with self._connect() as conn:
             rows = conn.execute(
-                "SELECT * FROM memories ORDER BY updated_at DESC LIMIT 200"
+                "SELECT * FROM memories WHERE role IN ('', 'global', ?) "
+                "ORDER BY updated_at DESC, rowid DESC LIMIT 200",
+                (normalized_role,),
             ).fetchall()
         scored: list[tuple[float, dict[str, Any]]] = []
         now = _now()
         for row in rows:
-            item = _row_to_record(row)
-            item_role = normalize_memory_role(item["role"])
-            if item_role not in allowed_roles:
+            content = row["content"].lower()
+            if identifiers and not any(pattern.search(content) for pattern in identifiers):
                 continue
-            content_tokens = _tokens(item["content"])
-            content_lower = item["content"].lower()
-            direct_matches = query_tokens & content_tokens
-            partial_matches = {token for token in query_tokens if token in content_lower}
-            overlap = len(direct_matches | partial_matches)
+            overlap = sum(bool(pattern.search(content)) for pattern in terms.values())
             if not overlap:
                 continue
+            item = _row_to_record(row)
             age_days = max(0.0, (now - float(item["updated_at"])) / 86400)
             recency = 1 / (1 + age_days / 30)
             score = overlap * 2 + min(int(item["usage_count"] or 0), 5) * 0.2 + recency
@@ -481,7 +562,7 @@ class MemoryStore:
         if not clean:
             raise ValueError("suggestion content is required")
         memory_kind = kind if kind in DEFAULT_MEMORY_KINDS else "note"
-        memory_role = normalize_memory_role(role)
+        memory_role = checked_memory_role(role)
         with self._connect() as conn:
             existing = conn.execute(
                 """

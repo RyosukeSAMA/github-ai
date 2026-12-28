@@ -35,3 +35,7 @@ Download one installer from [beta.26](https://github.com/RyosukeSAMA/github-ai/r
 Open **Service & updates** to check the installed version. Select **Beta + Stable** for preview releases. After tasks finish, choose **Back up & open installer**, quit, install, reopen and verify the version. Back up project files separately. The default workspace backup excludes credentials and configuration.
 
 **Version recovery** changes the app version. For a data restore, first use **Backups & recovery → Inspect backup** and check the workspace. Review paused jobs before restarting them. Manage remote services on their host. [Detailed controls (中文)](desktop/controls.zh-CN.md)
+
+## Correct an older memory (builds from main)
+
+Open **Capabilities → Memory**. Select **Global** and **Task summaries** in the filters to review summaries saved before role isolation. For misclassified notes try **Hephaestus** and **Remember requests**. Read each entry, choose the intended role and click **Change scope**. Choosing **Global** shares the entry with every role. This keeps the original text and usage history. There is no automatic migration.

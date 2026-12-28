@@ -3690,6 +3690,18 @@ body.auth-locked :is(.sidebar, .main, .workspace, .settings-panel, .modal-backdr
 .memory-search-row {
   margin: 14px 0 10px;
 }
+.memory-filter-row:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.memory-filter-row .setting-select {
+  flex: 1 1 130px;
+  min-width: 0;
+  max-width: 100%;
+}
 .memory-section-title {
   display: flex;
   align-items: center;

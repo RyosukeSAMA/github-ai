@@ -166,6 +166,17 @@ async function main(){
     const second=application.windows()[1];await expect(second.locator('#task-title')).toHaveText('Build native sample');
     await page.locator('[data-view=capabilities]').click();
     for(const capability of ['skills','plugins','mcp/servers','memory','channels','media','git']){await page.locator('[data-cap=\"'+capability+'\"]').click();await expect(page.locator('#capability-content')).not.toHaveText('');}
+    await page.locator('[data-cap=memory]').click();
+    const memoryPanel = page.locator('#capability-content');
+    await memoryPanel.getByLabel('New memory scope').selectOption('global');
+    await memoryPanel.getByRole('button', {name:'Add memory'}).click();
+    await page.locator('#text-input').fill('Apollo native scope check');
+    await page.locator('#text-form .primary').click();
+    const note = memoryPanel.locator('.data-card').filter({hasText:'Apollo native scope check'});
+    await expect(note.locator('strong')).toContainText('global');
+    await note.locator('select').selectOption('athena');
+    await note.getByRole('button', {name:'Change scope'}).click();
+    await expect(note.locator('strong')).toContainText('athena');
     await page.locator('[data-cap=channels]').click();await page.getByRole('button',{name:'Configure Telegram',exact:true}).click();await expect(page.locator('#info-dialog')).toContainText('Allowed user IDs');await page.locator('#info-dialog [data-close]').first().click();
     // Keep the second renderer on a known stale version; otherwise its normal background refresh may adopt the first draft before this conflict scenario begins.
     await expect.poll(()=>second.evaluate(()=>{if(state.polling)return false;state.polling=true;return true;})).toBe(true);

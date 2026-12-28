@@ -528,11 +528,86 @@ async function openFile(path) {if(!state.selected)await newTask();await flushDra
 function renderDiff(text){$('#review-diff').replaceChildren();for(const line of text.split('\n')){const style=line.startsWith('@@')?'hunk':line.startsWith('+')&&!line.startsWith('+++')?'added':line.startsWith('-')&&!line.startsWith('---')?'removed':'';$('#review-diff').append(element('span','diff-line '+style,line+'\n'));}}
 async function prepareReview(value) {showPreparedReview(await api('/api/desktop/reviews',value));}
 async function loadSchedules() {const value=await api('/api/chronos/jobs');$('#schedule-list').replaceChildren();for(const item of value.jobs){const card=element('div','data-card');card.append(element('strong','',item.task||item.name||item.id),element('p','',(item.enabled===false?'Paused':'Enabled')+' · '+(item.cron||item.schedule||JSON.stringify(item.schedule_spec||{}))));for(const operation of [item.enabled===false?'resume':'pause','run']){const button=element('button','',operation==='run'?'Run once':operation==='pause'?'Pause':'Enable');action(button,async()=>{if(operation==='run'&&!await confirmChoice('Run scheduled task now?','This can call your configured providers and execute approved tools.','Run once'))return;await api('/api/chronos/jobs/'+item.id+'/'+operation,{});await loadSchedules();});card.append(button);}$('#schedule-list').append(card);}if(!value.jobs.length)empty($('#schedule-list'),'No schedules configured.');}
+async function memoryPanel(target) {
+  const scopes = ['global', ...roleNames, 'chronos'];
+  function scopeSelect(label, placeholder) {
+    const select = element('select');
+    select.setAttribute('aria-label', label);
+    if (placeholder) select.add(new Option(placeholder, ''));
+    for (const role of scopes) select.add(new Option(councilRoles[role]?.name || 'Global', role));
+    return select;
+  }
+  const create = element('div', 'filter-row');
+  const add = element('button', 'primary', 'Add memory');
+  const newRole = scopeSelect('New memory scope', 'Auto (detect role)');
+  create.append(newRole, add);
+  const filters = element('div', 'filter-row');
+  const query = element('input');
+  query.type = 'search';
+  query.placeholder = 'Search memories';
+  query.setAttribute('aria-label', 'Search memories');
+  const role = scopeSelect('Filter by role', 'All roles');
+  const source = element('select');
+  source.setAttribute('aria-label', 'Filter by source');
+  for (const [id, name] of Object.entries({'':'All sources', auto:'Task summaries', detected:'Remember requests', manual:'Manual notes', suggested:'Saved suggestions'})) {
+    source.add(new Option(name, id));
+  }
+  const search = element('button', '', 'Search');
+  filters.append(query, role, source, search);
+  const list = element('div');
+  target.append(create, element('p', '', 'Global memories can be used by every role.'), filters, list);
+  let request = 0;
+  async function refresh(offset = 0) {
+    const current = ++request;
+    const params = new URLSearchParams({query:query.value.trim(), role:role.value, source:source.value, offset:String(offset)});
+    const page = await api('/api/memory?' + params);
+    if (current !== request || !list.isConnected) return;
+    if (!page.items.length && offset) return refresh();
+    list.replaceChildren();
+    if (!page.items.length) empty(list, 'No matching memories.');
+    for (const item of page.items) {
+      const card = element('div', 'data-card');
+      const select = scopeSelect('New role for ' + item.id);
+      const original = item.role || 'global';
+      select.value = original;
+      const move = element('button', '', 'Change scope');
+      move.disabled = true;
+      select.onchange = () => { move.disabled = select.value === original; };
+      action(move, async () => {
+        const next = select.value;
+        if (next === 'global' && !await confirmChoice('Change scope', 'Make this memory available to all roles?', 'Make global')) return;
+        await api('/api/memory/' + encodeURIComponent(item.id) + '/role', {role:next, expected_role:original});
+        toast('Memory scope updated');
+        await refresh(offset);
+      });
+      card.append(element('strong', '', item.source + ' · ' + original), element('p', '', item.content), select, move);
+      list.append(card);
+    }
+    for (const [visible, label, start] of [[offset > 0, 'Previous', offset - 50], [page.has_more, 'Next', offset + 50]]) {
+      if (!visible) continue;
+      const button = element('button', '', label);
+      action(button, () => refresh(start));
+      list.append(button);
+    }
+  }
+  action(add, async () => {
+    const text = await askText('Project memory', 'Content');
+    if (!text?.trim()) return;
+    await api('/api/memory', {content:text, role:newRole.value});
+    query.value = role.value = source.value = '';
+    await refresh();
+  });
+  action(search, () => refresh());
+  query.onkeydown = event => { if (event.key === 'Enter') search.click(); };
+  role.onchange = source.onchange = () => search.click();
+  await refresh();
+}
+
 async function loadCapability(name) {
   state.cap=name;document.querySelectorAll('[data-cap]').forEach(button=>{button.classList.toggle('selected',button.dataset.cap===name);button.setAttribute('aria-pressed',String(button.dataset.cap===name));});const target=$('#capability-content');target.replaceChildren();
   if(name==='git'){const value=await api('/api/desktop/git');if(!value.available){empty(target,value.message);return;}const card=element('div','data-card');card.append(element('strong','',value.branch||'Detached HEAD'),element('pre','',value.status||'Working tree is clean'),element('pre','',value.diff||'No unstaged diff'));const create=element('button','','Create isolated worktree');action(create,async()=>{const base=await askText('Create isolated worktree','Starting branch or commit','HEAD');if(!base)return;const tree=await api('/api/desktop/git/worktrees',{base});const panel=element('div');panel.append(element('p','',tree.note),element('pre','',tree.path+'\n'+tree.branch));const open=element('button','primary','Open isolated project');action(open,async()=>{const opened=await native.openWorktree(tree.path);if(opened.workspace){closeDialog('#info-dialog');await adoptWorkspace(opened);}});panel.append(open);info('Worktree created',panel);});card.append(create);target.append(card,element('pre','',value.worktrees));return;}
+  if(name==='memory')return memoryPanel(target);
   if(name==='media'){await loadMedia(target);return;}const value=await api('/api/'+name);const items=value.items||value.servers||value.channels||[];
-  if(name==='memory'){const add=element('button','primary','Add memory');action(add,async()=>{const text=await askText('Project memory','Content');if(text){await api('/api/memory',{content:text});await loadCapability(name);}});target.append(add);}
   const list=Array.isArray(items)?items:Object.entries(items).map(([id,data])=>({id,...data}));
   for(const item of list){const card=element('div','data-card');card.append(element('strong','',item.name||item.title||item.platform||item.id),element('p','',item.description||item.content||item.summary||''),element('small','',item.enabled===false?'Disabled':item.status||'Configured'));
     if(['skills','plugins'].includes(name)){const toggle=element('button','',item.enabled===false?'Enable':'Disable');action(toggle,async()=>{await api('/api/'+name+'/'+item.id+'/toggle',{enabled:item.enabled===false});await loadCapability(name);});card.append(toggle);}

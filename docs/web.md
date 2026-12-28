@@ -43,3 +43,7 @@ Choose **New Chat → Auto**. Send *List three ways to test a login form.* Wait 
 - Stop a manually started server with **Ctrl+C**. Run `pantheon web` from the same project next time. If history seems empty, compare `workspace` and `data` from [pantheon paths](setup.md#paths) before resetting anything.
 - If a gateway drops streamed text, edit the connection and turn off **Show incremental output**. Check **Settings → Info → Task history** before retrying. Review external actions before **Resume failed steps** to avoid duplicate work or charges.
 - If one role lacks a key, check its model assignment and connection, then use **Test this role** only if you accept a real request. [Troubleshooting](setup.md#troubleshooting) · [Backup](setup.md#backup) · [Advanced Web reference (中文)](web-ui.md)
+
+## Correct an older memory (builds from main)
+
+Open **Settings → Memory**. Select **Global** and **Task summaries** in the filters to review summaries saved before role isolation. For misclassified notes try **Hephaestus** and **Remember requests**. Read each entry, choose the intended role and click **Change scope**. Choosing **Global** shares the entry with every role. This keeps the original text and usage history. There is no automatic migration.

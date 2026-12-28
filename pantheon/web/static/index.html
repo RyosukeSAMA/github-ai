@@ -11,7 +11,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
 
-  <link rel="stylesheet" href="/static/app.css?v=0.4.0-iris.3" /><link rel="stylesheet" href="/project-assets/project-overview.css" /><link rel="stylesheet" href="/project-assets/delivery-checks.css" />
+  <link rel="stylesheet" href="/static/app.css?v=0.4.0-memory.1" /><link rel="stylesheet" href="/project-assets/project-overview.css" /><link rel="stylesheet" href="/project-assets/delivery-checks.css" />
   <style>
     html.file-open body {
       display: block;
@@ -676,7 +676,7 @@
       <!-- Memory tab -->
       <div class="settings-pane" data-pane="memory" id="settings-memory">
         <p class="settings-hint">
-          Local long-term memory is saved in <code>.pantheon/memory.sqlite</code>.
+          Memory stays in the workspace database shown under Store.
           Use it for stable preferences, project facts, and notes you want agents to reuse.
         </p>
 
@@ -724,7 +724,8 @@
           <div class="setting-row setting-row-stack">
             <label for="memory-role">Role scope</label>
             <select class="setting-select setting-select-wide" id="memory-role">
-              <option value="">Global</option>
+              <option value="">Auto (detect role)</option>
+              <option value="global">Global</option>
               <option value="hermes">Hermes</option>
               <option value="hephaestus">Hephaestus</option>
               <option value="athena">Athena</option>
@@ -749,13 +750,32 @@
         </div>
 
         <div class="memory-search-row">
-          <input class="setting-input" id="memory-search" type="search" autocomplete="off" placeholder="Search memories..." />
+          <input class="setting-input" id="memory-search" type="search" autocomplete="off" aria-label="Search memories" placeholder="Search memories..." />
+          <div class="memory-filter-row">
+            <select class="setting-select" id="memory-filter-role" aria-label="Filter by role">
+              <option value="">All roles</option>
+            </select>
+            <select class="setting-select" id="memory-filter-source" aria-label="Filter by source">
+              <option value="">All sources</option>
+              <option value="auto">Task summaries</option>
+              <option value="detected">Remember requests</option>
+              <option value="manual">Manual notes</option>
+              <option value="suggested">Saved suggestions</option>
+            </select>
+          </div>
         </div>
 
         <h4 class="settings-h4 memory-section-title">Saved memories</h4>
+        <p class="settings-hint">Review older notes here. Global memories can be used by every role.</p>
         <div class="memory-list" id="memory-list">
           <span class="settings-hint">No memories yet.</span>
         </div>
+
+        <div class="memory-filter-row" id="memory-pages" hidden>
+          <button class="ghost-btn" type="button" id="memory-previous">Previous</button>
+          <button class="ghost-btn" type="button" id="memory-next">Next</button>
+        </div>
+        <p class="settings-hint" id="memory-feedback" role="status"></p>
 
         <dl class="config-list setup-paths">
           <dt>Store</dt><dd id="memory-path">—</dd>
@@ -1105,6 +1125,6 @@
     </div>
   </div>
 
-  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/project-assets/iris-models.js"></script><script src="/static/app.js?v=0.4.0-iris.3"></script>
+  <script src="/project-assets/project-overview.js"></script><script src="/project-assets/delivery-checks.js"></script><script src="/project-assets/iris-models.js"></script><script src="/static/app.js?v=0.4.0-memory.1"></script>
 </body>
 </html>

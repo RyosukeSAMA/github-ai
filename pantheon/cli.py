@@ -553,15 +553,35 @@ def jobs(pause: str | None = typer.Option(None, "--pause"),
 
 
 @app.command("memory")
-def memory(add: str | None = typer.Option(None, "--add"),
-           query: str = typer.Option('', "--query"),
-           role: str = typer.Option('', "--role")) -> None:
-    """Save or search the same Memory used by the Web workspace."""
+def memory(
+    add: str | None = typer.Option(None, "--add"),
+    query: str = typer.Option("", "--query"),
+    role: str = typer.Option("", "--role", help="Filter or assign a role. Use global for all roles."),
+    source: str = typer.Option("", "--source", help="Filter by auto, manual, detected or suggested."),
+    offset: int = typer.Option(0, "--offset", min=0, max=2**63 - 1),
+    reassign: str | None = typer.Option(None, "--reassign", help="Change one reviewed memory ID."),
+    from_role: str | None = typer.Option(None, "--from-role", help="Expected current role or global."),
+) -> None:
+    """Save, review or correct the scope of a local memory."""
     store = _workspace_services().memory
-    if add:
-        console.print_json(data=store.add(add, role=role))
-    else:
-        console.print_json(data={'items': store.list(query=query, role=role), 'stats': store.stats()})
+    if reassign is not None and add is not None:
+        raise typer.BadParameter("Choose either --add or --reassign.")
+    if from_role is not None and not reassign:
+        raise typer.BadParameter("Use --from-role with --reassign.")
+    try:
+        if reassign is not None:
+            if not from_role or not role:
+                raise typer.BadParameter("Specify --from-role and --role. Use global for all roles.")
+            console.print_json(data=store.reassign(reassign, role, expected_role=from_role))
+        elif add is not None:
+            console.print_json(data=store.add(add, role=role))
+        else:
+            items, more = store.list_page(query=query, role=role, source=source, offset=offset)
+            console.print_json(data={"items": items, "has_more": more, "stats": store.stats()})
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    except KeyError as exc:
+        raise typer.BadParameter("Memory ID not found.") from exc
 
 
 @app.command("plugins")
