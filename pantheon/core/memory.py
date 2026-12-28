@@ -115,12 +115,54 @@ def _now() -> float:
     return time.time()
 
 
+_CJK_CHAR = re.compile(r"[\u4e00-\u9fff]")
+_LATIN_TOKEN_BOUNDARY = r"[A-Za-z0-9_]"
+
+
 def _tokens(text: str) -> set[str]:
     return {
         token.lower()
         for token in re.findall(r"[\w\u4e00-\u9fff]{2,}", text or "")
         if token.strip()
     }
+
+
+def _contains_cjk(text: str) -> bool:
+    return bool(_CJK_CHAR.search(text or ""))
+
+
+def _latin_token_in_text(token: str, text: str) -> bool:
+    """Match a Latin-script token on ASCII word boundaries.
+
+    Short tokens such as "ci" or "it" must not hit unrelated words like
+    "concise" or "github". CJK text is handled separately because it has
+    no spaces between words.
+    """
+    if not token:
+        return False
+    pattern = (
+        rf"(?<!{_LATIN_TOKEN_BOUNDARY})"
+        rf"{re.escape(token)}"
+        rf"(?!{_LATIN_TOKEN_BOUNDARY})"
+    )
+    return re.search(pattern, text or "") is not None
+
+
+def _alias_matches(alias: str, lowered: str) -> bool:
+    needle = (alias or "").lower()
+    if not needle:
+        return False
+    if _contains_cjk(needle):
+        return needle in lowered
+    return _latin_token_in_text(needle, lowered)
+
+
+def _query_token_matches(token: str, content_lower: str, content_tokens: set[str]) -> bool:
+    if token in content_tokens:
+        return True
+    if _contains_cjk(token):
+        return token in content_lower
+    return _latin_token_in_text(token, content_lower)
 
 
 def _row_to_record(row: sqlite3.Row) -> dict[str, Any]:
@@ -168,7 +210,7 @@ def classify_memory_text(text: str) -> tuple[str, str]:
     lowered = (text or "").lower()
     role = ""
     for role_name, aliases in ROLE_ALIASES.items():
-        if any(alias.lower() in lowered for alias in aliases):
+        if any(_alias_matches(alias, lowered) for alias in aliases):
             role = role_name
             break
 
@@ -431,9 +473,11 @@ class MemoryStore:
                 continue
             content_tokens = _tokens(item["content"])
             content_lower = item["content"].lower()
-            direct_matches = query_tokens & content_tokens
-            partial_matches = {token for token in query_tokens if token in content_lower}
-            overlap = len(direct_matches | partial_matches)
+            overlap = sum(
+                1
+                for token in query_tokens
+                if _query_token_matches(token, content_lower, content_tokens)
+            )
             if not overlap:
                 continue
             age_days = max(0.0, (now - float(item["updated_at"])) / 86400)
