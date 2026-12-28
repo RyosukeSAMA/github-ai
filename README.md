@@ -185,7 +185,8 @@ Memory is stored in `<data>/memory.sqlite` and can be global or scoped to Hermes
 - Say "remember..." or use `/remember` to save something explicitly.
 - Pantheon can suggest useful memories from ordinary conversation for one-click confirmation.
 - Optional auto-capture stores short task/result summaries. It is disabled by default to limit noise.
-- Use `/memories <query>` or **Settings -> Memory** to search, edit, pin, and delete entries.
+- On main, **Auto** uses the first named role in a note. A note without a name stays global. Choose **Global** or a specific role to override detection. Auto-captured direct chat results stay with that role. Auto and multi-role task summaries remain global.
+- Review existing records in **Settings → Memory** on Web or **Capabilities → Memory** on Desktop built from main. Filter by source and role, read the note, select a new role, then choose **Change scope**. No existing records move automatically. [CLI instructions](docs/cli.md#memory-scope)
 
 ### Chronos
 

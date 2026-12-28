@@ -52,6 +52,7 @@ from pantheon.core.media import MAX_INPUT_BYTES
 from pantheon.core.memory import (
     DEFAULT_MEMORY_KINDS,
     DEFAULT_MEMORY_ROLES,
+    MemoryScopeConflictError,
     classify_memory_text,
 )
 from pantheon.core.models import (
@@ -217,6 +218,11 @@ class MemorySaveRequest(BaseModel):
     source: str = "manual"
     role: str = ""
     tags: list[str] | None = None
+
+
+class MemoryScopeRequest(BaseModel):
+    role: str = Field(min_length=1)
+    expected_role: str
 
 
 class MemorySettingsRequest(BaseModel):
@@ -656,15 +662,18 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
     def reset_pantheon() -> None:
         _pantheon["instance"] = None
 
-    def memory_payload(query: str = "", kind: str = "", role: str = "") -> dict[str, Any]:
+    def memory_payload(
+        query: str = "", kind: str = "", role: str = "", source: str = "",
+        limit: int = 50, offset: int = 0,
+    ) -> dict[str, Any]:
+        items, has_more = memory_store.list_page(
+            query=query, kind=kind.strip(), role=role.strip(), source=source.strip(),
+            limit=limit, offset=offset,
+        )
         return {
             "stats": memory_store.stats(),
-            "items": memory_store.list(
-                query=query.strip(),
-                kind=kind.strip(),
-                role=role.strip(),
-                limit=50,
-            ),
+            "items": items,
+            "has_more": has_more,
             "suggestions": memory_store.suggestions(limit=50),
             "kinds": sorted(DEFAULT_MEMORY_KINDS),
             "roles": sorted(DEFAULT_MEMORY_ROLES),
@@ -2794,23 +2803,34 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     # ----- Local memory -----
     @app.get("/api/memory")
-    async def memory_list(
+    def memory_list(
         query: str = "",
         kind: str = "",
         role: str = "",
+        source: str = "",
         limit: int = 50,
+        offset: int = 0,
     ) -> dict[str, Any]:
         if kind and kind not in DEFAULT_MEMORY_KINDS:
             raise HTTPException(status_code=400, detail="unsupported memory kind")
-        payload = memory_payload(query=query, kind=kind, role=role)
-        if limit != 50:
-            payload["items"] = memory_store.list(
-                query=query.strip(),
-                kind=kind.strip(),
-                role=role.strip(),
-                limit=limit,
-            )
-        return payload
+        if offset < 0 or offset > 2**63 - 1:
+            raise HTTPException(status_code=400, detail="invalid memory offset")
+        try:
+            return memory_payload(query, kind, role, source, limit, offset)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+
+    @app.post("/api/memory/{memory_id}/role")
+    def memory_reassign(memory_id: str, req: MemoryScopeRequest) -> dict[str, Any]:
+        try:
+            item = memory_store.reassign(memory_id, req.role, expected_role=req.expected_role)
+        except KeyError as e:
+            raise HTTPException(status_code=404, detail="memory not found") from e
+        except MemoryScopeConflictError as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+        return {"item": item}
 
     @app.post("/api/memory")
     async def memory_add(req: MemorySaveRequest) -> dict[str, Any]:

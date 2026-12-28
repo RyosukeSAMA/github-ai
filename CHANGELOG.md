@@ -2,6 +2,11 @@
 
 All notable changes to Pantheon are documented in this file.
 
+## Memory · Unreleased on main
+
+- Scope direct chat summaries to the selected role, recognize explicit names, and respect manual Global selections. Auto-capture remains off by default.
+- Filter keyword results before pagination. Review existing memory by source and role and change one record at a time in Web, Desktop or the CLI. Upgrades preserve historical entries.
+
 ## Web and CLI · Unreleased on main
 
 - Add the [CLI model wizard](docs/cli.md). Use `pantheon setup` to choose chat models, `pantheon setup iris` for the workspace image model and `pantheon roles` to inspect assignments and local check results.

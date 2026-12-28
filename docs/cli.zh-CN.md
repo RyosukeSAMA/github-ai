@@ -60,3 +60,19 @@ pantheon chat --session my-project
 运行 `pantheon usage` 和 `pantheon tasks`，把记录中的任务编号代入 `pantheon tasks --show TASK_ID`。先核对外部操作是否已经执行。可恢复的任务可用 `pantheon tasks --resume TASK_ID` 复用已完成的检查点，续跑可能产生新的费用。
 
 [媒体与恢复](workflows.zh-CN.md) · [备份](setup.zh-CN.md#backup) · [更新](setup.zh-CN.md#update) · [常见问题](faq.zh-CN.md)
+
+<a id="memory-scope"></a>
+
+## 在 main 上检查历史记忆
+
+旧版本可能把单角色任务摘要存为全局，或把笔记归错角色。进入原工作区，先列出所有角色都能使用的自动摘要。检查误归火神的笔记可用 `pantheon memory --role hephaestus --source detected`。去掉 `--source` 即包含所有来源。用 `--query` 搜索，`--offset 50` 查看下一页。
+
+```sh
+pantheon memory --source auto --role global
+```
+
+核对内容后，将 `MEMORY_ID` 替换为一条记忆的编号。下例把一条全局摘要改归雅典娜。每次修改都要提供原作用范围。如果别人已修改，请重新查看记录。选用 `--role global` 会让所有角色都能使用这条记忆。
+
+```sh
+pantheon memory --reassign MEMORY_ID --from-role global --role athena
+```

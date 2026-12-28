@@ -202,6 +202,14 @@
   const memoryRefreshBtn = $('#memory-refresh');
   const memoryClearBtn = $('#memory-clear');
   const memorySearch = $('#memory-search');
+  const memoryRoleFilter = $('#memory-filter-role');
+  const memorySourceFilter = $('#memory-filter-source');
+  const memoryFeedback = $('#memory-feedback');
+  const memoryPageSize = 50;
+  let memoryOffset = 0;
+  let memoryRequest = 0;
+  const scopeOptions = Array.from(memoryRole?.options || []).filter(option => option.value);
+  scopeOptions.forEach(option => memoryRoleFilter?.append(option.cloneNode(true)));
   const memorySuggestionList = $('#memory-suggestion-list');
   const memorySuggestionCount = $('#memory-suggestion-count');
   const memoryList = $('#memory-list');
@@ -2674,6 +2682,9 @@
   }
 
   function applyMemoryPayload(payload = {}) {
+    $('#memory-pages').hidden = !memoryOffset && !payload.has_more;
+    $('#memory-previous').disabled = !memoryOffset;
+    $('#memory-next').disabled = !payload.has_more;
     const stats = payload.stats || {};
     const settings = payload.settings || stats;
     latestMemoryStats = stats;
@@ -2742,12 +2753,21 @@
     if (!memoryItems.length) {
       memoryList.innerHTML = `
         <div class="memory-empty">
-          No memories yet. Save a note here, or type <strong>/remember</strong> followed by something Pantheon should keep.
+          ${latestMemoryStats?.count ? 'No matching memories.' : 'No memories yet. Save a note here or use <strong>/remember</strong>.'}
         </div>
       `;
       return;
     }
+    // A search response may arrive while the user is choosing a scope.
+    // Retain that choice only if the record and its previous scope still match.
+    const pending = new Map();
+    memoryList.querySelectorAll('[data-memory-target]').forEach(select => {
+      pending.set(select.closest('article').dataset.memoryId, [select.dataset.original, select.value]);
+    });
     memoryList.innerHTML = memoryItems.map((item) => {
+      const original = item.role || 'global';
+      const draft = pending.get(item.id);
+      const target = draft?.[0] === original ? draft[1] : original;
       const meta = [
         item.source ? `source ${item.source}` : '',
         `role ${memoryRoleLabel(item.role)}`,
@@ -2765,6 +2785,12 @@
             <button class="ghost-btn memory-delete" type="button" data-memory-delete="${escapeHtml(item.id)}">Delete</button>
           </div>
           <div class="memory-item-content">${escapeHtml(item.content)}</div>
+          <div class="memory-filter-row">
+            <select class="setting-select" aria-label="New role for ${escapeHtml(item.id)}" data-memory-target data-original="${escapeHtml(original)}">
+              ${scopeOptions.map(option => `<option value="${option.value}" ${option.value === target ? 'selected' : ''}>${escapeHtml(option.text)}</option>`).join('')}
+            </select>
+            <button class="ghost-btn" type="button" data-memory-move="${escapeHtml(item.id)}" ${target === original ? 'disabled' : ''}>Change scope</button>
+          </div>
           <div class="memory-item-meta">
             ${meta.map((line) => `<span>${escapeHtml(line)}</span>`).join('')}
           </div>
@@ -2773,22 +2799,58 @@
     }).join('');
   }
 
-  async function loadMemory(query = null) {
+  async function loadMemory(query = null, offset = 0) {
     if (!memoryForm) return;
-    const q = query == null ? (memorySearch?.value || '') : query;
+    const request = ++memoryRequest;
+    const params = new URLSearchParams({
+      query: (query ?? memorySearch.value).trim(),
+      role: memoryRoleFilter.value, source: memorySourceFilter.value,
+      offset: String(offset), limit: String(memoryPageSize),
+    });
     setMemoryPill('checking');
     try {
-      const resp = await fetch(`/api/memory?query=${encodeURIComponent(q.trim())}`);
+      const resp = await fetch(`/api/memory?${params}`);
       const data = await resp.json();
+      if (request !== memoryRequest) return;
       if (!resp.ok) throw data;
+      if (offset && !data.items.length) return loadMemory(query, 0);
+      memoryOffset = offset;
       applyMemoryPayload(data);
     } catch (e) {
-      console.error(e);
-      if (memoryStatusTitle) memoryStatusTitle.textContent = 'Memory unavailable';
+      if (request !== memoryRequest) return;
       setMemoryPill('error', 'error');
-      if (memoryList) {
-        memoryList.innerHTML = `<div class="memory-empty">${escapeHtml(setupErrorMessage(e))}</div>`;
-      }
+      memoryStatusTitle.textContent = 'Memory unavailable';
+      memoryList.textContent = setupErrorMessage(e);
+    }
+  }
+
+  function refreshMemoryAfterWrite(data) {
+    if (memoryOffset || memoryRoleFilter.value || memorySourceFilter.value || memorySearch.value.trim()) {
+      return loadMemory(null, memoryOffset);
+    }
+    ++memoryRequest;
+    applyMemoryPayload(data);
+  }
+
+  async function reassignMemory(button) {
+    const item = memoryItems.find(entry => entry.id === button.dataset.memoryMove);
+    if (!item) return;
+    const target = button.closest('article').querySelector('[data-memory-target]').value;
+    if (target === (item.role || 'global')) return;
+    if (target === 'global' && !window.confirm('Make this memory available to all roles?')) return;
+    button.disabled = true;
+    try {
+      const resp = await fetch(`/api/memory/${encodeURIComponent(item.id)}/role`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: target, expected_role: item.role || 'global' }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw data;
+      memoryFeedback.textContent = `Memory ${item.id} moved to ${memoryRoleLabel(target)}.`;
+      await loadMemory(null, memoryOffset);
+    } catch (e) {
+      memoryFeedback.textContent = setupErrorMessage(e);
+      button.disabled = false;
     }
   }
 
@@ -2816,7 +2878,7 @@
       const data = await resp.json();
       if (!resp.ok) throw data;
       if (memoryContent) memoryContent.value = '';
-      applyMemoryPayload(data);
+      await refreshMemoryAfterWrite(data);
       setComposerStatus('Memory saved', 'ok');
     } catch (e) {
       console.error(e);
@@ -2841,7 +2903,7 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw data;
-      applyMemoryPayload(data);
+      await refreshMemoryAfterWrite(data);
       setComposerStatus('Memory settings saved', 'ok');
     } catch (e) {
       console.error(e);
@@ -2857,7 +2919,7 @@
       const resp = await fetch(`/api/memory/${encodeURIComponent(memoryId)}`, { method: 'DELETE' });
       const data = await resp.json();
       if (!resp.ok) throw data;
-      applyMemoryPayload(data);
+      await refreshMemoryAfterWrite(data);
       setComposerStatus('Memory deleted', 'ok');
     } catch (e) {
       console.error(e);
@@ -2873,7 +2935,7 @@
       const resp = await fetch(`/api/memory/suggestions/${encodeURIComponent(suggestionId)}/accept`, { method: 'POST' });
       const data = await resp.json();
       if (!resp.ok) throw data;
-      applyMemoryPayload(data);
+      await refreshMemoryAfterWrite(data);
       setComposerStatus('Suggested memory saved', 'ok');
     } catch (e) {
       console.error(e);
@@ -2889,7 +2951,7 @@
       const resp = await fetch(`/api/memory/suggestions/${encodeURIComponent(suggestionId)}/ignore`, { method: 'POST' });
       const data = await resp.json();
       if (!resp.ok) throw data;
-      applyMemoryPayload(data);
+      await refreshMemoryAfterWrite(data);
       setComposerStatus('Memory suggestion ignored', 'ok');
     } catch (e) {
       console.error(e);
@@ -2907,7 +2969,7 @@
       const resp = await fetch('/api/memory', { method: 'DELETE' });
       const data = await resp.json();
       if (!resp.ok) throw data;
-      applyMemoryPayload(data);
+      await refreshMemoryAfterWrite(data);
       setComposerStatus('All memories cleared', 'ok');
     } catch (e) {
       console.error(e);
@@ -3934,7 +3996,18 @@
     });
   }
   if (memoryList) {
+    [memoryRoleFilter, memorySourceFilter].forEach(filter => filter.addEventListener('change', () => loadMemory()));
+    $('#memory-previous').addEventListener('click', () => loadMemory(null, Math.max(0, memoryOffset - memoryPageSize)));
+    $('#memory-next').addEventListener('click', () => loadMemory(null, memoryOffset + memoryPageSize));
+    memoryList.addEventListener('change', event => {
+      if (!event.target.matches('[data-memory-target]')) return;
+      const button = event.target.closest('article').querySelector('[data-memory-move]');
+      const item = memoryItems.find(entry => entry.id === button.dataset.memoryMove);
+      button.disabled = !item || event.target.value === (item.role || 'global');
+    });
     memoryList.addEventListener('click', (event) => {
+      const move = event.target.closest('[data-memory-move]');
+      if (move) return reassignMemory(move);
       const btn = event.target.closest('[data-memory-delete]');
       if (!btn) return;
       deleteMemory(btn.dataset.memoryDelete);

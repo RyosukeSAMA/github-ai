@@ -184,7 +184,8 @@ Memory 保存在 `<data>/memory.sqlite`，可以设为全局，或只作用于 H
 - 说“记住……”或使用 `/remember` 可以明确保存记忆。
 - Pantheon 可以从普通对话中提出记忆建议，由用户一键确认。
 - 可选的自动捕获会保存简短的任务/结果摘要；默认关闭，避免记忆库被噪声污染。
-- 使用 `/memories <关键词>` 或 **Settings → Memory** 搜索、编辑、置顶和删除记忆。
+- 在 main 版本中，**Auto** 按笔记中第一个明确点名的角色保存，没有点名就存为全局。手动选择 **Global** 或具体角色优先。直接指定聊天角色时，自动保存的任务摘要仅归该角色。自动路由和多角色任务摘要仍属全局。
+- 查看历史记录时，打开 Web 的 **Settings → Memory** 或从 main 构建的桌面端 **Capabilities → Memory**。按来源和角色筛选，核对内容后选新角色，点 **Change scope**。现有记忆不会自动改写。[CLI 纠正步骤](docs/cli.zh-CN.md#memory-scope)
 
 ### Chronos
 

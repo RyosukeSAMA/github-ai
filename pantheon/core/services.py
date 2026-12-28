@@ -55,12 +55,18 @@ class WorkspaceServices:
     def capture_result(self, task: str, result: dict, mode: str) -> None:
         settings = self.memory.settings()
         content = str(result.get('content') or '').strip()
-        if not settings['enabled'] or not settings['auto_capture'] or not content or mode in {'role:chronos', 'role:iris'}:
+        if not settings['enabled'] or not settings['auto_capture'] or not content:
+            return
+        clean_mode = (mode or '').strip().lower()
+        role = clean_mode.removeprefix('role:').strip()
+        if role in {'chronos', 'iris'}:
+            return
+        scope = normalize_memory_role(role)
+        # Only orchestration modes may publish summaries to every role.
+        if not scope and clean_mode not in {'auto', 'multi'}:
             return
         summary = f"Task: {task.strip()[:500]}\nResult: {' '.join(content.split())[:1000]}"
-        clean_mode = (mode or '').strip().lower()
-        role = clean_mode.split(':', 1)[1] if clean_mode.startswith('role:') else clean_mode
-        self.memory.add(summary, kind='task', source='auto', role=normalize_memory_role(role))
+        self.memory.add(summary, kind='task', source='auto', role=scope)
 
     def execute_tool(self, call: dict[str, Any], *, role_name: str = '', on_event=None):
         server_id, tool_name = str(call.get('server_id') or ''), str(call.get('tool') or '')

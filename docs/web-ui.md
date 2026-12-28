@@ -227,7 +227,8 @@ Memory 是本地长期记忆模块，用来保存用户明确希望 Pantheon 以
 - 用 `/forget <memory id>` 删除指定记忆。
 - 用户自然说“帮我记住……”“以后……”“我的偏好是……”时自动保存。
 - 普通对话中出现项目背景、技术栈、规范、风格等长期信息时，生成 `Suggested` 候选，等待用户 Save / Ignore。
-- 为记忆选择 `Role scope`：Global、Hermes、Hephaestus、Athena、Apollo、Chronos。
+- 新建 Note 时，`Auto (detect role)` 识别第一个明确的角色名。手动选择 Global 或指定角色优先。没有点名时默认为全局。
+- 在 Saved memories 按来源和角色筛选。核对记录后选新角色，点 `Change scope`。历史记录不会在升级时被自动改写。
 - 开关 `Use memory in agent context`，控制是否把相关记忆注入后续 agent prompt。
 - 开关 `Auto capture agent results`，自动把任务和回答摘要存成记忆。该项默认关闭，避免记忆库变脏。
 - 根据当前问题做轻量关键词检索，命中后把 `Global + 当前角色` 的少量相关记忆注入上下文。
@@ -243,7 +244,7 @@ Memory 是本地长期记忆模块，用来保存用户明确希望 Pantheon 以
 当前边界：
 
 - 检索是关键词匹配，不是语义向量搜索。
-- 记忆只在本地 Web 服务工作区内生效。
+- 同一工作区的 Web、CLI 和桌面应用共用记忆。列表要求命中所有关键词，保留版本号及 C++、C# 等标识。角色上下文在全局和该角色最近 200 条记忆中按相关性查找。
 - Suggestion 需要用户确认后才会进入长期记忆。
 
 ### Display

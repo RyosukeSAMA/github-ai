@@ -43,3 +43,7 @@ pantheon web
 - 手动启动的服务用 **Ctrl+C** 停止。下次回到同一项目运行 `pantheon web`。历史为空时，先用 [pantheon paths](setup.zh-CN.md#paths) 核对 `workspace` 和 `data`，暂时不要重置。
 - 如果网关在流式输出时断开，可编辑连接，关闭 **Show incremental output**。重试前先看 **Settings → Info → Task history**。选择 **Resume failed steps** 前核实外部操作是否已完成，以免重复执行或计费。
 - 如果某个角色提示缺少密钥，先核对分配的模型和连接。愿意发出真实请求时再点 **Test this role**。[安装排错](setup.zh-CN.md#troubleshooting) · [备份](setup.zh-CN.md#backup) · [Web 进阶参考](web-ui.md)
+
+## 纠正历史记忆（main 构建版本）
+
+打开 **Settings → Memory**，在筛选区选择 **Global** 和 **Task summaries**，检查旧版本保存的全局任务摘要。检查误归火神的笔记可选 **Hephaestus** 和 **Remember requests**。逐条核对内容，选择正确的角色，点击 **Change scope**。改为 **Global** 后所有角色都能使用这条记忆。修改保留原文和使用记录，升级不会批量迁移旧数据。
