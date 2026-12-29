@@ -2,11 +2,11 @@
 
 [简体中文](desktop.zh-CN.md) · [Home](../README.md) · [Web](web.md) · [CLI](cli.md)
 
-**Desktop v0.5.0-beta.26** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
+**Desktop v0.5.0-beta.27** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
 
 ## 1. Install the app
 
-Download one installer from [beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). These previews lack Apple notarization and Windows code signing. If the system blocks the app, check the source and your device policy before proceeding.
+Download one installer from [beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). These previews lack Apple notarization and Windows code signing. If the system blocks the app, check the source and your device policy before proceeding.
 
 | System | File suffix | Action |
 | --- | --- | --- |
@@ -36,6 +36,8 @@ Open **Service & updates** to check the installed version. Select **Beta + Stabl
 
 **Version recovery** changes the app version. For a data restore, first use **Backups & recovery → Inspect backup** and check the workspace. Review paused jobs before restarting them. Manage remote services on their host. [Detailed controls (中文)](desktop/controls.zh-CN.md)
 
-## Correct an older memory (builds from main)
+## Correct an older memory (beta.27 and later)
 
-Open **Capabilities → Memory**. Select **Global** and **Task summaries** in the filters to review summaries saved before role isolation. For misclassified notes try **Hephaestus** and **Remember requests**. Read each entry, choose the intended role and click **Change scope**. Choosing **Global** shares the entry with every role. This keeps the original text and usage history. There is no automatic migration.
+Open **Capabilities → Memory**. Select **Global** and **Task summaries** in the filters to review summaries saved before role isolation. For misclassified notes try **Hephaestus** and **Remember requests**. Read each entry, choose the intended role and click **Change scope**. Choosing **Global** shares the entry with every role. This keeps the original text and usage history. Upgrades leave saved memories unchanged.
+
+Within each role, suggestions that differ only in case, whitespace or common trailing punctuation appear once. On first access, Pantheon keeps the earliest pending copy and marks duplicates and suggestions matching saved memories as ignored. Saved entries stay intact.

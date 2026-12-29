@@ -2,7 +2,7 @@
 
 [Desktop 入门](../desktop.zh-CN.md) · [下载与升级](../../desktop/downloads.md) · [Web](../web.zh-CN.md) · [CLI](../cli.zh-CN.md)
 
-以下按钮说明覆盖 **Desktop beta.26** 的使用流程。保留界面英文名称，使用中文解释操作。章节中的早期版本号标记功能加入的阶段。真实第三方账号和不同系统的权限表现需在使用时核对。
+以下按钮说明覆盖 **Desktop beta.27** 的使用流程。保留界面英文名称，使用中文解释操作。章节中的早期版本号标记功能加入的阶段。真实第三方账号和不同系统的权限表现需在使用时核对。
 
 ## 先认识界面
 
@@ -267,7 +267,7 @@ DeepSeek、OpenAI 和 Anthropic 使用对应图标，Gemini 使用通用服务�
 | `Plugins` | 查看/添加/编辑插件指令；当前不是任意桌面应用的一键安装商店 |
 | `MCP` | 添加/编辑 MCP 服务；`Inspect tools` 确认后连接服务并发现工具；本地 stdio 服务会启动相应程序 |
 | `Tool policies` / `Save tool policy` | 配置各工具的启用状态、允许角色以及逐次审批/自动允许策略 |
-| `Memory` / `Add memory` | 查看并添加项目记忆。main 构建版可按来源和角色筛选，用 `Change scope` 纠正单条记忆 |
+| `Memory` / `Add memory` | 查看并添加项目记忆。可按来源和角色筛选，用 `Change scope` 纠正单条记忆 |
 | `Messaging` / `Configure Telegram/Slack/Discord` | 保存平台连接、允许用户/频道和回复选项；保存本身不发送测试消息，接收真实消息仍需可达 HTTPS 回调 |
 | `Configure webhook` / `Save webhook` | 配置通用回调；首次启用生成令牌，按弹窗提示保管 |
 | `Media` / `Manage provider connections` | 管理供应商连接。聊天、绘图、读图和转写分别验证 |

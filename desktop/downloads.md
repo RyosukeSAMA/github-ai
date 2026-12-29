@@ -1,6 +1,6 @@
 # Download and install Pantheon Desktop
 
-[Desktop guide](../docs/desktop.md) · [中文桌面指南](../docs/desktop.zh-CN.md) · [Download beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26)
+[Desktop guide](../docs/desktop.md) · [中文桌面指南](../docs/desktop.zh-CN.md) · [Download beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27)
 
 Desktop is a separate native app. The stable `pantheon` one-line installer installs Web/CLI; it does not install Desktop. Desktop bundles its Python runtime: no Python, Node, Ubuntu or WSL installation is required to use its packaged app.
 
@@ -21,7 +21,7 @@ For macOS, **Apple menu → About This Mac** shows the chip. On Windows, **Setti
 
 ## Finding Iris
 
-[Desktop beta.26](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26) includes Iris. Check the version of the actual release asset before downloading. Earlier builds can have a different set of roles. In a compatible build, choose **Capabilities → Media → Iris · Art studio** to select the image provider. [Image setup and costs](../docs/roles/iris.md)
+[Desktop beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27) includes Iris. Check the version of the actual release asset before downloading. Earlier builds can have a different set of roles. In a compatible build, choose **Capabilities → Media → Iris · Art studio** to select the image provider. [Image setup and costs](../docs/roles/iris.md)
 
 ## Continue a project (beta.22 and later)
 

@@ -24,7 +24,7 @@ Use Pantheon for local work. The optional login lock is designed for one operato
 
 ### Do I need multiple API keys?
 
-One provider can serve the four chat roles, including [local Ollama](setup.md#ollama). Chronos runs locally. Desktop beta.26 and main also include [Iris](roles/iris.md), which needs a separate image model. A suitable Gemini key can cover chat, image generation and file analysis. Verify each capability separately.
+One provider can serve the four chat roles, including [local Ollama](setup.md#ollama). Chronos runs locally. Desktop beta.27 and main also include [Iris](roles/iris.md), which needs a separate image model. A suitable Gemini key can cover chat, image generation and file analysis. Verify each capability separately.
 
 ### Why is a model missing or unchanged?
 
@@ -61,7 +61,7 @@ Planning, execution, synthesis, recovery and media can each make calls. Inspect 
 
 ### Can I use images, PDFs or audio?
 
-OpenAI and Anthropic support image and PDF analysis with compatible models. OpenAI supports transcription and image generation. Desktop beta.26 and main add Gemini for file analysis and image generation with Iris. Browser dictation depends on the browser. [Media settings](workflows.md)
+OpenAI and Anthropic support image and PDF analysis with compatible models. OpenAI supports transcription and image generation. Desktop beta.27 and main add Gemini for file analysis and image generation with Iris. Browser dictation depends on the browser. [Media settings](workflows.md)
 
 ### Can I continue a failed task?
 
