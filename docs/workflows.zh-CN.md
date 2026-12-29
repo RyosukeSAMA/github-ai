@@ -2,7 +2,7 @@
 
 [English](workflows.md) · [Desktop](desktop.zh-CN.md) · [Web](web.zh-CN.md) · [CLI](cli.zh-CN.md)
 
-> **稳定版 v0.4.0** 请运行 `pantheon media` 查看 JSON 设置。可用 OpenAI 通过 `pantheon image` 绘图。下文的 Gemini 和 Iris 示例需要 **main** 或 **Desktop beta.26**。 [源码安装](setup.zh-CN.md#source-install)
+> **稳定版 v0.4.0** 请运行 `pantheon media` 查看 JSON 设置。可用 OpenAI 通过 `pantheon image` 绘图。下文的 Gemini 和 Iris 示例需要 **main** 或 **Desktop beta.27**。 [源码安装](setup.zh-CN.md#source-install)
 
 任务成功标记、CLI 退出码与网页断流恢复规则见[任务结果与恢复协议](task-results.md)。
 

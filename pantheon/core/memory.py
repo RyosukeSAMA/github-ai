@@ -142,6 +142,54 @@ _ROLE_PATTERNS = [
 ]
 
 
+def _suggestion_key(content: str) -> str:
+    """Ignore sentence decoration, keeping internal punctuation, C++, C# and versions."""
+    text = " ".join(content.lower().split())
+    quotes = " \"'“”‘’「」『』«»"
+    return text.lstrip(quotes).rstrip(quotes + ".,!?;:。，！？；：…") or text
+
+
+_GLOBAL_SCOPES = ("", "global", "all")
+
+
+def _suggestion_match(role: str, content: str) -> tuple[str, tuple[str, ...]]:
+    scopes = (role,) if role else _GLOBAL_SCOPES
+    placeholders = ", ".join("?" for _ in scopes)
+    return f"role IN ({placeholders}) AND suggestion_key(content) = ?", (*scopes, _suggestion_key(content))
+
+
+def _scoped_suggestion_key(row: sqlite3.Row) -> tuple[str, str]:
+    role = "" if row["role"] in _GLOBAL_SCOPES else row["role"]
+    return role, _suggestion_key(row["content"])
+
+
+def _merge_pending_suggestions(conn: sqlite3.Connection) -> None:
+    """Keep the first pending copy unless already saved. Retain IDs for history."""
+    pending = conn.execute(
+        "SELECT id, role, content FROM memory_suggestions "
+        "WHERE status = 'pending' ORDER BY created_at, rowid"
+    )
+    first: dict[tuple[str, str], str] = {}
+    redundant = []
+    for row in pending:
+        key = _scoped_suggestion_key(row)
+        if key in first:
+            redundant.append(row["id"])
+        else:
+            first[key] = row["id"]
+    if first:
+        for row in conn.execute("SELECT role, content FROM memories"):
+            matched = first.pop(_scoped_suggestion_key(row), None)
+            if matched is not None:
+                redundant.append(matched)
+            if not first:
+                break
+    conn.executemany(
+        "UPDATE memory_suggestions SET status = 'ignored', updated_at = ? WHERE id = ?",
+        [(_now(), item_id) for item_id in redundant],
+    )
+
+
 def _query_terms(query: str, *, filtering: bool) -> dict[str, re.Pattern[str]]:
     # The explicit list filter needs even one-letter labels (Plan A vs Plan B).
     # Free-form context recall ignores single-letter noise.
@@ -286,6 +334,7 @@ class MemoryStore:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
+        conn.create_function("suggestion_key", 1, _suggestion_key, deterministic=True)
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
         self._ensure_schema(conn)
@@ -344,6 +393,11 @@ class MemoryStore:
         conn.execute(
             "INSERT OR IGNORE INTO memory_settings(key, value) VALUES('auto_capture', 'false')"
         )
+        # This marker and the one-time merge commit together under the same write lock.
+        if conn.execute(
+            "INSERT OR IGNORE INTO memory_settings(key, value) VALUES('suggestion_dedup_v1', 'true')"
+        ).rowcount:
+            _merge_pending_suggestions(conn)
         conn.commit()
 
     def settings(self) -> dict[str, bool]:
@@ -381,6 +435,19 @@ class MemoryStore:
         role: str = "",
         tags: list[str] | None = None,
     ) -> dict[str, Any]:
+        with self._connect() as conn:
+            return self._insert_memory(conn, content, kind=kind, source=source, role=role, tags=tags)
+
+    @staticmethod
+    def _insert_memory(
+        conn: sqlite3.Connection,
+        content: str,
+        *,
+        kind: str,
+        source: str,
+        role: str,
+        tags: list[str] | None = None,
+    ) -> dict[str, Any]:
         clean = re.sub(r"\s+", " ", content or "").strip()
         if not clean:
             raise ValueError("memory content is required")
@@ -388,27 +455,26 @@ class MemoryStore:
         memory_role = checked_memory_role(role)
         now = _now()
         item_id = uuid.uuid4().hex[:12]
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO memories(
-                    id, content, kind, source, role, tags, created_at, updated_at,
-                    last_used_at, usage_count
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0)
-                """,
-                (
-                    item_id,
-                    clean[:4000],
-                    memory_kind,
-                    source[:80],
-                    memory_role[:80],
-                    json.dumps(tags or [], ensure_ascii=False),
-                    now,
-                    now,
-                ),
-            )
-            conn.commit()
-        return self.get(item_id) or {}
+        conn.execute(
+            """
+            INSERT INTO memories(
+                id, content, kind, source, role, tags, created_at, updated_at,
+                last_used_at, usage_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0)
+            """,
+            (
+                item_id,
+                clean[:4000],
+                memory_kind,
+                source[:80],
+                memory_role[:80],
+                json.dumps(tags or [], ensure_ascii=False),
+                now,
+                now,
+            ),
+        )
+        row = conn.execute("SELECT * FROM memories WHERE id = ?", (item_id,)).fetchone()
+        return _row_to_record(row)
 
     def get(self, memory_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
@@ -558,27 +624,25 @@ class MemoryStore:
         role: str = "",
         reason: str = "",
     ) -> dict[str, Any]:
-        clean = re.sub(r"\s+", " ", content or "").strip()
-        if not clean:
+        display = (content or "").strip()[:4000]
+        if not display:
             raise ValueError("suggestion content is required")
         memory_kind = kind if kind in DEFAULT_MEMORY_KINDS else "note"
         memory_role = checked_memory_role(role)
+        match, params = _suggestion_match(memory_role, display)
         with self._connect() as conn:
-            existing = conn.execute(
-                """
-                SELECT * FROM memory_suggestions
-                WHERE status = 'pending' AND content = ? AND role = ?
-                """,
-                (clean[:4000], memory_role),
-            ).fetchone()
-            if existing:
-                return _row_to_suggestion(existing)
-
+            # Serialize lookup and insertion across independent Web/Desktop connections.
+            conn.execute("BEGIN IMMEDIATE")
             existing_memory = conn.execute(
-                "SELECT * FROM memories WHERE content = ? AND role = ? LIMIT 1",
-                (clean[:4000], memory_role),
+                f"SELECT * FROM memories WHERE {match} LIMIT 1", params
             ).fetchone()
             if existing_memory:
+                # A manual save may have superseded a suggestion since it was queued.
+                conn.execute(
+                    "UPDATE memory_suggestions SET status = 'ignored', updated_at = ? "
+                    f"WHERE status = 'pending' AND {match}",
+                    (_now(), *params),
+                )
                 item = _row_to_record(existing_memory)
                 return {
                     "id": item["id"],
@@ -592,6 +656,14 @@ class MemoryStore:
                     "updated_at": item["updated_at"],
                 }
 
+            existing = conn.execute(
+                f"SELECT * FROM memory_suggestions WHERE status = 'pending' AND {match} "
+                "ORDER BY created_at, rowid LIMIT 1",
+                params,
+            ).fetchone()
+            if existing:
+                return _row_to_suggestion(existing)
+
             now = _now()
             item_id = uuid.uuid4().hex[:12]
             conn.execute(
@@ -602,7 +674,7 @@ class MemoryStore:
                 """,
                 (
                     item_id,
-                    clean[:4000],
+                    display,
                     memory_kind,
                     source[:80],
                     memory_role[:80],
@@ -642,28 +714,29 @@ class MemoryStore:
         return [_row_to_suggestion(row) for row in rows]
 
     def accept_suggestion(self, suggestion_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-        suggestion = self.get_suggestion(suggestion_id)
-        if not suggestion:
-            raise KeyError("suggestion not found")
-        item = self.add(
-            suggestion["content"],
-            kind=suggestion["kind"],
-            source="suggested",
-            role=suggestion["role"],
-        )
-        now = _now()
         with self._connect() as conn:
-            conn.execute(
-                """
-                UPDATE memory_suggestions
-                SET status = 'saved', updated_at = ?
-                WHERE id = ?
-                """,
+            # Claim a pending row once. A failed save rolls this transition back.
+            now = _now()
+            changed = conn.execute(
+                "UPDATE memory_suggestions SET status = 'saved', updated_at = ? "
+                "WHERE id = ? AND status = 'pending'",
                 (now, suggestion_id),
             )
-            conn.commit()
-        saved_suggestion = self.get_suggestion(suggestion_id) or suggestion
-        return item, saved_suggestion
+            if not changed.rowcount:
+                raise KeyError("suggestion not found")
+            row = conn.execute(
+                "SELECT * FROM memory_suggestions WHERE id = ?", (suggestion_id,)
+            ).fetchone()
+            role = checked_memory_role(row["role"])
+            match, params = _suggestion_match(role, row["content"])
+            saved = conn.execute(f"SELECT * FROM memories WHERE {match} LIMIT 1", params).fetchone()
+            if saved:
+                item = _row_to_record(saved)
+            else:
+                item = self._insert_memory(
+                    conn, row["content"], kind=row["kind"], source="suggested", role=role
+                )
+            return item, _row_to_suggestion(row)
 
     def ignore_suggestion(self, suggestion_id: str) -> bool:
         now = _now()

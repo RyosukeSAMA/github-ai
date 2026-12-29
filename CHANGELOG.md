@@ -2,7 +2,10 @@
 
 All notable changes to Pantheon are documented in this file.
 
-## Memory · Unreleased on main
+## [Desktop v0.5.0-beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27)
+
+- Show one pending suggestion per role for differences in capitalization, whitespace or common sentence endings. Keep the earliest wording. Mark redundant pending copies as ignored on upgrade without editing saved memories.
+- Reuse a matching manual save when accepting a suggestion. Concurrent submissions share one pending entry, and failed saves remain available for review.
 
 - Scope direct chat summaries to the selected role, recognize explicit names, and respect manual Global selections. Auto-capture remains off by default.
 - Filter keyword results before pagination. Review existing memory by source and role and change one record at a time in Web, Desktop or the CLI. Upgrades preserve historical entries.

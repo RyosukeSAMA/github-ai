@@ -2,11 +2,11 @@
 
 [English](desktop.md) · [首页](../README.zh-CN.md) · [Web](web.zh-CN.md) · [CLI](cli.zh-CN.md)
 
-**Desktop v0.5.0-beta.26** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
+**Desktop v0.5.0-beta.27** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
 
 ## 1. 安装应用
 
-从 [beta.26 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.26) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。预览版尚未通过 Apple 公证或 Windows 代码签名。遇到系统拦截时，先核实下载来源及设备策略。
+从 [beta.27 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。预览版尚未通过 Apple 公证或 Windows 代码签名。遇到系统拦截时，先核实下载来源及设备策略。
 
 | 系统 | 文件名后缀 | 安装方式 |
 | --- | --- | --- |
@@ -36,6 +36,8 @@
 
 **Version recovery** 用于回退应用版本。恢复数据前，先用 **Backups & recovery → Inspect backup** 核对备份所属工作区。恢复后请检查暂停的任务再启用。远程服务需在所在主机上管理。[查看完整按钮说明](desktop/controls.zh-CN.md)
 
-## 纠正历史记忆（main 构建版本）
+## 纠正历史记忆（beta.27 起）
 
 打开 **Capabilities → Memory**，在筛选区选择 **Global** 和 **Task summaries**，检查旧版本保存的全局任务摘要。检查误归火神的笔记可选 **Hephaestus** 和 **Remember requests**。逐条核对内容，选择正确的角色，点击 **Change scope**。改为 **Global** 后所有角色都能使用这条记忆。修改保留原文和使用记录，升级不会批量迁移旧数据。
+
+同一角色下，只有大小写、空白或常见句末标点不同的建议只显示一次。首次打开记忆库时，系统保留最早的待审核建议，将重复项和已保存过的建议标为已忽略。已保存的记忆不会被改写。
