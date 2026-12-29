@@ -260,3 +260,81 @@ def test_desktop_iris_generates_one_retrievable_image(desktop, monkeypatch):
     text = reply['text']
     assert text.startswith('![Generated image]')
     assert client.get(text.split('(')[1].split(')')[0]).content == b'fixture-image'
+
+
+def test_completion_consent_is_bound_to_conversation_and_model(desktop):
+    from types import SimpleNamespace
+
+    client, runtime, _ = desktop
+    one, other = make_session(client), make_session(client)
+    calls = []
+    provider = SimpleNamespace(provider_name="test", base_url="https://user:secret@provider.test/v1",
+                               complete=lambda **kw: calls.append(kw) or "继续检查测试。\nIgnored")
+    planner = SimpleNamespace(llm_client=provider, hermes_model="draft-1")
+    runtime.snapshot = lambda _: SimpleNamespace(router=planner)
+    runtime.mutate(one["id"], lambda s: s["messages"].extend(
+        [{"role": "user", "text": f"turn-{n}"} for n in range(6)]
+    ))
+    path = f"/api/desktop/sessions/{one['id']}/completion"
+    info = client.get(path).json()
+    assert info["host"] == "provider.test" and "secret" not in str(info)
+    req = {"draft": "继续", "selection": info["selection"]}
+    assert client.post(path.replace(one["id"], other["id"]), json=req).status_code == 409
+    assert client.post(path, json={"draft": "继续"}).status_code == 409
+    assert client.post(path, json={**req, "draft": "x" * 1501}).status_code == 400
+    assert not calls
+    assert client.post(path, json=req).json() == {"suffix": "检查测试。"}
+    assert len(calls) == 1 and calls[0]["max_tokens"] == 128
+    payload = json.loads(calls[0]["messages"][0]["content"])
+    assert [m["text"] for m in payload["conversation"]] == [f"turn-{n}" for n in range(2, 6)]
+    assert runtime.runs() == [] and runtime.session(one["id"])["draft"] == ""
+    planner.hermes_model = "draft-2"
+    assert client.post(path, json=req).status_code == 409
+    assert len(calls) == 1
+    client.headers.pop("x-pantheon-desktop-token")
+    assert client.post(path, json=req).status_code == 401
+
+
+@pytest.mark.parametrize(("provider", "model", "effort", "expected"), [
+    ("openai", "gpt-5.5", "high", {"reasoning": {"effort": "high"}}),
+    ("gemini", "gemini", "low", {"reasoning_effort": "low"}),
+    ("deepseek", "deepseek-flash", "off", {"extra_body": {"thinking": {"type": "disabled"}}}),
+    ("deepseek", "deepseek-v4-pro", "high",
+     {"extra_body": {"thinking": {"type": "enabled"}}, "reasoning_effort": "high"}),
+    ("ollama", "other", "medium", {}),
+])
+def test_effort_stays_with_one_desktop_snapshot(provider, model, effort, expected):
+    from types import SimpleNamespace
+
+    from pantheon.desktop.composer import configure_effort
+
+    original = SimpleNamespace(provider_name=provider, complete=lambda **kw: kw,
+                               _uses_responses_api=lambda m: provider == "openai")
+    router = SimpleNamespace(llm_client=original)
+    worker = SimpleNamespace(llm_client=original)
+    configure_effort(SimpleNamespace(router=router, roles={"athena": worker}), effort)
+    for owner in (router, worker):
+        result = owner.llm_client.complete([], model=model, system="Output JSON")
+        assert result.pop("system").startswith("Output JSON")
+        assert result == {"messages": [], "model": model, **expected}
+    assert original.complete(messages=[]) == {"messages": []}
+
+
+def test_run_validates_and_forwards_thinking(desktop):
+    client, runtime, _ = desktop
+    session = make_session(client)
+    seen = threading.Event()
+
+    async def ask(req, *, effort):
+        assert effort == "high" and req.task == "Review changes"
+        seen.set()
+        return StreamingResponse(iter(['event: done\ndata: {"success":true,"content":"Reviewed"}\n\n']))
+
+    runtime.ask = ask
+    path = f"/api/desktop/sessions/{session['id']}/runs"
+    body = {"prompt": "Review changes", "request_id": "thinking-test", "expected_version": 0}
+    assert client.post(path, json={**body, "effort": []}).status_code == 400
+    assert client.post(path, json={**body, "effort": "custom"}).status_code == 400
+    response = client.post(path, json={**body, "effort": "high"})
+    assert response.json()["data"]["effort"] == "high"
+    assert seen.wait(3)

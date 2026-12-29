@@ -262,6 +262,7 @@ async function adoptWorkspace(value) {
   renderOnboarding();toast('Opened '+value.workspace.workspace_name+'.');
 }
 function resetWorkspace() {
+  desktopComposer.reset();
   closeConnectionPanel();state.serviceLost=false;
   hideSetupCompletion();
   state.epoch++;state.selectionGeneration++;state.dirty.clear();
@@ -270,6 +271,7 @@ function resetWorkspace() {
   $('#file-editor').value='';$('#file-editor').disabled=true;notice('');
 }
 async function selectSession(id, initial=false) {
+  desktopComposer.reset();
   if(!initial)await flushDrafts();
   const generation=++state.selectionGeneration,epoch=state.epoch;
   const detail=await api('/api/desktop/sessions/'+id);if(generation!==state.selectionGeneration||epoch!==state.epoch)return;state.selected=id;state.detail=detail;state.messageLimit=80;try{localStorage.setItem('pantheon-selected:'+state.info.workspace.workspace,id);}catch{}
@@ -347,6 +349,7 @@ function renderSidebar() {
   if(!visible.length)empty(target,'Your tasks will appear here.');
 }
 function setView(view) {
+  if(view!=='work'){desktopComposer.dismiss();voiceDraft.cancel();}
   hideSetupCompletion();
   if(!state.info?.workspace){showWelcome();return;}
   state.view=view;$('.app').dataset.surface=view;
@@ -358,7 +361,7 @@ function setView(view) {
   else{$('#'+view+'-pane').hidden=false;if(view==='tasks')renderMissions().catch(error=>toast(errorText(error)));if(view==='library')loadArtifacts().catch(error=>toast(errorText(error)));if(view==='files')loadDirectory(state.fileDirectory).catch(error=>toast(errorText(error)));if(view==='automation')loadSchedules().catch(error=>toast(errorText(error)));if(view==='capabilities')loadCapability(state.cap).catch(error=>toast(errorText(error)));}
   syncTaskPresentation();
 }
-function setTab(tab) {state.tab=tab;if(tab==='result')loadResultArtifacts().catch(error=>toast(errorText(error)));if(state.view!=='work')setView('work');['conversation','result','activity','review'].forEach(name=>{$('#'+name+'-pane').hidden=name!==tab;const button=$('#'+name+'-tab');button.setAttribute('aria-selected',String(name===tab));button.tabIndex=name===tab?0:-1;});syncTaskPresentation();}
+function setTab(tab) {if(tab!=='conversation'){desktopComposer.dismiss();voiceDraft.cancel();}state.tab=tab;if(tab==='result')loadResultArtifacts().catch(error=>toast(errorText(error)));if(state.view!=='work')setView('work');['conversation','result','activity','review'].forEach(name=>{$('#'+name+'-pane').hidden=name!==tab;const button=$('#'+name+'-tab');button.setAttribute('aria-selected',String(name===tab));button.tabIndex=name===tab?0:-1;});syncTaskPresentation();}
 function syncTaskPresentation() {
   const workspace=state.view==='work'&&!!state.selected&&$('#welcome').hidden;
   const preparing=workspace&&state.tab==='conversation'&&!latestRun()&&!(state.detail?.messages?.length);
@@ -370,7 +373,7 @@ function syncTaskPresentation() {
   const details=$('#council-summary');details.hidden=!workspace||preparing;
   if(details.dataset.session!==state.selected){details.dataset.session=state.selected;details.open=false;}
   $('#task-attention').hidden=!workspace||preparing||!['approval','failed','partial_failure','stopped','interrupted'].includes($('#task-heading').dataset.state);
-  $('#prompt').placeholder=preparing?'What would you like to accomplish? Describe your idea, or start below…':'Message your council…';
+  $('#prompt').placeholder=preparing?'What would you like to accomplish? Describe your idea, or start below…':'Message your council · / for commands…';
   if(preparing){$('#task-heading').hidden=true;$('#content-tabs').hidden=true;$('#council-route').hidden=true;}
   else if(state.view==='work'&&state.selected&&$('#welcome').hidden){$('#task-heading').hidden=false;$('#content-tabs').hidden=false;}
   if(state.selected&&$('#project-feedback').dataset.phase==='connected')$('#project-feedback').hidden=true;
@@ -396,6 +399,10 @@ function rolePortrait(role) {
 }
 function renderCouncilMode() {
   renderJourneyReadiness();
+  const thinking=$('#thinking-level');
+  thinking.disabled=!state.info?.workspace?.composer_effort || ['role:iris','role:chronos'].includes($('#mode').value);
+  thinking.title=!state.info?.workspace?.composer_effort?'Update this project host to enable thinking controls.':
+    thinking.disabled?'Thinking applies to chat roles only.':'Thinking effort · Model setting where supported, otherwise instructions';
   const mode=$('#mode').value,choice=councilModes.find(item=>item[0]===mode)||councilModes[0];
   if($('#mode-trigger').dataset.mode!==choice[0]){$('#mode-trigger').dataset.mode=choice[0];$('#mode-icon').replaceChildren(desktopIcon(choice[3]));$('#mode-label').textContent=choice[1];$('#mode-description').textContent=choice[2];}
   $('#mode-trigger').setAttribute('aria-label','Council mode: '+choice[1]);
@@ -455,6 +462,8 @@ async function runTask(resume) {
   if(state.maintenance){toast('Wait for workspace backup or restore to finish.');return;}
   if(state.projectOpening||state.sending)return;
   const running=activeRun();if(running){await api('/api/desktop/runs/'+running.id+'/stop',{});toast('Stop requested. Completed work is retained.');await refresh();return;}
+  if(!resume && desktopComposer.intercept())return;
+  desktopComposer.dismiss();
   state.sending=true;updateComposerState();
   try{if(!state.selected)await newTask();await flushDrafts();const prompt=resume?.prompt || $('#prompt').value.trim();if(!prompt){$('#prompt').focus();return;}
     if(currentSession().mode==='role:iris'&&!resume){
@@ -466,7 +475,7 @@ async function runTask(resume) {
     const session=currentSession();if(session.title==='New task')await patchSession({title:prompt.split(/\r?\n/)[0].trim().slice(0,80)});
     const projectReview=await nativeProject.checkReview(prompt);
     const deliveryContract=await desktopDelivery.prepareRequest();
-    const request={prompt,delivery_contract:deliveryContract||undefined,project_review:projectReview||undefined,request_id:crypto.randomUUID(),expected_version:currentSession().desktop_version||0,attachments:(state.attachments.get(state.selected)||[]).map(item=>item.id),...(resume?{resume_task_id:resume.id,acknowledge_effects:resume.ack}: {})};
+    const request={prompt,effort:resume?.effort||desktopComposer.effort(),delivery_contract:deliveryContract||undefined,project_review:projectReview||undefined,request_id:crypto.randomUUID(),expected_version:currentSession().desktop_version||0,attachments:(state.attachments.get(state.selected)||[]).map(item=>item.id),...(resume?{resume_task_id:resume.id,acknowledge_effects:resume.ack}: {})};
     const run=await api('/api/desktop/sessions/'+state.selected+'/runs',request);state.runs.unshift(run);nativeProject.clearReview();$('#prompt').value='';state.detail.draft='';state.attachments.set(state.selected,[]);renderAttachments();setTab('conversation');await refresh();}
   catch(error){if(/timeout|fetch|network/i.test(errorText(error)))notice('The send status is uncertain. Refresh task history before trying again; do not resend automatically.');throw error;}
   finally{state.sending=false;updateComposerState();}
@@ -755,7 +764,7 @@ function renderModels() {
     attachModelPicker(model,()=>state.setup.providers.find(item=>item.id===provider.value));
   }
 }
-async function recoverTask(){const run=latestRun();if(!run?.task_id)return;const core=await api('/api/tasks/'+encodeURIComponent(run.task_id));const accepted=await confirmChoice('Review before resuming','Completed steps are retained. Inspect any external actions before retrying. Resume uses the current saved configuration.','I checked the effects — resume');if(accepted)await runTask({id:run.task_id,prompt:core.data?.task||run.data.prompt,ack:true});}
+async function recoverTask(){const run=latestRun();if(!run?.task_id)return;const core=await api('/api/tasks/'+encodeURIComponent(run.task_id));const accepted=await confirmChoice('Review before resuming','Completed steps are retained. Inspect any external actions before retrying. Resume uses the current saved configuration.','I checked the effects — resume');if(accepted)await runTask({id:run.task_id,prompt:core.data?.task||run.data.prompt,effort:run.data.effort||'auto',ack:true});}
 async function addAttachments(items){if(!state.selected)await newTask();const list=state.attachments.get(state.selected)||[];for(const item of items){if(list.length>=5)throw new Error('Use up to five attachments per message.');const uploaded=await api('/api/desktop/attachments',item);if(uploaded.type.startsWith('audio/')){toast('Transcribe audio in Capabilities → Media, then use the text in your task.');continue;}list.push(uploaded);}state.attachments.set(state.selected,list);await patchSession({attachment_draft:list.map(item=>item.id)});renderAttachments();}
 function renderAttachments(){$('#attachment-list').replaceChildren();for(const item of state.attachments.get(state.selected)||[]){const chip=element('span','attachment-chip',item.name),remove=element('button','','×');remove.setAttribute('aria-label','Remove '+item.name);action(remove,async()=>{const list=state.attachments.get(state.selected).filter(value=>value.id!==item.id);state.attachments.set(state.selected,list);await patchSession({attachment_draft:list.map(value=>value.id)});renderAttachments();});chip.append(remove);$('#attachment-list').append(chip);}}
 function bind() {
@@ -785,6 +794,7 @@ function bind() {
   document.querySelectorAll('[data-council]').forEach(button=>{button.dataset.tooltip=button.getAttribute('aria-label');button.querySelector('img').replaceWith(rolePortrait(button.dataset.council));button.append(element('small','council-purpose',councilRoles[button.dataset.council].purpose));action(button,()=>chooseCouncilMode(button.dataset.mode));});
   document.querySelectorAll('[data-starter-icon]').forEach(mark=>mark.append(desktopIcon(mark.dataset.starterIcon)));
   document.querySelectorAll('[data-starter]').forEach(button=>action(button,()=>useTaskStarter(button.dataset.starter)));renderCouncilMode();
+  desktopComposer.bind();
   $('#prompt').oninput=()=>{updateComposerState();const id=state.selected;state.edits.set(id,(state.edits.get(id)||0)+1);state.dirty.add(id);try{localStorage.setItem('pantheon-draft:'+state.info.workspace.workspace+':'+id,JSON.stringify({value:$('#prompt').value,updated:Date.now()}));}catch{}$('#draft-state').textContent='Unsaved';clearTimeout(state.draftTimer);const draft=$('#prompt').value;state.draftTimer=setTimeout(()=>patchSession({draft},id).catch(error=>toast(errorText(error))),450);};
   $('#file-editor').oninput=()=>{state.edits.set(state.selected,(state.edits.get(state.selected)||0)+1);state.dirty.add(state.selected);clearTimeout(state.editorTimer);const id=state.selected,draft={...state.file,content:$('#file-editor').value};state.editorTimer=setTimeout(()=>patchSession({editor_draft:draft},id).catch(error=>toast(errorText(error))),600);};
   action($('#older-messages'),async()=>{const older=await api('/api/desktop/sessions/'+state.selected+'?before='+state.detail.message_start);state.detail.messages=[...older.messages,...state.detail.messages];state.detail.message_start=older.message_start;renderMessages();});
@@ -831,11 +841,12 @@ function bind() {
   $('#remote-form').onsubmit=event=>{event.preventDefault();(async()=>{await flushDrafts();const value=await native.connectRemote({url:$('#remote-url').value,username:$('#remote-user').value,password:$('#remote-password').value,remember:$('#remote-remember').checked});$('#remote-password').value='';closeDialog('#remote-dialog');await adoptWorkspace(value);})().catch(error=>{$('#remote-error').textContent=errorText(error);$('#remote-password').value='';});};
   native.onCommand(command=>{(async()=>{if(command==='connection-lost'){state.serviceLost=true;syncToolbar();if($('#connection-panel').matches(':popover-open'))renderConnectionPanel('failed',null,'The service connection was lost. Reconnect to refresh saved results.');notice('The core is unavailable. Saved tasks will not be resent. Open Service and updates to reconnect.');}if(command==='new')await newTask();if(command==='new-window')await openTaskWindow();if(command==='workspace')await connectWorkspace();if(command==='palette')openPalette();if(command==='help')openHelp();if(command==='focus')$('#prompt').focus();if(command==='sync-ready'){state.info=await native.info();applySyncStatus(state.info.sync);await refresh();if(state.selected&&!currentSession()&&!state.dirty.has(state.selected)){state.selected='';state.detail=null;$('#prompt').value='';await refresh();}}if(command==='maintenance-ready'){state.info=await native.info();state.setup=null;state.serviceLost=false;workspaceUI();await refresh();}if(command==='workspace-ready')await adoptWorkspace(await native.info());if(command==='workspace-restored'){for(const id of ['#connections-dialog','#models-dialog','#info-dialog','#text-dialog','#approval-dialog','#palette'])closeDialog(id);state.info=await native.info();resetWorkspace();workspaceUI();await refresh();notice('Workspace restored. Pending tasks, messages and approvals remain stopped.');}if(command==='preferences'){state.info.preferences=await native.preferences();applyPreferences(state.info.preferences);}if(command==='updates')await showService();})().catch(error=>toast(errorText(error)));});
   window.addEventListener('resize',resizeComposer);
-  document.addEventListener('keydown',event=>{const mod=event.metaKey||event.ctrlKey;if(mod&&event.key.toLowerCase()==='k'){event.preventDefault();openPalette();}if(mod&&event.key.toLowerCase()==='n'){event.preventDefault();newTask().catch(error=>toast(errorText(error)));}if(mod&&event.key==='Enter'&&event.target===$('#prompt')){event.preventDefault();runTask().catch(error=>toast(errorText(error)));}});
+  document.addEventListener('keydown',event=>{if(event.isComposing||event.keyCode===229)return;const mod=event.metaKey||event.ctrlKey;if(mod&&event.key.toLowerCase()==='k'){event.preventDefault();openPalette();}if(mod&&event.key.toLowerCase()==='n'){event.preventDefault();newTask().catch(error=>toast(errorText(error)));}if(mod&&event.key==='Enter'&&event.target===$('#prompt')){event.preventDefault();runTask().catch(error=>toast(errorText(error)));}});
   $('#content-tabs').addEventListener('keydown',event=>{const tabs=[...$('#content-tabs').querySelectorAll('[role=tab]')],index=tabs.indexOf(event.target);if(index<0||!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const button=tabs[(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];setTab(button.dataset.tab);button.focus();});
   document.addEventListener('dragover',event=>{if(event.dataTransfer.types.includes('Files')){event.preventDefault();$('.app').classList.add('drag-target');}});document.addEventListener('dragleave',event=>{if(!event.relatedTarget)$('.app').classList.remove('drag-target');});
   document.addEventListener('drop',async event=>{if(native.onDrop)return;event.preventDefault();$('.app').classList.remove('drag-target');try{const items=[];for(const file of [...event.dataTransfer.files].slice(0,5)){if(!file.size)continue;if(file.size>20*1024*1024)throw new Error('File exceeds 20 MB');const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));items.push({name:file.name,data:btoa(binary)});}if(items.length)await addAttachments(items);}catch(error){toast(errorText(error));}});
 }
 async function showService(){await openSystemDialog();}
 async function boot(){if(!native){showWelcome();$('#startup-error').textContent='This interface needs the native Pantheon app. The browser prototype remains in docs/desktop.';return;}state.info=await native.info();applySyncStatus(state.info.sync);applyPreferences(state.info.preferences);workspaceUI();bind();native.onDrop?.(value=>{(async()=>{if(value.error)throw new Error(value.error);if(value.info)await adoptWorkspace(value.info);if(value.files?.length)await addAttachments(value.files);})().catch(error=>{if($('#project-feedback').dataset.phase==='opening')projectFailure(error);else toast(errorText(error));});});native.onUpdate?.(value=>{if(value.available&&(!value.phase||value.phase==='available')){notice('Pantheon '+value.latest+' is available. Open Service and updates to download it.');$('#service-open').dataset.tooltip='Update available: '+value.latest;}});if(state.info.workspace)await adoptWorkspace(state.info);setInterval(tick,1800);setInterval(async()=>{if(!state.info?.workspace&&!state.projectOpening){state.info=await native.info();workspaceUI();if(state.info.workspace)await adoptWorkspace(state.info);}},1500);}
+const desktopComposer = createDesktopComposer();
 boot().catch(error=>{$('#startup-error').textContent=errorText(error);showWelcome();});

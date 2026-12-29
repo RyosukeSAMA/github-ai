@@ -65,6 +65,7 @@
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "extendInfo": {
+        "NSMicrophoneUsageDescription": "Record a voice draft when you start dictation. You decide whether to send it for transcription.",
         "NSAppleEventsUsageDescription": "Pantheon runs only the reviewed steps you approve in your selected application."
       }
     },

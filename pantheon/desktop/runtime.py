@@ -72,7 +72,7 @@ class DesktopRuntime:
             db.close()
 
     def identity(self, challenge: str = ''):
-        return {'api_version': 1, 'api_revision': 4, 'version': __version__, 'instance_id': self.instance_id,
+        return {'api_version': 1, 'api_revision': 4, 'composer_effort': True, 'version': __version__, 'instance_id': self.instance_id,
                 'workspace': str(self.workspace), 'workspace_name': self.workspace.name,
                 'challenge': challenge, 'pid': os.getpid()}
 
@@ -286,6 +286,10 @@ class DesktopRuntime:
             raise HTTPException(400, 'A unique request ID is required')
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 24000:
             raise HTTPException(400, 'Use a task prompt between 1 and 24000 characters')
+        from pantheon.desktop.composer import EFFORTS
+        effort = body.get("effort", "auto")
+        if not isinstance(effort, str) or (effort != "auto" and effort not in EFFORTS):
+            raise HTTPException(400, "Invalid thinking level")
         resume_id = body.get('resume_task_id')
         # The shared handler validates provider/attachment choices and uses bounded history.
         history = [{'role': 'user' if m['role'] == 'user' else 'assistant', 'content': m['text'][:HISTORY_MESSAGE_CHARACTERS]}
@@ -315,7 +319,7 @@ class DesktopRuntime:
                 raise HTTPException(409, 'Four runs are active. Stop or finish one before starting another.')
             now = time.time()
             db.execute('INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)', (run_id, request_id, session_id, '', 'queued', now, now,
-                       json.dumps({'prompt': prompt, 'mode': item['mode'], 'overrides': item.get('overrides', {}), 'resume_task_id': resume_id})))
+                       json.dumps({'prompt': prompt, 'mode': item['mode'], 'overrides': item.get('overrides', {}), 'resume_task_id': resume_id, 'effort': effort})))
         try:
             def append(session):
                 session['messages'].append({'role': 'user', 'text': prompt, 'runId': run_id})
@@ -326,17 +330,17 @@ class DesktopRuntime:
             with self.db() as db:
                 db.execute('DELETE FROM runs WHERE id=?', (run_id,))
             raise
-        job = asyncio.create_task(self.consume(run_id, session_id, req))
+        job = asyncio.create_task(self.consume(run_id, session_id, req, effort))
         self.jobs[run_id] = job
         job.add_done_callback(lambda _job: self.jobs.pop(run_id, None))
         return self.run(run_id)
 
-    async def consume(self, run_id, session_id, req):
+    async def consume(self, run_id, session_id, req, effort="auto"):
         final = None
         try:
             with self.db() as db:
                 db.execute("UPDATE runs SET status='running' WHERE id=?", (run_id,))
-            response = await self.ask(req)
+            response = await self.ask(req) if effort == "auto" else await self.ask(req, effort=effort)
             buffer = ''
             async for chunk in response.body_iterator:
                 buffer += chunk.decode() if isinstance(chunk, bytes) else chunk
@@ -572,7 +576,10 @@ class DesktopRuntime:
 
 def install_routes(app, desktop: DesktopRuntime):
     from fastapi import APIRouter
+
+    from pantheon.desktop.composer import install_composer
     router = APIRouter(prefix='/api/desktop')
+    install_composer(router, desktop)
 
     @router.get('/identity')
     async def identity(challenge: str = ''):

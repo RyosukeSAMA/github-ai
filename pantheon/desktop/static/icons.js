@@ -1,6 +1,9 @@
 'use strict';
 // Small, local SVG set: no icon font, external request, or platform-dependent glyphs.
 const DESKTOP_ICONS = {
+  microphone: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>',
+  plug: '<path d="m15 3-3 3m9 3-3 3M9 4l11 11M11 6l-5 5a5 5 0 0 0 7 7l5-5M6 18l-4 4"/>',
+  slash: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m14 7-4 10"/>',
   browser: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 14l2 2 5-4"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 17h.01"/>',
   newTask: '<path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7"/><path d="m16 3 5 5-9 9-5 1 1-5Z"/><path d="m14 5 5 5"/>',
