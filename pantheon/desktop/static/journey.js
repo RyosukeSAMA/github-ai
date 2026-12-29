@@ -1,16 +1,25 @@
 'use strict';
 const journey={artifacts:[],artifactSession:'',artifactRun:'',request:0,brief:null};
 const journeyNotes=[
-  ['From completed to checked','Set website criteria, inspect actual browser evidence and review bounded repair candidates.','Open delivery checks','delivery-checks'],
-  ['Pick up where your project left off','Review confirmed decisions, outputs and next steps across Desktop and Web.','Open project overview','project'],
-  ['Your next step, within reach','What’s new and quick links make capabilities easier to find.','Explore features','features'],
-  ['Start with a clearer brief','Turn a starting point into an editable goal, deliverables and acceptance criteria.','Try a task template','template'],
-  ['Follow the actual work','See recorded steps, active roles and requests for approval as they happen.','Open task activity','activity'],
-  ['A delivery you can use','Review the outcome, outputs, saved artifacts and follow-up actions together.','Open task delivery','delivery']
+  ['Complete a draft with Tab','Match recent phrases locally or enable Hermes predictions for this conversation.','Tab settings','suggestions'],
+  ['Find a command','Type / or use the slash button to switch roles and open tools without sending your draft.','Show commands','menu'],
+  ['Connect tools','Add prompt plugins and inspect trusted MCP servers before allowing tool requests.','Open plugins','plugins'],
+  ['Dictate and listen','Review recordings before transcription. Use /read to hear the last reply with a local voice.','Audio settings','media'],
+  ['Choose thinking effort','Use /think to adjust how chat models approach this task. Higher effort may cost more.','Thinking settings','thinking'],
+  ['Explore the workbench','Find task templates, project history, budgets and backup tools.','Explore features','features']
 ];
 function journeyButton(label,callback,className=''){const button=element('button',className,label);button.type='button';action(button,callback);return button;}
 function featureAction(id){
   closeDialog('#whats-new-dialog');closeDialog('#feature-guide');
+  if(['suggestions','menu','plugins','media','thinking'].includes(id))return (async()=>{
+    if(!state.info?.workspace&&!await connectWorkspace())return;
+    if(id==='media')return openIrisSettings();
+    if(!state.selected)await newTask();
+    if(!state.selected)return;
+    setTab('conversation');
+    $('#prompt').focus();
+    return desktopComposer[id]();
+  })();
   if(id==='template')return (async()=>{if(!state.info?.workspace&&!await connectWorkspace())return;if(!state.selected)await newTask();return openTaskBrief('build');})();
   if(id==='activity'||id==='delivery'){if(!state.selected){toast('Choose or create a task first.');return setView('tasks');}return setTab(id==='delivery'?'result':'activity');}
   if(id==='delivery-checks')return desktopDelivery.open();if(id==='project')return nativeProject.open();if(id==='models')return openModels();if(id==='budgets')return openUsage();if(id==='operations')return openOperations();
@@ -101,5 +110,7 @@ function renderJourney(){if(typeof desktopDelivery!=='undefined')desktopDelivery
 function bindJourney(){
   action($('#journey-open-run'),()=>{const run=latestRun();setTab(activeStatuses.has(run?.status)?'conversation':'result');if(activeStatuses.has(run?.status))$('.content-scroll').scrollTop=0;});action($('#whats-new-open'),openWhatsNew);action($('#whats-new-dismiss'),markJourneyRead);action($('#whats-new-done'),markJourneyRead);action($('#feature-guide-open'),openFeatureGuide);action($('#task-template-open'),()=>openTaskBrief('build'));
   $('#brief-form').onsubmit=event=>{event.preventDefault();applyTaskBrief().catch(error=>{$('#brief-feedback').textContent=errorText(error);});};
-  $('#whats-new-dialog').addEventListener('close',()=>{$('#whats-new-open').focus({preventScroll:true});});
+  $('#whats-new-dialog').addEventListener('close',()=>{
+    if(document.activeElement===document.body) $('#whats-new-open').focus({preventScroll:true});
+  });
 }

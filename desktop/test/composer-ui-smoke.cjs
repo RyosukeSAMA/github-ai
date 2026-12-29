@@ -26,6 +26,10 @@ async function main(){
     await page.locator('#new-task').click();
     const prompt=page.locator('#prompt'), menu=page.locator('#slash-list');
     await expect(prompt).toBeVisible();
+    await page.locator('#whats-new-open').click();
+    await page.getByRole('button',{name:'Show commands',exact:true}).click();
+    await expect(menu).toBeVisible();
+    await prompt.press('Escape');
     await prompt.fill('/th');
     await expect(menu).toBeVisible();
     await prompt.press('Escape');

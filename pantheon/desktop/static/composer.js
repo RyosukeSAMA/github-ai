@@ -308,5 +308,5 @@ function createDesktopComposer() {
     window.addEventListener('resize',dismiss);
     window.addEventListener('scroll',place,true);
   }
-  return {bind,reset,dismiss,intercept,effort};
+  return {bind,reset,dismiss,intercept,effort,suggestions,menu,plugins,thinking};
 }

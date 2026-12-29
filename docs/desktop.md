@@ -2,11 +2,11 @@
 
 [简体中文](desktop.zh-CN.md) · [Home](../README.md) · [Web](web.md) · [CLI](cli.md)
 
-**Desktop v0.5.0-beta.27** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
+**Desktop v0.5.0-beta.28** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
 
 ## 1. Install the app
 
-Download one installer from [beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). These previews lack Apple notarization and Windows code signing. If the system blocks the app, check the source and your device policy before proceeding.
+Download one installer from [beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). These previews lack Apple notarization and Windows code signing. If the system blocks the app, check the source and your device policy before proceeding.
 
 | System | File suffix | Action |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ Open **Capabilities → Memory**. Select **Global** and **Task summaries** in th
 
 Within each role, suggestions that differ only in case, whitespace or common trailing punctuation appear once. On first access, Pantheon keeps the earliest pending copy and marks duplicates and suggestions matching saved memories as ignored. Saved entries stay intact.
 
-## Desktop composer (development builds)
+## Desktop composer (beta.28)
 
-These controls are available in Desktop source builds for Windows, macOS and Ubuntu. The published beta.27 predates these changes. Standalone Web and CLI input stays the same.
+These controls are available on Windows, macOS and Ubuntu. Standalone Web and CLI input stays the same.
 
 - **Tab completion** matches phrases in the current conversation on this device after two characters. Press Tab to accept the gray text or Esc to dismiss it. Accepting only edits your draft. Input method candidate selection takes priority.
 - **Model predictions** are optional. Type `/suggest`, choose **Hermes**, then confirm the model and host. After a pause of about 0.9 seconds with no local match, the selected model receives your unsent draft and up to four recent messages. Requests can cost money and are spaced at least four seconds apart. Choose **Off** to disable completion. Switching tasks restores local matching. Remote projects still sync drafts as usual.

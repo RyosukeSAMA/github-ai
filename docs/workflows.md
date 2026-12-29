@@ -2,7 +2,7 @@
 
 [简体中文](workflows.zh-CN.md) · [Desktop](desktop.md) · [Web](web.md) · [CLI](cli.md)
 
-> For **stable v0.4.0**, run `pantheon media` to read JSON settings. Use OpenAI for image generation with `pantheon image`. The Gemini and Iris examples below require **main** or **Desktop beta.27**. [Source installation](setup.md#source-install)
+> For **stable v0.4.0**, run `pantheon media` to read JSON settings. Use OpenAI for image generation with `pantheon image`. The Gemini and Iris examples below require **main** or **Desktop beta.28**. [Source installation](setup.md#source-install)
 
 Task success flags, CLI exit codes and Web interruption recovery are described in [Task outcomes and recovery](task-results.md).
 

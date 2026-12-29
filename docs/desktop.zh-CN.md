@@ -2,11 +2,11 @@
 
 [English](desktop.md) · [首页](../README.zh-CN.md) · [Web](web.zh-CN.md) · [CLI](cli.zh-CN.md)
 
-**Desktop v0.5.0-beta.27** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
+**Desktop v0.5.0-beta.28** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
 
 ## 1. 安装应用
 
-从 [beta.27 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。预览版尚未通过 Apple 公证或 Windows 代码签名。遇到系统拦截时，先核实下载来源及设备策略。
+从 [beta.28 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。预览版尚未通过 Apple 公证或 Windows 代码签名。遇到系统拦截时，先核实下载来源及设备策略。
 
 | 系统 | 文件名后缀 | 安装方式 |
 | --- | --- | --- |
@@ -42,9 +42,9 @@
 
 同一角色下，只有大小写、空白或常见句末标点不同的建议只显示一次。首次打开记忆库时，系统保留最早的待审核建议，将重复项和已保存过的建议标为已忽略。已保存的记忆不会被改写。
 
-## 桌面输入框（开发版）
+## 桌面输入框（beta.28）
 
-适用于 Windows、macOS 和 Ubuntu 的 Desktop 源码构建。已发布的 beta.27 不含以下改动，独立 Web 和 CLI 的输入方式保持不变。
+适用于 Windows、macOS 和 Ubuntu 桌面端。独立 Web 和 CLI 的输入方式保持不变。
 
 - **Tab 补全**　输入至少两个字，默认只在当前对话中匹配已有短语。按 Tab 接受灰色文字，按 Esc 关闭。补全只写入草稿。输入法选词时仍由输入法处理按键。
 - **模型预测**　输入 `/suggest`，选择 **Hermes**，核对模型与连接地址后确认。停顿约 0.9 秒时，如果没有本地匹配，会将未发送的草稿和最近最多四条消息发给选定的模型。每次请求可能计费，间隔至少四秒。可选 **Off** 关闭补全，切换任务后恢复本地匹配。远程项目仍按原有规则同步草稿。

@@ -79,7 +79,7 @@ Pantheon 按工作区在本机保存会话、记忆和定时任务。多个工�
 
 | 使用指南 | 安装方式 | 第一步 |
 | --- | --- | --- |
-| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
+| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
 | [Web](docs/web.zh-CN.md) | 稳定版 v0.4.0 或 main | `pantheon web` → **Settings → Setup** → **Models** |
 | [CLI](docs/cli.zh-CN.md) | 稳定版 v0.4.0 | 先在 Web 保存默认模型，再运行 `pantheon roles` |
 | [CLI](docs/cli.zh-CN.md) | 源码版 main | `pantheon setup` → `pantheon roles` |
@@ -231,7 +231,7 @@ GitHub、Context7 和 Figma Desktop 是连接表单预设，不是 Pantheon 内�
 
 在 **Settings → Info** 设置独立步骤并发数、失败恢复次数和预算；CLI 的 `pantheon workflow`、`pantheon budgets` 及 SDK 的 `p.services` 共用这些设置。额度为 0 表示不限；金额额度需要用户提供模型单价或每次媒体请求的费用估算。
 
-**Web/CLI 的 main 源码版和 Desktop beta.27** 支持 Iris、Gemini。稳定版 v0.4.0 用 `pantheon media` 查看 JSON 设置，没有 Iris 角色。下方命令以 main 为例，请按需单独执行。
+**Web/CLI 的 main 源码版和 Desktop beta.28** 支持 Iris、Gemini。稳定版 v0.4.0 用 `pantheon media` 查看 JSON 设置，没有 Iris 角色。下方命令以 main 为例，请按需单独执行。
 
 在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。命令行用 `pantheon media status` 查看状态，用 `pantheon media setup` 逐项设置。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
 

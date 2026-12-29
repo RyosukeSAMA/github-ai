@@ -2,6 +2,13 @@
 
 All notable changes to Pantheon are documented in this file.
 
+## [Desktop v0.5.0-beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28)
+
+- Accept local phrase matches with Tab or opt into Hermes predictions for the current conversation. Esc dismisses the suggestion without changing the draft.
+- Type `/` to switch roles, set thinking effort, manage prompt plugins and MCP servers, or open memory and usage controls.
+- Dictate a draft with confirmation before transcription. Use an installed local voice to read the latest reply.
+- See the [Desktop guide](docs/desktop.md) or [中文指南](docs/desktop.zh-CN.md) for privacy, costs and model support.
+
 ## [Desktop v0.5.0-beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27)
 
 - Show one pending suggestion per role for differences in capitalization, whitespace or common sentence endings. Keep the earliest wording. Mark redundant pending copies as ignored on upgrade without editing saved memories.

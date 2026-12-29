@@ -80,7 +80,7 @@ Project continuity and website checks are also available in this source tree for
 
 | Guide | Installation | First action |
 | --- | --- | --- |
-| [Desktop](docs/desktop.md) | [v0.5.0-beta.27](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.27) · Python included | Choose a project folder, then open **Models & connections** |
+| [Desktop](docs/desktop.md) | [v0.5.0-beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) · Python included | Choose a project folder, then open **Models & connections** |
 | [Web](docs/web.md) | Stable v0.4.0 or main | `pantheon web` → **Settings → Setup** → **Models** |
 | [CLI](docs/cli.md) | Stable v0.4.0 | Save defaults in Web, then run `pantheon roles` |
 | [CLI](docs/cli.md) | Source main | `pantheon setup` → `pantheon roles` |
@@ -232,7 +232,7 @@ Configure Telegram, Slack or Discord in **Settings → Integrations → Channels
 
 In **Settings → Info**, set simultaneous independent steps, recovery attempts and workspace budgets. The same controls are available through `pantheon workflow`, `pantheon budgets` and `p.services`. A zero budget disables that limit; USD limits require your own model/media cost estimates.
 
-**Web/CLI on main and Desktop beta.27** support Iris and Gemini. Stable v0.4.0 uses `pantheon media` for JSON settings and lacks the Iris role. The examples below target main. Run individual commands as needed.
+**Web/CLI on main and Desktop beta.28** support Iris and Gemini. Stable v0.4.0 uses `pantheon media` for JSON settings and lacks the Iris role. The examples below target main. Run individual commands as needed.
 
 Save a Gemini or OpenAI connection in **Settings → Setup**. In **Settings → Media → Iris · Art studio**, choose the image provider and click **Save Iris settings**. Save a reader separately under **Read images & PDFs**. A Google AI Studio key can serve both features and Gemini chat. Each has its own access check. On desktop, use **Capabilities → Media**. In the CLI, run `pantheon media status` to review your settings and `pantheon media setup` to change one capability. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
 
