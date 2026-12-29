@@ -1,7 +1,7 @@
 'use strict';
 function syncControls(){
   const offline=!!state.offline,busy=!!state.syncBusy||!!state.creatingTask;
-  for(const key of ['#attach','#models-open','#connections-open','#file-history','#prepare-file','#terminal-toggle'])if($(key))$(key).disabled=offline||busy;
+  for(const key of ['#attach','#plugins-open','#dictate','#models-open','#connections-open','#file-history','#prepare-file','#terminal-toggle'])if($(key))$(key).disabled=offline||busy;
   $('#file-editor').disabled=offline||busy||!state.file;$('#prompt').disabled=busy||state.maintenance||state.projectOpening;
   $('#new-task').disabled=busy||state.maintenance||state.projectOpening;updateComposerState();
 }

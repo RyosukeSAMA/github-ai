@@ -24,7 +24,7 @@ Pantheon 是一个本机工作区，由 Hermes 把任务交给不同专家。角
 
 ### 需要多家 API 密钥吗？
 
-四个聊天角色可共用一家供应商，包括[本机 Ollama](setup.zh-CN.md#ollama)。Chronos 在本地调度。Desktop beta.27 和 main 还提供 [Iris](roles/iris.md)，需单独选择绘图模型。有对应权限的 Gemini 密钥可用于聊天、绘图和文件分析。每项能力需分别验证。
+四个聊天角色可共用一家供应商，包括[本机 Ollama](setup.zh-CN.md#ollama)。Chronos 在本地调度。Desktop beta.28 和 main 还提供 [Iris](roles/iris.md)，需单独选择绘图模型。有对应权限的 Gemini 密钥可用于聊天、绘图和文件分析。每项能力需分别验证。
 
 ### 模型没出现在列表里，或改完没有生效？
 
@@ -61,7 +61,7 @@ Hermes 负责协调计划和整合结果。Auto 选错角色时，可在 `panthe
 
 ### 支持图片、PDF 和音频吗？
 
-OpenAI 和 Anthropic 的兼容模型可分析图片和 PDF。OpenAI 可转写音频和绘图。Desktop beta.27 与 main 还可用 Gemini 分析文件或通过 Iris 绘图。浏览器听写取决于浏览器支持。[媒体设置](workflows.zh-CN.md)
+OpenAI 和 Anthropic 的兼容模型可分析图片和 PDF。OpenAI 可转写音频和绘图。Desktop beta.28 与 main 还可用 Gemini 分析文件或通过 Iris 绘图。浏览器听写取决于浏览器支持。[媒体设置](workflows.zh-CN.md)
 
 ### 失败后能继续吗？
 

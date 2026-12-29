@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('pantheonDesktop', Object.freeze({
   connectRemote: value => ipcRenderer.invoke('desktop:remote', value),
   reconnectRemote: () => ipcRenderer.invoke('desktop:remote-reconnect'),
   api: (target, options) => ipcRenderer.invoke('desktop:api', target, options),
+  prepareMicrophone: () => ipcRenderer.invoke('desktop:microphone'),
   pickFiles: kind => ipcRenderer.invoke('desktop:files',kind),
   reveal: relative => ipcRenderer.invoke('desktop:reveal', relative),
   newWindow: sessionId => ipcRenderer.invoke('desktop:window', sessionId),

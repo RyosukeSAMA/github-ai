@@ -1,5 +1,5 @@
 'use strict';
-const {app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, Tray, nativeImage, Notification, globalShortcut, shell, safeStorage, clipboard, nativeTheme} = require('electron');
+const {app, systemPreferences, BrowserWindow, ipcMain, dialog, protocol, net, Menu, Tray, nativeImage, Notification, globalShortcut, shell, safeStorage, clipboard, nativeTheme} = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -79,7 +79,20 @@ function createWindow(backend = null, initialSession = '') {
   const context = {win,backend,initialSession,terminal:null,layout:windows.size?'professional':preferences.layout},windowId=win.webContents.id; windows.set(windowId,context);
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('pantheon://app/'))event.preventDefault();});
-  win.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
+  // A short-lived, per-window grant is only issued by the dictation button.
+  const armed = contents => {
+    const owner = windows.get(contents?.id);
+    return !!owner && owner.micUntil > Date.now() && owner.win.isFocused()
+      && contents.getURL() === 'pantheon://app/index.html';
+  };
+  win.webContents.session.setPermissionCheckHandler((contents,permission,origin,details) =>
+    permission === 'media' && details.mediaType === 'audio' && /^pantheon:\/\/app\/?$/.test(origin) && armed(contents));
+  win.webContents.session.setPermissionRequestHandler((contents,permission,callback,details)=>{
+    const allowed = permission === 'media' && details.isMainFrame === true &&
+      details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio' && armed(contents);
+    if (allowed) windows.get(contents.id).micUntil = 0;
+    callback(allowed);
+  });
   win.on('close',event=>{
     if (quitting || windows.size > 1) return;
     event.preventDefault();
@@ -130,6 +143,13 @@ async function monitorTasks(){
   }catch{for(const context of windows.values())if(context.backend===backend&&!context.lost){context.lost=true;context.win.webContents.send('desktop:command','connection-lost');}}}}finally{monitoring=false;}
 }
 function installIPC() {
+  ipcMain.handle('desktop:microphone',async event=>{
+    const owner = senderContext(event);
+    if (!owner.win.isFocused()) throw new Error('Focus this window to dictate.');
+    if (process.platform === 'darwin' && !await systemPreferences.askForMediaAccess('microphone'))
+      throw new Error('Allow microphone access in System Settings → Privacy & Security.');
+    senderContext(event).micUntil = Date.now() + 10000;
+  });
   ipcMain.handle('desktop:info',event=>publicInfo(senderContext(event,false)));
   ipcMain.handle('desktop:workspace',async event=>{const context=senderContext(event,false);const result=await dialog.showOpenDialog(context.win,{title:'Choose a Pantheon project',properties:['openDirectory','createDirectory']});return result.canceled?{canceled:true,info:publicInfo(context)}:{canceled:false,info:await attachLocal(context,result.filePaths[0])};});
   ipcMain.handle('desktop:reconnect',async event=>{const context=senderContext(event),old=context.backend;if(old.remote)throw new Error('Sign in to the remote host again.');try{await old.identity();context.lost=false;return publicInfo(context);}catch{}if(old.owned&&old.child?.exitCode===null&&old.child?.signalCode===null)throw new Error('The core process is still running. Wait for it to recover before reconnecting.');backends.delete('local:'+old.workspace);const value=await attachLocal(context,old.workspace);for(const target of windows.values())if(target!==context&&target.backend===old){target.backend=context.backend;target.lost=false;target.win.webContents.send('desktop:command','workspace-ready');}return value;});

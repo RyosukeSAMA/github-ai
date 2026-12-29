@@ -3077,10 +3077,16 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
           event: error
           data: {"message": "..."}
         """
+        return await stream_request(req)
+
+    async def stream_request(req: AskRequest, effort="auto"):
         acceptance = check_project_review(req)
         mode = f"role:{req.role}" if req.role else req.mode
         try:
             p = request_pantheon(None if mode == 'role:iris' else req.overrides)
+            if effort != "auto":
+                from pantheon.desktop.composer import configure_effort
+                configure_effort(p, effort)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) from e
 
@@ -3600,7 +3606,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     from pantheon.desktop.runtime import DesktopRuntime, install_routes
     desktop = DesktopRuntime(workspace_services, conversation_store, workspace_root,
-                             ask_stream, AskRequest, resolve_workspace_path)
+                             stream_request, AskRequest, resolve_workspace_path)
+    desktop.snapshot = request_pantheon
     desktop_holder["runtime"] = desktop
     app.state.desktop = desktop
     app.state.workspace_services = workspace_services

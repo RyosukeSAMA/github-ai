@@ -34,10 +34,19 @@ async function editCapability(name,item={}){
     form.append(element('p','','A stdio server executes a local program on the connected host. Only add a server you trust. Agent tool calls retain the shared approval policies.'));
     allowAgent=formCheck(form,'Allow agents to request this server’s tools',item.allow_agent_calls);transport=formSelect(form,'Transport',[['stdio','Local program (stdio)'],['streamable_http','Remote HTTP'] ],item.transport||'stdio');
     command=formField(form,'Program',item.command||'');args=formField(form,'Arguments (JSON array)',JSON.stringify(item.args||[]));url=formField(form,'Server URL',item.url||'');
-    credentialName=formField(form,'Credential environment name (optional)',item.credential_env_var||'');credentialValue=formField(form,'Credential value (leave blank to keep saved value)','','password');
+    credentialName=formField(form,'Credential environment name (optional)',item.bearer_token_env_var||item.credential_env_var||'');credentialValue=formField(form,'Credential value (leave blank to keep saved value)','','password');
+    const showTransport=()=>{
+      const remote=transport.value==='streamable_http';
+      command.parentElement.hidden=args.parentElement.hidden=remote;
+      url.parentElement.hidden=!remote;
+      command.required=!remote;
+      url.required=remote;
+    };
+    transport.onchange=showTransport;
+    showTransport();
   }
   const status=element('p','',''),save=element('button','primary','Save '+(name==='mcp/servers'?'server':name.slice(0,-1)));form.append(status,save);
-  form.onsubmit=event=>{event.preventDefault();(async()=>{const body={name:title.value,roles:roles.value.split(',').map(x=>x.trim()).filter(Boolean),enabled:enabled.checked};if(instructions)Object.assign(body,{description:description.value,instructions:instructions.value});else Object.assign(body,{transport:transport.value,command:command.value,args:JSON.parse(args.value||'[]'),url:url.value,credential_env_var:credentialName.value,credential_value:credentialValue.value,allow_agent_calls:allowAgent.checked,cwd:item.cwd||'',env:item.env||{},headers_env:item.headers_env||{},bearer_token_env_var:item.bearer_token_env_var||'',tool_policies:item.tool_policies||{},startup_timeout_seconds:item.startup_timeout_seconds||15,tool_timeout_seconds:item.tool_timeout_seconds||60});await api('/api/'+name+(item.id?'/'+item.id:''),body,item.id?'PUT':'POST');closeDialog('#info-dialog');await loadCapability(name);})().catch(error=>{status.textContent=errorText(error);});};
+  form.onsubmit=event=>{event.preventDefault();(async()=>{const body={name:title.value,roles:roles.value.split(',').map(x=>x.trim()).filter(Boolean),enabled:enabled.checked};if(instructions)Object.assign(body,{description:description.value,instructions:instructions.value});else Object.assign(body,{transport:transport.value,command:transport.value==='stdio'?command.value:'',args:transport.value==='stdio'?JSON.parse(args.value||'[]'):[],url:transport.value==='streamable_http'?url.value:'',credential_env_var:credentialName.value,credential_value:credentialValue.value,allow_agent_calls:allowAgent.checked,cwd:item.cwd||'',env:item.env||{},headers_env:item.headers_env||{},bearer_token_env_var:transport.value==='streamable_http'?credentialName.value.trim():'',tool_policies:item.tool_policies||{},startup_timeout_seconds:item.startup_timeout_seconds||15,tool_timeout_seconds:item.tool_timeout_seconds||60});await api('/api/'+name+(item.id?'/'+item.id:''),body,item.id?'PUT':'POST');closeDialog('#info-dialog');await loadCapability(name);})().catch(error=>{status.textContent=errorText(error);});};
   info((item.id?'Edit ':'Add ')+(name==='mcp/servers'?'MCP server':name.slice(0,-1)),form);
 }
 async function editChannel(item){
