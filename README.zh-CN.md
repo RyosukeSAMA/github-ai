@@ -65,7 +65,7 @@ Pantheon 按工作区在本机保存会话、记忆和定时任务。多个工�
 
 ### 桌面端 · 续做项目，检查交付
 
-按 **Apple Silicon macOS、x64 Windows 或 x64 Linux** 选择安装包。桌面端内置 Python。 [下载与首次安装](desktop/downloads.md)
+beta.28 可选 **x64 Windows 或 x64 Linux** 安装包。Apple 芯片的 Mac 请跳过这个版本，应用签名不完整。桌面端内置 Python。 [下载与首次安装](desktop/downloads.md)
 
 在[项目概览](desktop/project-continuity.md)里保存已确认的决定和待办。小型静态网站可运行[交付检查](desktop/delivery-checks.md)，查看浏览器观测、截图和经过审阅的修复。任务完成、检查通过和用户验收分别记录。
 

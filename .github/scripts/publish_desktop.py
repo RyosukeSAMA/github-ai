@@ -1,4 +1,4 @@
-"""Publish an existing beta draft from a successful, tree-matching native CI run."""
+"""Publish an existing beta draft from a successful, signed native CI run on main."""
 from __future__ import annotations
 
 import argparse
@@ -27,6 +27,26 @@ def file_hash(file):
     return hasher.hexdigest()
 
 
+def require_signed_run(run, repo, target):
+    if (run.get('status') != 'completed' or run.get('conclusion') != 'success'
+            or run.get('event') != 'workflow_dispatch' or run.get('head_branch') != 'main'
+            or run.get('head_sha') != target
+            or run.get('path') != '.github/workflows/desktop.yml'
+            or (run.get('head_repository') or {}).get('full_name') != repo):
+        raise ValueError('Choose a successful official Desktop beta build on main at the release commit')
+
+
+def verify_mac_evidence(path, expected):
+    if not path.is_file() or path.is_symlink():
+        raise ValueError('Missing macOS distribution evidence')
+    evidence = json.loads(path.read_text())
+    if (any(evidence.get(flag) is not True for flag in ('developer_id', 'notarized', 'gatekeeper'))
+            or not re.fullmatch('[0-9a-f]{40}', evidence.get('cdhash', ''))
+            or evidence.get('sha256') != expected):
+        raise ValueError('Invalid macOS distribution evidence or installer checksum mismatch')
+    return evidence
+
+
 def prepare_artifacts(root, output, version, required_suites=None):
     expected = {
         'pantheon-desktop-macOS-ARM64': ('darwin', [f'Pantheon-{version}-mac-arm64.dmg', f'Pantheon-{version}-mac-arm64.zip']),
@@ -49,9 +69,12 @@ def prepare_artifacts(root, output, version, required_suites=None):
             if not source.is_file() or source.is_symlink() or not 1024*1024 < source.stat().st_size < 1200*1024*1024:
                 raise ValueError('Missing or invalid installer: '+name)
             shutil.copy2(source, output/name)
-    hashes = {}
-    for file in sorted(output.glob('Pantheon-*')):
-        hashes[file.name] = file_hash(file)
+    hashes = {file.name: file_hash(file) for file in sorted(output.glob('Pantheon-*'))}
+    mac = 'pantheon-desktop-macOS-ARM64'
+    reports[mac]['distribution'] = verify_mac_evidence(
+        root / mac / 'desktop-evidence/mac-verification.json',
+        {name: hashes[name] for name in expected[mac][1]},
+    )
     if len(hashes) != 5:
         raise ValueError('The release requires exactly five native installer assets')
     (output/'SHA256SUMS.txt').write_text(''.join(value+'  '+name+'\n' for name, value in hashes.items()))
@@ -70,15 +93,8 @@ def main():
     if repo != 'RyosukeSAMA/github-ai':
         raise ValueError('Publishing is restricted to the official repository')
     run = gh_json('api', f'repos/{repo}/actions/runs/{args.run_id}')
-    if (run['status'] != 'completed' or run['conclusion'] != 'success'
-            or run.get('path') != '.github/workflows/desktop.yml'
-            or run.get('head_repository', {}).get('full_name') != repo):
-        raise ValueError('Choose a successful official Desktop beta run')
+    require_signed_run(run, repo, args.target)
     tested = run['head_sha']
-    tested_tree = gh_json('api', f'repos/{repo}/git/commits/{tested}')['tree']['sha']
-    target_tree = gh_json('api', f'repos/{repo}/git/commits/{args.target}')['tree']['sha']
-    if tested_tree != target_tree:
-        raise ValueError('Release source differs from the tested source tree')
     version = json.loads(command('git', 'show', args.target+':desktop/package.json'))['version']
     if args.tag != 'v'+version:
         raise ValueError('Release tag differs from the tested package version')
@@ -98,7 +114,7 @@ def main():
     (output/f'verification-beta.{version.rsplit(".", 1)[-1]}.json').write_text(json.dumps({
         'version': version, 'validated_ci_commit': tested, 'merged_commit': args.target,
         'ci_run': int(args.run_id), 'platforms': reports, 'sha256': hashes,
-        'paid_api_calls': 0, 'real_os_installation_tested': False, 'signing_notarization': 'excluded'}, indent=2))
+        'paid_api_calls': 0, 'real_os_installation_tested': False, 'signing_notarization': {'macOS': 'Developer ID and notarization verified', 'Windows': 'excluded'}}, indent=2))
     files = sorted(output.iterdir())
     subprocess.run(['gh', 'release', 'upload', args.tag, '--repo', repo, '--clobber', *map(str, files)], check=True)
     uploaded = gh_json('api', f'repos/{repo}/releases/{release["databaseId"]}')

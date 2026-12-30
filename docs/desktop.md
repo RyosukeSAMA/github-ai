@@ -6,11 +6,13 @@
 
 ## 1. Install the app
 
-Download one installer from [beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). These previews lack Apple notarization and Windows code signing. If the system blocks the app, check the source and your device policy before proceeding.
+On Windows or Linux, download one installer from [beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). The Windows installer is unsigned.
+
+**macOS** — Skip the beta.28 DMG and ZIP. The app signature in the DMG is incomplete, so macOS can report that the app is damaged even when the download checksum matches. Keep your working copy and wait for a signed, notarized build. Leave Gatekeeper enabled.
 
 | System | File suffix | Action |
 | --- | --- | --- |
-| macOS 13+, Apple Silicon | `mac-arm64.dmg` | Open and drag Pantheon to Applications. |
+| macOS 13+, Apple Silicon | `mac-arm64.dmg` | Wait for a verified release after beta.28. |
 | Windows 11, x64 | `win-x64.exe` | Run the installer in Windows. |
 | Ubuntu 24.04, amd64 | `linux-amd64.deb` | Open with the package manager. |
 | Linux x86_64 with AppImage support | `linux-x86_64.AppImage` | Allow execution in file properties and open. |

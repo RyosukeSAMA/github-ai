@@ -100,7 +100,7 @@ Use **Service & updates → Updates** to choose **Stable** or **Beta + Stable**.
 
 **Backups & recovery** creates a workspace backup with a native Save dialog. Project source files are outside this backup; use Git or your own file backup for them. API credentials/configuration are excluded unless **Include credentials and configuration** is explicitly selected and confirmed. Choose an archive, inspect its contents summary, then confirm restoration. Desktop stops only its owned idle service, applies the shared offline validation/rollback rules and reconnects sibling windows. Restored running tasks, pending approvals/messages, channel callbacks and schedules stay stopped or paused until reviewed. Existing files replaced during restoration are retained in a private rollback directory reported by the operation.
 
-See [downloads, installation and recovery](downloads.md) for platform-specific steps. These beta packages are not Developer ID notarized or Windows Authenticode signed. Signing/notarization is excluded from this delivery.
+See [downloads, installation and recovery](downloads.md) for platform-specific steps. Skip the macOS beta.28 downloads. The app in the DMG has an incomplete signature. Windows beta.28 is unsigned.
 
 ## Build and verify
 
@@ -124,6 +124,14 @@ Run `node desktop/test/media-ui-smoke.cjs` with the same executable and interpre
 Set `PANTHEON_DESKTOP_PYTHON` to your development interpreter for `npm start --prefix desktop`. For the isolated native smoke test, use `DEBUG=pw:browser node desktop/test/native-smoke.cjs` (on PowerShell set `$env:DEBUG = "pw:browser"` first); optionally set `PANTHEON_TEST_EXECUTABLE` to the packaged executable. The test creates its own project and profile and calls a localhost model stub. It does not use saved user keys, contact paid models, send messages or modify the user's installed service. `npm run test:providers --prefix desktop` checks provider marks, searchable/keyboard model menus, custom IDs, single/mixed assignment, cancel retention and light/dark/narrow layouts in another isolated project; it saves dummy connections without requesting API tests, model refresh or task runs. Screenshots and its report are written to `dist/provider-ui-evidence`.
 
 See `.github/workflows/desktop.yml` for the three-platform build, package and smoke-test pipeline. Passing a local macOS run does not establish Windows/Linux native acceptance or real provider/channel access. See [verification](verification.md) for the actual evidence and remaining validation.
+
+### Distribute a macOS beta
+
+The default local build uses an ad-hoc signature for testing. Pull requests run the packaged suites without signing secrets and produce no macOS installers for publication.
+
+1. Restrict the GitHub environment `mac-distribution` to the `main` branch and require maintainer review. Store the Developer ID Application certificate with its private key as a base64 PKCS#12 in `CSC_LINK`, its password in `CSC_KEY_PASSWORD`, and the notarization credentials in `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`. Keep `desktop-preview` free of signing credentials.
+2. After merging, run **Desktop beta** on `main` with `mac_distribution` enabled. The macOS job signs and notarizes the app and disk image, runs the packaged suites, mounts the DMG and extracts the ZIP. Both copies must match the tested app and pass strict signature, stapled ticket and Gatekeeper checks.
+3. Create a draft for that exact commit and version. Run **Publish verified Desktop beta** on `main` with the successful build ID, commit and draft tag. The publisher checks both macOS file hashes against the verification report before uploading. Windows Authenticode remains separate.
 
 ### Application icon
 

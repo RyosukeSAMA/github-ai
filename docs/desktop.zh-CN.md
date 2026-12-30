@@ -6,11 +6,13 @@
 
 ## 1. 安装应用
 
-从 [beta.28 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。预览版尚未通过 Apple 公证或 Windows 代码签名。遇到系统拦截时，先核实下载来源及设备策略。
+Windows 和 Linux 用户可从 [beta.28 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。Windows 安装包尚未签名。
+
+**macOS 用户请跳过 beta.28 的 DMG 和 ZIP。** DMG 中的应用签名不完整，即使下载校验值一致，系统也可能提示“已损坏”。请保留能用的旧版，等待已签名并通过 Apple 公证的版本，保持系统安全检查开启。
 
 | 系统 | 文件名后缀 | 安装方式 |
 | --- | --- | --- |
-| macOS 13 及以上，Apple 芯片 | `mac-arm64.dmg` | 打开后将 Pantheon 拖到“应用程序”。 |
+| macOS 13 及以上，Apple 芯片 | `mac-arm64.dmg` | 等待 beta.28 之后通过验证的版本。 |
 | Windows 11，x64 | `win-x64.exe` | 直接在 Windows 运行安装程序。 |
 | Ubuntu 24.04，amd64 | `linux-amd64.deb` | 用软件包管理器打开。 |
 | 支持 AppImage 的 Linux x86_64 | `linux-x86_64.AppImage` | 在文件属性中允许执行，再打开。 |

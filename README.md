@@ -66,7 +66,7 @@ Pantheon stores conversations, memory and jobs locally per workspace. Several wo
 
 ### Desktop · Continue a project and review the delivery
 
-Choose the installer for **Apple Silicon macOS, x64 Windows or x64 Linux**. Desktop bundles Python. [Downloads and first-run instructions](desktop/downloads.md)
+The beta.28 installers are available for **x64 Windows and x64 Linux**. On Apple Silicon macOS, skip beta.28 because its app signature is incomplete. Desktop bundles Python. [Downloads and first-run instructions](desktop/downloads.md)
 
 Save decisions and open work in [Project overview](desktop/project-continuity.md). For small static websites, [Delivery checks](desktop/delivery-checks.md) records browser observations, screenshots and reviewed repairs. The task can finish, checks can pass, and you can accept the delivery separately.
 

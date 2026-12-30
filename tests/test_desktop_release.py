@@ -1,8 +1,11 @@
 import importlib.util
 import json
+import plistlib
 from pathlib import Path
 
 import pytest
+
+from scripts.desktop import verify_mac
 
 source = Path(__file__).parents[1]/'.github/scripts/publish_desktop.py'
 spec = importlib.util.spec_from_file_location('publish_desktop', source)
@@ -27,6 +30,11 @@ def artifacts(tmp_path):
             for suite in ['native-smoke', 'provider-ui-smoke', 'toolbar-ui-smoke', 'system-ui-smoke']]}))
         for name in files:
             (directory/'desktop'/('Pantheon-'+version+'-'+name)).write_bytes(b'x'*(1024*1024+1))
+        if platform == 'darwin':
+            (directory/'desktop-evidence/mac-verification.json').write_text(json.dumps({
+                'developer_id': True, 'notarized': True, 'gatekeeper': True, 'cdhash': 'a'*40,
+                'sha256': {file.name: publisher.file_hash(file) for file in (directory/'desktop').iterdir()},
+            }))
     return root
 
 
@@ -54,3 +62,73 @@ def test_publisher_requires_the_extra_suites_declared_by_the_tested_source(artif
     required = {'native-smoke', 'provider-ui-smoke', 'toolbar-ui-smoke', 'system-ui-smoke', 'productivity-ui-smoke', 'sync-ui-smoke', 'operations-ui-smoke'}
     with pytest.raises(ValueError, match='suites must pass'):
         publisher.prepare_artifacts(artifacts, tmp_path/'output', '0.5.0-beta.17', required)
+
+
+@pytest.mark.parametrize('problem', ['missing', 'developer_id', 'notarized', 'gatekeeper', 'dmg', 'zip'])
+def test_mac_release_requires_verified_final_installers(artifacts, tmp_path, problem):
+    mac = artifacts / 'pantheon-desktop-macOS-ARM64'
+    path = mac / 'desktop-evidence/mac-verification.json'
+    if problem == 'missing':
+        path.unlink()
+    elif problem in ('dmg', 'zip'):
+        with next((mac / 'desktop').glob('*.' + problem)).open('ab') as stream:
+            stream.write(b'changed after verification')
+    else:
+        data = json.loads(path.read_text())
+        data[problem] = False
+        path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match='macOS distribution evidence'):
+        publisher.prepare_artifacts(artifacts, tmp_path / 'output', '0.5.0-beta.17')
+
+
+def test_release_only_accepts_main_dispatch_at_exact_commit():
+    repo = 'RyosukeSAMA/github-ai'
+    target = 'a' * 40
+    run = {
+        'status': 'completed', 'conclusion': 'success', 'event': 'workflow_dispatch',
+        'head_branch': 'main', 'head_sha': target, 'path': '.github/workflows/desktop.yml',
+        'head_repository': {'full_name': repo},
+    }
+    publisher.require_signed_run(run, repo, target)
+    for change in [{'event': 'pull_request'}, {'head_branch': 'dev'}, {'head_sha': 'b' * 40},
+                   {'head_repository': {'full_name': 'some/fork'}}]:
+        with pytest.raises(ValueError, match='main'):
+            publisher.require_signed_run(run | change, repo, target)
+
+
+def test_mac_verification_rejects_local_or_wrong_team_signatures(tmp_path, monkeypatch):
+    app = tmp_path / 'Pantheon.app'
+    (app / 'Contents').mkdir(parents=True)
+    (app / 'Contents/Info.plist').write_bytes(plistlib.dumps({
+        'CFBundleIdentifier': 'ai.pantheon.desktop', 'CFBundleShortVersionString': '1.2.3',
+    }))
+    calls = []
+    details = 'Identifier=ai.pantheon.desktop\nCDHash=' + '1' * 40 + '\n'
+
+    def run(*args):
+        calls.append(args)
+        return details
+
+    monkeypatch.setattr(verify_mac, 'run', run)
+    with pytest.raises(ValueError, match='Developer ID'):
+        verify_mac.check_bundle(app, '1.2.3', 'A123456789')
+    details += 'TeamIdentifier=A123456789\nAuthority=Developer ID Application: Test\n'
+    with pytest.raises(ValueError, match='Developer ID'):
+        verify_mac.check_bundle(app, '1.2.3', 'B123456789')
+    assert verify_mac.check_bundle(app, '1.2.3', 'A123456789') == '1' * 40
+    assert ('codesign', '--verify', '--deep', '--strict', app) in calls
+    assert ('xcrun', 'stapler', 'validate', app) in calls
+    assert ('spctl', '--assess', '--type', 'execute', app) in calls
+
+
+def test_mac_verification_detaches_image_when_bundle_fails(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(verify_mac, 'run', lambda *args: calls.append(args))
+
+    def reject(app):
+        raise ValueError('broken signature')
+
+    with pytest.raises(ValueError, match='broken signature'):
+        verify_mac.check_contents(tmp_path / 'test.dmg', tmp_path / 'test.zip', reject)
+    assert calls[0][:4] == ('hdiutil', 'attach', '-readonly', '-nobrowse')
+    assert calls[1] == ('hdiutil', 'detach', calls[0][-2])
