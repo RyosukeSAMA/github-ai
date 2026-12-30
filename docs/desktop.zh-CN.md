@@ -8,7 +8,7 @@
 
 Windows 和 Linux 用户可从 [beta.28 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。Windows 安装包尚未签名。
 
-**macOS 用户请跳过 beta.28 的 DMG 和 ZIP。** DMG 中的应用签名不完整，即使下载校验值一致，系统也可能提示“已损坏”。请保留能用的旧版，等待已签名并通过 Apple 公证的版本，保持系统安全检查开启。
+**macOS 用户请跳过 beta.28 的 DMG 和 ZIP。** DMG 中的应用签名不完整，即使下载校验值一致，系统也可能提示“已损坏”。请保留能用的旧版，等待已签名并通过 Apple 公证的版本，保持系统安全检查开启。[开发者可在 Apple 芯片 Mac 上从源码构建](../desktop/mac-beta28.md)
 
 | 系统 | 文件名后缀 | 安装方式 |
 | --- | --- | --- |

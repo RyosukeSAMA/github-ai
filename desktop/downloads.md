@@ -4,7 +4,7 @@
 
 Desktop is a separate native app. The stable `pantheon` one-line installer installs Web/CLI; it does not install Desktop. Desktop bundles its Python runtime: no Python, Node, Ubuntu or WSL installation is required to use its packaged app.
 
-**Mac users should skip both macOS downloads for beta.28.** The app in the DMG has an incomplete signature. A matching SHA-256 confirms you received the published bytes, but macOS can still report “damaged”. Keep a working installation and wait for a Developer ID signed and notarized release. Leave Gatekeeper enabled.
+**Mac users should skip both macOS downloads for beta.28.** The app in the DMG has an incomplete signature. A matching SHA-256 confirms you received the published bytes, but macOS can still report “damaged”. Keep a working installation and wait for a Developer ID signed and notarized release. Leave Gatekeeper enabled. [Apple Silicon source build / 在本机从源码构建](mac-beta28.md)
 
 ## Choose the installer for your computer
 

@@ -8,7 +8,7 @@
 
 On Windows or Linux, download one installer from [beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). The Windows installer is unsigned.
 
-**macOS** — Skip the beta.28 DMG and ZIP. The app signature in the DMG is incomplete, so macOS can report that the app is damaged even when the download checksum matches. Keep your working copy and wait for a signed, notarized build. Leave Gatekeeper enabled.
+**macOS** — Skip the beta.28 DMG and ZIP. The app signature in the DMG is incomplete, so macOS can report that the app is damaged even when the download checksum matches. Keep your working copy and wait for a signed, notarized build. Leave Gatekeeper enabled. [Build beta.28 locally on Apple Silicon](../desktop/mac-beta28.md)
 
 | System | File suffix | Action |
 | --- | --- | --- |
