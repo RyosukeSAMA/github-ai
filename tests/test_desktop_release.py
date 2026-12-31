@@ -32,7 +32,8 @@ def artifacts(tmp_path):
             (directory/'desktop'/('Pantheon-'+version+'-'+name)).write_bytes(b'x'*(1024*1024+1))
         if platform == 'darwin':
             (directory/'desktop-evidence/mac-verification.json').write_text(json.dumps({
-                'developer_id': True, 'notarized': True, 'gatekeeper': True, 'cdhash': 'a'*40,
+                'signing': 'ad-hoc', 'strict': True, 'cdhash': 'a'*40,
+                'developer_id': False, 'notarized': False, 'gatekeeper': None,
                 'sha256': {file.name: publisher.file_hash(file) for file in (directory/'desktop').iterdir()},
             }))
     return root
@@ -64,7 +65,7 @@ def test_publisher_requires_the_extra_suites_declared_by_the_tested_source(artif
         publisher.prepare_artifacts(artifacts, tmp_path/'output', '0.5.0-beta.17', required)
 
 
-@pytest.mark.parametrize('problem', ['missing', 'developer_id', 'notarized', 'gatekeeper', 'dmg', 'zip'])
+@pytest.mark.parametrize('problem', ['missing', 'developer_id', 'notarized', 'gatekeeper', 'strict', 'signing', 'dmg', 'zip'])
 def test_mac_release_requires_verified_final_installers(artifacts, tmp_path, problem):
     mac = artifacts / 'pantheon-desktop-macOS-ARM64'
     path = mac / 'desktop-evidence/mac-verification.json'
@@ -75,7 +76,7 @@ def test_mac_release_requires_verified_final_installers(artifacts, tmp_path, pro
             stream.write(b'changed after verification')
     else:
         data = json.loads(path.read_text())
-        data[problem] = False
+        data[problem] = False if problem == 'strict' else True
         path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match='macOS distribution evidence'):
         publisher.prepare_artifacts(artifacts, tmp_path / 'output', '0.5.0-beta.17')
@@ -132,3 +133,42 @@ def test_mac_verification_detaches_image_when_bundle_fails(tmp_path, monkeypatch
         verify_mac.check_contents(tmp_path / 'test.dmg', tmp_path / 'test.zip', reject)
     assert calls[0][:4] == ('hdiutil', 'attach', '-readonly', '-nobrowse')
     assert calls[1] == ('hdiutil', 'detach', calls[0][-2])
+
+
+def test_signing_modes_cannot_be_interchanged(artifacts, tmp_path):
+    path = artifacts / 'pantheon-desktop-macOS-ARM64/desktop-evidence/mac-verification.json'
+    with pytest.raises(ValueError, match='macOS distribution evidence'):
+        publisher.prepare_artifacts(artifacts, tmp_path / 'out', '0.5.0-beta.17', mac_signing='developer-id')
+    evidence = json.loads(path.read_text())
+    evidence.update(signing='developer-id', developer_id=True, notarized=True, gatekeeper=True)
+    path.write_text(json.dumps(evidence))
+    publisher.prepare_artifacts(artifacts, tmp_path / 'out', '0.5.0-beta.17', mac_signing='developer-id')
+    with pytest.raises(ValueError, match='macOS distribution evidence'):
+        publisher.prepare_artifacts(artifacts, tmp_path / 'out', '0.5.0-beta.17', mac_signing='ad-hoc')
+    evidence['notarized'] = False
+    path.write_text(json.dumps(evidence))
+    with pytest.raises(ValueError, match='macOS distribution evidence'):
+        publisher.prepare_artifacts(artifacts, tmp_path / 'out', '0.5.0-beta.17', mac_signing='developer-id')
+
+
+def test_ad_hoc_requires_a_complete_app_seal_and_no_apple_credentials(tmp_path, monkeypatch):
+    contents = tmp_path / 'Contents'
+    contents.mkdir()
+    (contents / 'Info.plist').write_bytes(plistlib.dumps({
+        'CFBundleIdentifier': 'ai.pantheon.desktop', 'CFBundleShortVersionString': '1.2.3',
+    }))
+    details = 'Identifier=ai.pantheon.desktop\nCDHash=' + 'b' * 40 + '\nSignature=adhoc\n'
+
+    def run(*args):
+        assert args[0] == 'codesign'
+        return details
+
+    monkeypatch.setattr(verify_mac, 'run', run)
+    with pytest.raises(ValueError, match='complete ad-hoc'):
+        verify_mac.check_bundle(tmp_path, '1.2.3')
+    (contents / '_CodeSignature').mkdir()
+    (contents / '_CodeSignature/CodeResources').write_bytes(b'seal')
+    assert verify_mac.check_bundle(tmp_path, '1.2.3') == 'b' * 40
+    details += 'flags=0x20002(adhoc,linker-signed)'
+    with pytest.raises(ValueError, match='complete ad-hoc'):
+        verify_mac.check_bundle(tmp_path, '1.2.3')

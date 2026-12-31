@@ -1,6 +1,7 @@
 """Check the tested bundle and the actual contents of both macOS downloads."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -27,6 +28,9 @@ def check_bundle(app, version, team=None):
     if not digest or "Identifier=ai.pantheon.desktop" not in details.splitlines():
         raise ValueError(f"Missing Pantheon signature in {app}")
     if team is None:
+        if ("Signature=adhoc" not in details.splitlines() or "linker-signed" in details
+                or not (app / "Contents/_CodeSignature/CodeResources").is_file()):
+            raise ValueError(f"Expected a complete ad-hoc app signature in {app}")
         return digest[1]
     if (f"TeamIdentifier={team}" not in details.splitlines()
             or "Authority=Developer ID Application:" not in details):
@@ -59,18 +63,24 @@ def sha256(path):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--signing", choices=("ad-hoc", "developer-id"), required=True)
+    signing = parser.parse_args().signing
+    developer_id = signing == "developer-id"
     evidence = Path("dist/desktop-evidence/mac-verification.json")
     evidence.unlink(missing_ok=True)
-    team = os.environ["APPLE_TEAM_ID"]
-    if not re.fullmatch(r"[A-Z0-9]{10}", team):
+    team = os.environ.get("APPLE_TEAM_ID", "") if developer_id else None
+    if developer_id and not re.fullmatch(r"[A-Z0-9]{10}", team):
         raise ValueError("Invalid APPLE_TEAM_ID")
     version = json.loads(Path("desktop/package.json").read_text())["version"]
     root = Path("dist/desktop")
     dmg, archive = [root / f"Pantheon-{version}-mac-arm64.{ext}" for ext in ("dmg", "zip")]
     tested = check_bundle(root / "mac-arm64/Pantheon.app", version, team)
-    run("codesign", "--verify", "--strict", dmg)
-    run("xcrun", "stapler", "validate", dmg)
-    run("spctl", "--assess", "--type", "open", "--context", "context:primary-signature", dmg)
+    run("hdiutil", "verify", dmg)
+    if developer_id:
+        run("codesign", "--verify", "--strict", dmg)
+        run("xcrun", "stapler", "validate", dmg)
+        run("spctl", "--assess", "--type", "open", "--context", "context:primary-signature", dmg)
 
     def verify(app):
         if check_bundle(app, version, team) != tested:
@@ -79,7 +89,9 @@ def main():
     check_contents(dmg, archive, verify)
     evidence.parent.mkdir(parents=True, exist_ok=True)
     evidence.write_text(json.dumps({
-        "developer_id": True, "notarized": True, "gatekeeper": True, "cdhash": tested,
+        "signing": signing, "strict": True, "cdhash": tested,
+        "developer_id": developer_id, "notarized": developer_id,
+        "gatekeeper": True if developer_id else None,
         "sha256": {file.name: sha256(file) for file in (dmg, archive)},
     }, indent=2))
 

@@ -2,17 +2,17 @@
 
 [简体中文](desktop.zh-CN.md) · [Home](../README.md) · [Web](web.md) · [CLI](cli.md)
 
-**Desktop v0.5.0-beta.28** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
+**Desktop v0.5.0-beta.29** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
 
 ## 1. Install the app
 
-On Windows or Linux, download one installer from [beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28). Compare its checksum with `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). The Windows installer is unsigned.
+Download the [beta.29 installer](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) for your computer. Compare its SHA-256 with the matching entry in `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). The Windows installer is unsigned.
 
-**macOS** — Skip the beta.28 DMG and ZIP. The app signature in the DMG is incomplete, so macOS can report that the app is damaged even when the download checksum matches. Keep your working copy and wait for a signed, notarized build. Leave Gatekeeper enabled. [Build beta.28 locally on Apple Silicon](../desktop/mac-beta28.md)
+**Mac first launch** — Beta.29 uses an ad-hoc signature without Apple notarization. Skip the withdrawn beta.28 Mac files. Quit Pantheon, open the verified DMG, drag Pantheon to Applications and eject the disk image. Open the copy in Applications. If macOS cannot verify the developer and you trust the download, use **System Settings → Privacy & Security → Open Anyway** for Pantheon if offered. Authenticate if prompted. For a damaged app, malware warning or mismatched checksum, stop and report the version and message. Keep Gatekeeper enabled. [Apple guidance](https://support.apple.com/en-us/102445)
 
 | System | File suffix | Action |
 | --- | --- | --- |
-| macOS 13+, Apple Silicon | `mac-arm64.dmg` | Wait for a verified release after beta.28. |
+| macOS 13+, Apple Silicon | `mac-arm64.dmg` | Drag Pantheon into Applications. See first launch above. |
 | Windows 11, x64 | `win-x64.exe` | Run the installer in Windows. |
 | Ubuntu 24.04, amd64 | `linux-amd64.deb` | Open with the package manager. |
 | Linux x86_64 with AppImage support | `linux-x86_64.AppImage` | Allow execution in file properties and open. |

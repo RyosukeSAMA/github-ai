@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mac_distribution:
-        description: Build a signed and notarized release on main
+        description: Use Developer ID and notarization on main (default is free ad-hoc signing)
         type: boolean
         default: false
   pull_request:
@@ -49,6 +49,8 @@ jobs:
             environment: desktop-preview
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -84,8 +86,15 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: npm run package --prefix desktop -- --mac --arm64 --publish never --config scripts/mac-release.cjs
+      # Only the public ad-hoc identity is available here. No signing credentials on PRs.
+      - name: Package ad-hoc macOS beta
+        if: runner.os == 'macOS' && matrix.environment == 'desktop-preview'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_FOR_PULL_REQUEST: 'true'
+        run: npm run package --prefix desktop -- --mac --arm64 --publish never
       - name: Build native directory
-        if: matrix.environment == 'desktop-preview'
+        if: runner.os != 'macOS'
         run: npm run build --prefix desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -106,18 +115,21 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: dbus-run-session -- xvfb-run -a env PANTHEON_TEST_EXECUTABLE="$PWD/dist/desktop/linux-unpacked/pantheon-desktop" node desktop/test/packaged-suites.cjs
-      - name: Verify macOS downloads against tested app
+      - name: Verify ad-hoc macOS downloads against tested app
+        if: runner.os == 'macOS' && matrix.environment == 'desktop-preview'
+        run: python scripts/desktop/verify_mac.py --signing ad-hoc
+      - name: Verify notarized macOS downloads against tested app
         if: matrix.environment == 'mac-distribution'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: python scripts/desktop/verify_mac.py
+        run: python scripts/desktop/verify_mac.py --signing developer-id
       - name: Package beta installers
         if: runner.os != 'macOS'
         run: npm run package --prefix desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
-        if: success() || (failure() && matrix.environment == 'desktop-preview')
+        if: success() || (failure() && runner.os != 'macOS')
         with:
           name: pantheon-desktop-${{ runner.os }}-${{ runner.arch }}
           if-no-files-found: warn

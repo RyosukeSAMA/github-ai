@@ -2,17 +2,17 @@
 
 [English](desktop.md) · [首页](../README.zh-CN.md) · [Web](web.zh-CN.md) · [CLI](cli.zh-CN.md)
 
-**Desktop v0.5.0-beta.28** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
+**Desktop v0.5.0-beta.29** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
 
 ## 1. 安装应用
 
-Windows 和 Linux 用户可从 [beta.28 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) 下载与你电脑匹配的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对校验值。Windows 安装包尚未签名。
+从 [beta.29 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) 下载对应的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对 SHA-256。Windows 安装包尚未签名。
 
-**macOS 用户请跳过 beta.28 的 DMG 和 ZIP。** DMG 中的应用签名不完整，即使下载校验值一致，系统也可能提示“已损坏”。请保留能用的旧版，等待已签名并通过 Apple 公证的版本，保持系统安全检查开启。[开发者可在 Apple 芯片 Mac 上从源码构建](../desktop/mac-beta28.md)
+**Mac 首次打开**　beta.29 采用临时签名，未经 Apple 公证。请跳过已停用的 beta.28 Mac 安装包。退出 Pantheon，打开核对过的 DMG，将应用拖到“应用程序”，推出磁盘映像，再从“应用程序”启动。如果系统表示无法验证开发者，且你确认来源可信，可在“系统设置 → 隐私与安全性”中查找 Pantheon 对应的“仍要打开”，按提示验证身份。若提示“已损坏”、恶意软件或校验值不符，请停止安装并反馈版本及提示信息。保持系统安全检查开启。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
 
 | 系统 | 文件名后缀 | 安装方式 |
 | --- | --- | --- |
-| macOS 13 及以上，Apple 芯片 | `mac-arm64.dmg` | 等待 beta.28 之后通过验证的版本。 |
+| macOS 13 及以上，Apple 芯片 | `mac-arm64.dmg` | 拖到“应用程序”，按上文说明首次打开。 |
 | Windows 11，x64 | `win-x64.exe` | 直接在 Windows 运行安装程序。 |
 | Ubuntu 24.04，amd64 | `linux-amd64.deb` | 用软件包管理器打开。 |
 | 支持 AppImage 的 Linux x86_64 | `linux-x86_64.AppImage` | 在文件属性中允许执行，再打开。 |

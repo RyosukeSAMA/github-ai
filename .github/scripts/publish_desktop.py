@@ -36,18 +36,22 @@ def require_signed_run(run, repo, target):
         raise ValueError('Choose a successful official Desktop beta build on main at the release commit')
 
 
-def verify_mac_evidence(path, expected):
+def verify_mac_evidence(path, expected, signing):
     if not path.is_file() or path.is_symlink():
         raise ValueError('Missing macOS distribution evidence')
     evidence = json.loads(path.read_text())
-    if (any(evidence.get(flag) is not True for flag in ('developer_id', 'notarized', 'gatekeeper'))
+    paid = signing == 'developer-id'
+    if (signing not in ('ad-hoc', 'developer-id') or evidence.get('signing') != signing
+            or evidence.get('strict') is not True
+            or evidence.get('developer_id') is not paid or evidence.get('notarized') is not paid
+            or evidence.get('gatekeeper', False) is not (True if paid else None)
             or not re.fullmatch('[0-9a-f]{40}', evidence.get('cdhash', ''))
             or evidence.get('sha256') != expected):
         raise ValueError('Invalid macOS distribution evidence or installer checksum mismatch')
     return evidence
 
 
-def prepare_artifacts(root, output, version, required_suites=None):
+def prepare_artifacts(root, output, version, required_suites=None, *, mac_signing='ad-hoc'):
     expected = {
         'pantheon-desktop-macOS-ARM64': ('darwin', [f'Pantheon-{version}-mac-arm64.dmg', f'Pantheon-{version}-mac-arm64.zip']),
         'pantheon-desktop-Windows-X64': ('win32', [f'Pantheon-{version}-win-x64.exe']),
@@ -73,7 +77,7 @@ def prepare_artifacts(root, output, version, required_suites=None):
     mac = 'pantheon-desktop-macOS-ARM64'
     reports[mac]['distribution'] = verify_mac_evidence(
         root / mac / 'desktop-evidence/mac-verification.json',
-        {name: hashes[name] for name in expected[mac][1]},
+        {name: hashes[name] for name in expected[mac][1]}, mac_signing,
     )
     if len(hashes) != 5:
         raise ValueError('The release requires exactly five native installer assets')
@@ -83,6 +87,7 @@ def prepare_artifacts(root, output, version, required_suites=None):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--mac-signing', choices=('ad-hoc', 'developer-id'), required=True)
     parser.add_argument('--run-id', required=True)
     parser.add_argument('--target', required=True)
     parser.add_argument('--tag', required=True)
@@ -110,11 +115,16 @@ def main():
     required_suites = set(re.findall(r"\['([a-z-]+smoke)',\s*\d+\]", suite_source))
     if not {'native-smoke', 'provider-ui-smoke', 'toolbar-ui-smoke', 'system-ui-smoke'}.issubset(required_suites):
         raise ValueError('Could not validate every required suite from the tested source')
-    hashes, reports = prepare_artifacts(root, output, version, required_suites)
+    hashes, reports = prepare_artifacts(root, output, version, required_suites, mac_signing=args.mac_signing)
     (output/f'verification-beta.{version.rsplit(".", 1)[-1]}.json').write_text(json.dumps({
         'version': version, 'validated_ci_commit': tested, 'merged_commit': args.target,
         'ci_run': int(args.run_id), 'platforms': reports, 'sha256': hashes,
-        'paid_api_calls': 0, 'real_os_installation_tested': False, 'signing_notarization': {'macOS': 'Developer ID and notarization verified', 'Windows': 'excluded'}}, indent=2))
+        'paid_api_calls': 0, 'real_os_installation_tested': False,
+        'signing_notarization': {
+            'macOS': ('Developer ID and notarization verified' if args.mac_signing == 'developer-id'
+                      else 'Ad-hoc signature verified, not Apple notarized'),
+            'Windows': 'excluded',
+        }}, indent=2))
     files = sorted(output.iterdir())
     subprocess.run(['gh', 'release', 'upload', args.tag, '--repo', repo, '--clobber', *map(str, files)], check=True)
     uploaded = gh_json('api', f'repos/{repo}/releases/{release["databaseId"]}')

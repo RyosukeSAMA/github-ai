@@ -127,11 +127,13 @@ See `.github/workflows/desktop.yml` for the three-platform build, package and sm
 
 ### Distribute a macOS beta
 
-The default local build uses an ad-hoc signature for testing. Pull requests run the packaged suites without signing secrets and produce no macOS installers for publication.
+The free default uses an ad-hoc signature. PR builds use the public identity `-` on a hosted Mac without signing credentials. Both PRs and release builds test the packaged app, mount the DMG and extract the ZIP. The verifier checks the app identifier, version, resource seal and strict signature, compares CDHashes and records the two installer hashes. These checks do not reproduce macOS first launch.
 
-1. Restrict the GitHub environment `mac-distribution` to the `main` branch and require maintainer review. Store the Developer ID Application certificate with its private key as a base64 PKCS#12 in `CSC_LINK`, its password in `CSC_KEY_PASSWORD`, and the notarization credentials in `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`. Keep `desktop-preview` free of signing credentials.
-2. After merging, run **Desktop beta** on `main` with `mac_distribution` enabled. The macOS job signs and notarizes the app and disk image, runs the packaged suites, mounts the DMG and extracts the ZIP. Both copies must match the tested app and pass strict signature, stapled ticket and Gatekeeper checks.
-3. Create a draft for that exact commit and version. Run **Publish verified Desktop beta** on `main` with the successful build ID, commit and draft tag. The publisher checks both macOS file hashes against the verification report before uploading. Windows Authenticode remains separate.
+1. Download the candidate through a browser on an Apple Silicon Mac. Compare the checksum, install through Finder, eject the DMG, open the installed app, check the workspace and reopen after quitting. Record any security prompts. Do not strip quarantine, re-sign the download or disable Gatekeeper.
+2. After the PR checks and installation test pass, run **Desktop beta** on the merged `main` commit with `mac_distribution` off. Repeat the download check on the actual release candidate if its hash differs.
+3. Prepare a draft at that exact commit with bilingual first-launch instructions. Run **Publish verified Desktop beta** on `main` with the build ID, commit, tag and `ad-hoc`. The publisher rejects PR runs, mismatched signing modes and changed downloads. The automated report covers CI only.
+
+For optional Developer ID builds, restrict the `mac-distribution` environment to reviewed `main` deployments. Store the base64 PKCS#12 and password in `CSC_LINK` and `CSC_KEY_PASSWORD`, plus `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`. Keep `desktop-preview` free of secrets. Enable `mac_distribution` and publish with `developer-id`. This additionally requires a matching team, notarization tickets and successful Gatekeeper checks.
 
 ### Application icon
 
