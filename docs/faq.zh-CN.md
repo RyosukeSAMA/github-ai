@@ -6,7 +6,7 @@
 
 ### Pantheon 是什么？
 
-Pantheon 是一个本机工作区，由 Hermes 把任务交给不同专家。角色名对应分工，例如 Hephaestus 编写代码，Athena 做调研。你可以点名专家、让 Hermes 自动安排，或要求多角色协作。[角色说明](roles/README.md)
+Pantheon 是一个本机工作区，由 Hermes 把任务交给不同专家。八神议会的分工是：Athena 调研，Apollo 写作，Iris 做视觉，Hephaestus 构建，Chronos 调度，Mnemosyne 保管本地记忆，Themis 独立审校。当前源码注册了前六位可运行角色。你可以点名专家、让 Hermes 自动安排，或要求多角色协作。[角色说明](roles/README.md)
 
 ### 我安装的是哪一版？
 

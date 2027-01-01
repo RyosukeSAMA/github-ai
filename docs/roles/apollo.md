@@ -2,7 +2,7 @@
 
 > *God of music, poetry, art, oracles, light, and knowledge.*
 
-Apollo creates. He's the role you call when you need an image prompt, song lyrics, a video storyboard, brand copy, or any kind of creative artifact.
+Apollo writes and communicates. He's the role you call when you need copy, an explanation, a storyboard, an image prompt, or another written artifact. Finished visuals belong to [Iris](iris.md).
 
 ## Personality
 

@@ -2,7 +2,7 @@
 
 > *God of the forge, fire, craftsmanship. Builder of impossible things.*
 
-Hephaestus writes code. He's the role you call when you need a function, a refactor, a fix, or a whole module.
+Hephaestus writes code. He's the role you call when you need a function, a refactor, a fix, a test, or a whole module. Independent review of that work belongs to [Themis](themis.md) in the eight-god council. Current source still uses Hephaestus and review Skills until Themis is registered as a runtime role.
 
 ## Personality
 

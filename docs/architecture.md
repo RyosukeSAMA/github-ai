@@ -42,6 +42,8 @@ The clients share one core for coordination and specialist work.
 
 Desktop, Web, CLI and the Python SDK share the same workspace services. Dispatched tasks go through Hermes. Media settings and individual capability checks can also use the media service directly, without creating a conversation.
 
+The eight-god council also names Mnemosyne for the local knowledge vault and Themis for independent review. Current runtime registers Hermes, Hephaestus, Athena, Apollo, Iris and Chronos. Memory remains a workspace SQLite service until Mnemosyne is implemented as a role.
+
 ## Request lifecycle
 
 When a user calls `p.ask("write a Python decorator")`:

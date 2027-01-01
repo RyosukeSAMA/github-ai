@@ -6,7 +6,7 @@
 
 ### What is Pantheon?
 
-Pantheon is a local workspace where Hermes routes tasks to specialists. The names describe their jobs. For example, Hephaestus writes code and Athena researches. You can pick a role, let Hermes plan or request a multi-role task. [Role guides](roles/README.md)
+Pantheon is a local workspace where Hermes routes tasks to specialists. The eight-god council names the jobs: Athena researches, Apollo writes, Iris designs visuals, Hephaestus builds, Chronos schedules, Mnemosyne keeps local memory, and Themis reviews. Current source registers the first six runtime roles. You can pick a role, let Hermes plan or request a multi-role task. [Role guides](roles/README.md)
 
 ### Which installation do I have?
 
