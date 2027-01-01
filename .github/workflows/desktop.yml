@@ -2,6 +2,11 @@ name: Desktop beta
 
 on:
   workflow_dispatch:
+    inputs:
+      mac_distribution:
+        description: Use Developer ID and notarization on main (default is free ad-hoc signing)
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'desktop/**'
@@ -9,6 +14,8 @@ on:
       - 'pantheon/**'
       - 'tests/test_project.py'
       - 'tests/test_delivery.py'
+      - 'tests/test_desktop_release.py'
+      - '.github/scripts/publish_desktop.py'
       - 'tests/test_desktop.py'
       - 'tests/test_desktop_maintenance.py'
       - 'tests/test_desktop_sync.py'
@@ -24,15 +31,26 @@ jobs:
   desktop:
     name: Native build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
+    environment: ${{ matrix.environment }}
     env:
       DEBUG: pw:browser
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest, ubuntu-24.04]
+        include:
+          - os: macos-15
+            environment: >-
+              ${{ github.event_name == 'workflow_dispatch' && github.repository == 'RyosukeSAMA/github-ai' &&
+                  github.ref == 'refs/heads/main' && inputs.mac_distribution && 'mac-distribution' || 'desktop-preview' }}
+          - os: windows-latest
+            environment: desktop-preview
+          - os: ubuntu-24.04
+            environment: desktop-preview
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -55,11 +73,28 @@ jobs:
         run: python -m playwright install chromium
       - name: Test shared contracts and proxy
         run: |
-          python -m pytest tests/test_delivery.py tests/test_project.py tests/test_desktop.py tests/test_desktop_maintenance.py tests/test_desktop_sync.py tests/test_backup.py tests/test_tasks.py tests/test_web_stream.py tests/test_windows_native.py
+          python -m pytest tests/test_delivery.py tests/test_project.py tests/test_desktop_release.py tests/test_desktop.py tests/test_desktop_maintenance.py tests/test_desktop_sync.py tests/test_backup.py tests/test_tasks.py tests/test_web_stream.py tests/test_windows_native.py
           npm test --prefix desktop
       - name: Freeze the Python runtime
         run: python scripts/desktop/build_runtime.py
+      - name: Package signed macOS distribution
+        if: matrix.environment == 'mac-distribution'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: npm run package --prefix desktop -- --mac --arm64 --publish never --config scripts/mac-release.cjs
+      # Only the public ad-hoc identity is available here. No signing credentials on PRs.
+      - name: Package ad-hoc macOS beta
+        if: runner.os == 'macOS' && matrix.environment == 'desktop-preview'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_FOR_PULL_REQUEST: 'true'
+        run: npm run package --prefix desktop -- --mac --arm64 --publish never
       - name: Build native directory
+        if: runner.os != 'macOS'
         run: npm run build --prefix desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -67,7 +102,8 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          app_path=$(find "$PWD/dist/desktop" -path '*/Pantheon.app/Contents/MacOS/Pantheon' -type f -print -quit)
+          app_path="$PWD/dist/desktop/mac-arm64/Pantheon.app/Contents/MacOS/Pantheon"
+          test -x "$app_path"
           PANTHEON_TEST_EXECUTABLE="$app_path" node desktop/test/packaged-suites.cjs
       - name: Test packaged app on Windows
         if: runner.os == 'Windows'
@@ -79,12 +115,21 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: dbus-run-session -- xvfb-run -a env PANTHEON_TEST_EXECUTABLE="$PWD/dist/desktop/linux-unpacked/pantheon-desktop" node desktop/test/packaged-suites.cjs
+      - name: Verify ad-hoc macOS downloads against tested app
+        if: runner.os == 'macOS' && matrix.environment == 'desktop-preview'
+        run: python scripts/desktop/verify_mac.py --signing ad-hoc
+      - name: Verify notarized macOS downloads against tested app
+        if: matrix.environment == 'mac-distribution'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: python scripts/desktop/verify_mac.py --signing developer-id
       - name: Package beta installers
+        if: runner.os != 'macOS'
         run: npm run package --prefix desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success() || (failure() && runner.os != 'macOS')
         with:
           name: pantheon-desktop-${{ runner.os }}-${{ runner.arch }}
           if-no-files-found: warn

@@ -66,7 +66,7 @@ Pantheon stores conversations, memory and jobs locally per workspace. Several wo
 
 ### Desktop · Continue a project and review the delivery
 
-Choose the installer for **Apple Silicon macOS, x64 Windows or x64 Linux**. Desktop bundles Python. [Downloads and first-run instructions](desktop/downloads.md)
+Desktop includes Python. Choose the installer for Apple Silicon, x64 Windows or x64 Linux. On Mac use beta.29 or later and review the [first-launch instructions](docs/desktop.md#1-install-the-app).
 
 Save decisions and open work in [Project overview](desktop/project-continuity.md). For small static websites, [Delivery checks](desktop/delivery-checks.md) records browser observations, screenshots and reviewed repairs. The task can finish, checks can pass, and you can accept the delivery separately.
 
@@ -80,7 +80,7 @@ Project continuity and website checks are also available in this source tree for
 
 | Guide | Installation | First action |
 | --- | --- | --- |
-| [Desktop](docs/desktop.md) | [v0.5.0-beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) · Python included | Choose a project folder, then open **Models & connections** |
+| [Desktop](docs/desktop.md) | [v0.5.0-beta.29](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) · Python included | Choose a project folder, then open **Models & connections** |
 | [Web](docs/web.md) | Stable v0.4.0 or main | `pantheon web` → **Settings → Setup** → **Models** |
 | [CLI](docs/cli.md) | Stable v0.4.0 | Save defaults in Web, then run `pantheon roles` |
 | [CLI](docs/cli.md) | Source main | `pantheon setup` → `pantheon roles` |

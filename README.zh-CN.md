@@ -65,7 +65,7 @@ Pantheon 按工作区在本机保存会话、记忆和定时任务。多个工�
 
 ### 桌面端 · 续做项目，检查交付
 
-按 **Apple Silicon macOS、x64 Windows 或 x64 Linux** 选择安装包。桌面端内置 Python。 [下载与首次安装](desktop/downloads.md)
+桌面端内置 Python，支持 Apple 芯片 Mac、x64 Windows 和 x64 Linux。Mac 请选 beta.29 或更高版本，先阅读[首次打开说明](docs/desktop.zh-CN.md#1-安装应用)。
 
 在[项目概览](desktop/project-continuity.md)里保存已确认的决定和待办。小型静态网站可运行[交付检查](desktop/delivery-checks.md)，查看浏览器观测、截图和经过审阅的修复。任务完成、检查通过和用户验收分别记录。
 
@@ -79,7 +79,7 @@ Pantheon 按工作区在本机保存会话、记忆和定时任务。多个工�
 
 | 使用指南 | 安装方式 | 第一步 |
 | --- | --- | --- |
-| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.28](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.28) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
+| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.29](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
 | [Web](docs/web.zh-CN.md) | 稳定版 v0.4.0 或 main | `pantheon web` → **Settings → Setup** → **Models** |
 | [CLI](docs/cli.zh-CN.md) | 稳定版 v0.4.0 | 先在 Web 保存默认模型，再运行 `pantheon roles` |
 | [CLI](docs/cli.zh-CN.md) | 源码版 main | `pantheon setup` → `pantheon roles` |

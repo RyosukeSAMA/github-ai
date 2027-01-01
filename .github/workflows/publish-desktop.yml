@@ -2,12 +2,18 @@ name: Publish verified Desktop beta
 on:
   workflow_dispatch:
     inputs:
+      mac_signing:
+        description: Required macOS signature (must match the build)
+        required: true
+        type: choice
+        default: ad-hoc
+        options: [ad-hoc, developer-id]
       run_id:
-        description: Successful official Desktop beta build run ID
+        description: Signed Desktop beta run ID from main
         required: true
         type: string
       target:
-        description: Full reviewed commit with exactly the tested source tree
+        description: Full main commit tested by the signed build
         required: true
         type: string
       tag:
@@ -22,6 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -34,7 +41,8 @@ jobs:
       - name: Validate build, verify assets and publish existing draft
         env:
           GH_TOKEN: ${{ github.token }}
+          MAC_SIGNING: ${{ inputs.mac_signing }}
           RELEASE_RUN: ${{ inputs.run_id }}
           RELEASE_TARGET: ${{ inputs.target }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: python .github/scripts/publish_desktop.py --run-id "$RELEASE_RUN" --target "$RELEASE_TARGET" --tag "$RELEASE_TAG"
+        run: python .github/scripts/publish_desktop.py --mac-signing "$MAC_SIGNING" --run-id "$RELEASE_RUN" --target "$RELEASE_TARGET" --tag "$RELEASE_TAG"

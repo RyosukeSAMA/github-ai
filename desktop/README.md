@@ -100,7 +100,7 @@ Use **Service & updates → Updates** to choose **Stable** or **Beta + Stable**.
 
 **Backups & recovery** creates a workspace backup with a native Save dialog. Project source files are outside this backup; use Git or your own file backup for them. API credentials/configuration are excluded unless **Include credentials and configuration** is explicitly selected and confirmed. Choose an archive, inspect its contents summary, then confirm restoration. Desktop stops only its owned idle service, applies the shared offline validation/rollback rules and reconnects sibling windows. Restored running tasks, pending approvals/messages, channel callbacks and schedules stay stopped or paused until reviewed. Existing files replaced during restoration are retained in a private rollback directory reported by the operation.
 
-See [downloads, installation and recovery](downloads.md) for platform-specific steps. These beta packages are not Developer ID notarized or Windows Authenticode signed. Signing/notarization is excluded from this delivery.
+See [downloads, installation and recovery](downloads.md) for platform-specific steps. Skip the macOS beta.28 downloads. The app in the DMG has an incomplete signature. Windows beta.28 is unsigned.
 
 ## Build and verify
 
@@ -124,6 +124,16 @@ Run `node desktop/test/media-ui-smoke.cjs` with the same executable and interpre
 Set `PANTHEON_DESKTOP_PYTHON` to your development interpreter for `npm start --prefix desktop`. For the isolated native smoke test, use `DEBUG=pw:browser node desktop/test/native-smoke.cjs` (on PowerShell set `$env:DEBUG = "pw:browser"` first); optionally set `PANTHEON_TEST_EXECUTABLE` to the packaged executable. The test creates its own project and profile and calls a localhost model stub. It does not use saved user keys, contact paid models, send messages or modify the user's installed service. `npm run test:providers --prefix desktop` checks provider marks, searchable/keyboard model menus, custom IDs, single/mixed assignment, cancel retention and light/dark/narrow layouts in another isolated project; it saves dummy connections without requesting API tests, model refresh or task runs. Screenshots and its report are written to `dist/provider-ui-evidence`.
 
 See `.github/workflows/desktop.yml` for the three-platform build, package and smoke-test pipeline. Passing a local macOS run does not establish Windows/Linux native acceptance or real provider/channel access. See [verification](verification.md) for the actual evidence and remaining validation.
+
+### Distribute a macOS beta
+
+The free default uses an ad-hoc signature. PR builds use the public identity `-` on a hosted Mac without signing credentials. Both PRs and release builds test the packaged app, mount the DMG and extract the ZIP. The verifier checks the app identifier, version, resource seal and strict signature, compares CDHashes and records the two installer hashes. These checks do not reproduce macOS first launch.
+
+1. Download the candidate through a browser on an Apple Silicon Mac. Compare the checksum, install through Finder, eject the DMG, open the installed app, check the workspace and reopen after quitting. Record any security prompts. Do not strip quarantine, re-sign the download or disable Gatekeeper.
+2. After the PR checks and installation test pass, run **Desktop beta** on the merged `main` commit with `mac_distribution` off. Repeat the download check on the actual release candidate if its hash differs.
+3. Prepare a draft at that exact commit with bilingual first-launch instructions. Run **Publish verified Desktop beta** on `main` with the build ID, commit, tag and `ad-hoc`. The publisher rejects PR runs, mismatched signing modes and changed downloads. The automated report covers CI only.
+
+For optional Developer ID builds, restrict the `mac-distribution` environment to reviewed `main` deployments. Store the base64 PKCS#12 and password in `CSC_LINK` and `CSC_KEY_PASSWORD`, plus `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`. Keep `desktop-preview` free of secrets. Enable `mac_distribution` and publish with `developer-id`. This additionally requires a matching team, notarization tickets and successful Gatekeeper checks.
 
 ### Application icon
 
