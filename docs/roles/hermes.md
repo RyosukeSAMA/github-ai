@@ -2,7 +2,7 @@
 
 > *Messenger of the gods, conductor of the pantheon.*
 
-Hermes is the chief orchestrator. **Every** user request passes through him. He doesn't have a single domain — his job is to **understand** what you want and **decide** which other god(s) should handle it.
+Hermes is the orchestrator and router. **Every** user request passes through him. He doesn't have a single domain — his job is to **understand** what you want and **decide** which other god(s) should handle it. The eight-god council includes Mnemosyne and Themis as documented roles; current runtime routing still uses the registered specialists.
 
 ## Personality
 

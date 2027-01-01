@@ -1,6 +1,19 @@
 # Pantheon poster gallery
 
-The [six role guides](../../roles/README.md) describe what each role does. The posters are concept art. See the [current interface](../../../README.md) for the actual controls.
+The [eight role guides](../../roles/README.md) describe what each role does. The posters are concept art. See the [current interface](../../../README.md) for the actual controls.
+
+The hero image is the [Council of Eight](pantheon.webp). Role posters are 688 × 1024:
+
+- [Hermes](hermes.webp) · orchestrator and router
+- [Athena](athena.webp) · external research and strategy
+- [Apollo](apollo.webp) · writing and communication
+- [Iris](iris.webp) · visuals and media design
+- [Hephaestus](hephaestus-poster.webp) · engineering, coding and testing
+- [Chronos](chronos.webp) · scheduling, timelines and routines
+- [Mnemosyne](mnemosyne.webp) · local knowledge vault and memory
+- [Themis](themis.webp) · independent review, fact-checking and security audit
+
+Current source registers six runtime roles. Mnemosyne and Themis are documented council roles; see their guides before treating them as selectable agents.
 
 ## Iris
 

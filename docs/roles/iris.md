@@ -39,4 +39,4 @@ For a direct task, `pantheon ask --role iris "A watercolour temple after rain"` 
 - A direct Iris request uses the current brief. Include important details from earlier drafts. Hermes limits generation to one image attempt per task and records the attempt for recovery.
 - A missing key, a disabled connection, insufficient access or a budget limit can block generation. Check the saved connection and model before retrying.
 
-[Role implementation](../../pantheon/roles/iris.py) · [Media service](../../pantheon/core/media.py) · [All six roles](README.md)
+[Role implementation](../../pantheon/roles/iris.py) · [Media service](../../pantheon/core/media.py) · [All eight roles](README.md)

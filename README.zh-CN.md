@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/pantheon-mark.png" alt="Pantheon 品牌徽记" width="112">
+  <img src="docs/images/pantheon-mark.png" alt="Pantheon 事件视界裂隙徽记" width="112">
 </p>
 
 <h1 align="center">Pantheon</h1>
 
 <p align="center">
   <strong>一支能接着做项目的本地 AI 团队</strong><br>
-  Hermes 协调五位专家，分工完成开发、研究、写作、绘图与调度。
+  Hermes 负责调度与路由。七位专家分别承担调研、写作、视觉、工程、日程、记忆与审校。
 </p>
 
 <div align="center">
@@ -123,28 +123,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 
 ## 神祇角色
 
-Pantheon 用神祇身份表达清晰的职责边界：Hermes 负责编排，Hephaestus 负责构建，Athena 负责研究，Apollo 负责创意文案，Iris 负责绘图，Chronos 负责时间与调度。
+Pantheon 用八位神表达互不重叠的职责：Hermes 负责调度与路由，Athena 负责外部调研与策略分析，Apollo 负责写作与表达，Iris 负责视觉与多媒体，Hephaestus 负责工程开发与构建，Chronos 负责时间、日程与巡检，Mnemosyne 负责内置本地知识库与长期记忆，Themis 负责独立审校、事实核查与安全把关，只审不产。
 
 <p align="center">
   <a href="docs/images/posters/pantheon.webp">
-    <img src="docs/images/posters/pantheon.webp" alt="Pantheon multi-agent system concept poster" width="420">
+    <img src="docs/images/posters/pantheon.webp" alt="Pantheon 八神议会概念海报" width="420">
   </a>
 </p>
 
-<p align="center"><sub>Pantheon 品牌概念图。README 顶部的 Web UI 截图展示当前真实产品界面。</sub></p>
+<p align="center"><sub>Pantheon 八神议会概念图。README 顶部的 Web UI 截图展示当前真实产品界面。</sub></p>
 
-### 六神概念海报
+### 八神概念海报
 
 <p align="center">
-  <a href="docs/images/posters/hermes.webp"><img src="docs/images/posters/hermes.webp" alt="Hermes — orchestration and routing" width="30%"></a>
-  <a href="docs/images/posters/hephaestus-poster.webp"><img src="docs/images/posters/hephaestus-poster.webp" alt="Hephaestus — engineering and building" width="30%"></a>
-  <a href="docs/images/posters/athena.webp"><img src="docs/images/posters/athena.webp" alt="Athena — research and reasoning" width="30%"></a>
+  <a href="docs/images/posters/hermes.webp"><img src="docs/images/posters/hermes.webp" alt="Hermes — 调度与路由" width="22%"></a>
+  <a href="docs/images/posters/athena.webp"><img src="docs/images/posters/athena.webp" alt="Athena — 外部调研与策略分析" width="22%"></a>
+  <a href="docs/images/posters/apollo.webp"><img src="docs/images/posters/apollo.webp" alt="Apollo — 写作与表达" width="22%"></a>
+  <a href="docs/images/posters/iris.webp"><img src="docs/images/posters/iris.webp" alt="Iris — 视觉与多媒体" width="22%"></a>
 </p>
 
 <p align="center">
-  <a href="docs/images/posters/apollo.webp"><img src="docs/images/posters/apollo.webp" alt="Apollo — creative direction" width="30%"></a>
-  <a href="docs/images/posters/iris.webp"><img src="docs/images/posters/iris.webp" alt="Iris — 插画与图像生成" width="30%"></a>
-  <a href="docs/images/posters/chronos.webp"><img src="docs/images/posters/chronos.webp" alt="Chronos — scheduling and time" width="30%"></a>
+  <a href="docs/images/posters/hephaestus-poster.webp"><img src="docs/images/posters/hephaestus-poster.webp" alt="Hephaestus — 工程开发与构建" width="22%"></a>
+  <a href="docs/images/posters/chronos.webp"><img src="docs/images/posters/chronos.webp" alt="Chronos — 时间、日程与巡检" width="22%"></a>
+  <a href="docs/images/posters/mnemosyne.webp"><img src="docs/images/posters/mnemosyne.webp" alt="Mnemosyne — 本地知识库与长期记忆" width="22%"></a>
+  <a href="docs/images/posters/themis.webp"><img src="docs/images/posters/themis.webp" alt="Themis — 独立审校、事实核查与安全把关" width="22%"></a>
 </p>
 
 <p align="center"><sub>点击海报查看大图。角色图用于表达产品定位；实际模型、联网能力和媒体生成能力取决于用户配置的 Provider、Skills 与 MCP 工具。</sub></p>
@@ -153,12 +155,16 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 
 | 神祇 | 专长 | 模型 | 可执行工具边界 |
 |---|---|---|---|
-| **[Hermes](docs/roles/hermes.md)** | 规划、路由、协调和结果汇总 | 独立配置 | 调度已配置的 Agent 和获准扩展 |
-| **[Hephaestus](docs/roles/hephaestus.md)** | 代码生成、调试、重构和审查 | 按角色配置 | 文件或终端改动通过 Workspace 或已授权 MCP 完成 |
-| **[Athena](docs/roles/athena.md)** | 调研整理、对比、事实核查和摘要 | 按角色配置 | 实时联网需要已授权的 MCP 或 Provider 工具 |
-| **[Apollo](docs/roles/apollo.md)** | 创意策划、写作、图片提示词和分镜 | 按角色配置 | 可把审定的提示词交给 Iris 出图 |
-| **[Iris](docs/roles/iris.md)** | 根据描述生成图片 | 在 Media 单独选择 Gemini 或 OpenAI 绘图模型 | 每次生成一张，受账户权限和预算限制 |
-| **[Chronos](docs/roles/chronos.md)** | 单次和周期本地任务 | 无 LLM | 仅在 Pantheon Web 服务运行时执行 |
+| **[Hermes](docs/roles/hermes.md)** | 调度与路由：规划、分派和结果汇总 | 独立配置 | 调度已配置的 Agent 和获准扩展 |
+| **[Athena](docs/roles/athena.md)** | 外部调研与策略分析 | 按角色配置 | 实时联网需要已授权的 MCP 或 Provider 工具 |
+| **[Apollo](docs/roles/apollo.md)** | 写作与表达 | 按角色配置 | 可把审定的视觉说明交给 Iris 出图 |
+| **[Iris](docs/roles/iris.md)** | 视觉与多媒体设计 | 在 Media 单独选择 Gemini 或 OpenAI 绘图模型 | 每次生成一张，受账户权限和预算限制 |
+| **[Hephaestus](docs/roles/hephaestus.md)** | 工程开发、编码与测试 | 按角色配置 | 文件或终端改动通过 Workspace 或已授权 MCP 完成 |
+| **[Chronos](docs/roles/chronos.md)** | 时间、日程与巡检 | 无 LLM | 仅在 Pantheon Web 服务运行时执行 |
+| **[Mnemosyne](docs/roles/mnemosyne.md)** | 内置 Obsidian 式本地知识库与长期记忆 | 已文档化的议会角色 | 当前源码把记忆保存在 `<data>/memory.sqlite`；Mnemosyne 尚未注册为可运行角色 |
+| **[Themis](docs/roles/themis.md)** | 独立审校、事实核查与安全把关 | 已文档化的议会角色 | 只审不产；Themis 尚未注册为可运行角色 |
+
+当前源码注册了 Hermes、Hephaestus、Athena、Apollo、Iris 和 Chronos。Mnemosyne 与 Themis 现已具备角色说明、海报和头像。在这两位神接入运行时之前，Memory 仍是 SQLite 存储服务，审校仍由现有专家和 Skills 完成。
 
 角色 Prompt 本身不会自动获得外部工具。第三方工具必须先连接，再分配给对应神，并通过 MCP 策略授权后，Pantheon 才会执行。
 
@@ -179,7 +185,7 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 
 ### Memory
 
-Memory 保存在 `<data>/memory.sqlite`，可以设为全局，或只作用于 Hermes、Hephaestus、Athena、Apollo、Chronos 中的某个角色。
+Memory 保存在 `<data>/memory.sqlite`，可以设为全局，或只作用于 Hermes、Hephaestus、Athena、Apollo、Chronos 中的某个角色。在八神议会中，[Mnemosyne](docs/roles/mnemosyne.md) 是这座本地知识库的命名主人。当前源码仍把 Memory 作为工作区服务提供，还不能直接点选 Mnemosyne 对话。
 
 - 说“记住……”或使用 `/remember` 可以明确保存记忆。
 - Pantheon 可以从普通对话中提出记忆建议，由用户一键确认。
@@ -357,6 +363,8 @@ Pantheon 面向本机使用。以下限制对应当前源码。
                               │
             聊天模型   ·   绘图模型   ·   本地调度
 
+议会身份还包括 Mnemosyne（本地知识库）与 Themis（独立审校）。当前运行时注册上表六位角色。
+
 Web 运行时：SSE Activity · Workspace · Preview · Files · Terminal
 本地状态：.env · pantheon.yaml · <data>/ · 浏览器会话
 ```
@@ -376,11 +384,11 @@ pantheon/
 │   ├── memory.py          # SQLite Memory
 │   └── scheduler.py       # 持久化 Chronos 任务
 ├── llm/                   # OpenAI-compatible、Gemini、Anthropic、Ollama 客户端
-├── roles/                 # Hermes、Hephaestus、Athena、Apollo、Iris、Chronos
+├── roles/                 # 运行时：Hermes、Hephaestus、Athena、Apollo、Iris、Chronos
 ├── skills/                # 6 个内置标准 Skills
 └── web/
     ├── app.py             # FastAPI、SSE、Setup、Auth 与本地 API
-    └── static/            # Web UI 与神祇头像
+    └── static/            # Web UI 与神祇头像，含 Mnemosyne 与 Themis
 ```
 
 ## 测试

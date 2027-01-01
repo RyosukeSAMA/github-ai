@@ -1,5 +1,5 @@
 'use strict';
-// Rasterize the existing brand mark inside the editable native icon frame.
+// Rasterize the committed 1024px application icon into the native PNG, ICNS and ICO files.
 // Run after installing desktop dependencies and Playwright Chromium.
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -10,23 +10,22 @@ const {chromium} = requireDesktop('playwright');
 const assets = path.join(repo, 'desktop/assets');
 
 async function main() {
-  const source = await fs.readFile(path.join(assets, 'icon.svg'), 'utf8');
-  const mark = await fs.readFile(path.join(repo, 'docs/images/pantheon-mark.png'));
-  const svg = source.replace('../../docs/images/pantheon-mark.png', 'data:image/png;base64,' + mark.toString('base64'));
+  const master = await fs.readFile(path.join(assets, 'icon.png'));
+  const dataUrl = 'data:image/png;base64,' + master.toString('base64');
   const browser = await chromium.launch(process.env.PANTHEON_ICON_BROWSER ? {executablePath:process.env.PANTHEON_ICON_BROWSER} : {});
   const images = new Map();
   try {
     const page = await browser.newPage();
     for (const size of [16, 24, 32, 48, 64, 128, 256, 512, 1024]) {
-      const base64 = await page.evaluate(async ({svg, size}) => {
+      const base64 = await page.evaluate(async ({dataUrl, size}) => {
         const img = new Image();
-        img.src = 'data:image/svg+xml;base64,' + btoa(svg);
+        img.src = dataUrl;
         await img.decode();
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = size;
         canvas.getContext('2d').drawImage(img, 0, 0, size, size);
         return canvas.toDataURL('image/png').split(',')[1];
-      }, {svg, size});
+      }, {dataUrl, size});
       images.set(size, Buffer.from(base64, 'base64'));
     }
   } finally {
@@ -34,6 +33,9 @@ async function main() {
   }
   await fs.writeFile(path.join(assets, 'icon.png'), images.get(1024));
   await fs.writeFile(path.join(repo, 'docs/desktop/icon-preview.png'), images.get(256));
+  await fs.writeFile(path.join(repo, 'docs/images/pantheon-mark.png'), images.get(256));
+  await fs.writeFile(path.join(repo, 'pantheon/web/static/pantheon-mark.png'), images.get(256));
+  await fs.writeFile(path.join(repo, 'pantheon/desktop/static/pantheon-mark.png'), images.get(256));
 
   const chunks = [['icp4',16],['icp5',32],['icp6',64],['ic07',128],['ic08',256],['ic09',512],['ic10',1024],['ic11',32],['ic12',64],['ic13',256],['ic14',512]].map(([type,size]) => {
     const png = images.get(size), header = Buffer.alloc(8);
@@ -55,6 +57,6 @@ async function main() {
     return entry;
   });
   await fs.writeFile(path.join(assets, 'icon.ico'), Buffer.concat([icoHeader, ...entries, ...icoSizes.map(size=>images.get(size))]));
-  console.log('Built rounded PNG, macOS ICNS and Windows ICO from desktop/assets/icon.svg.');
+  console.log('Built PNG, macOS ICNS and Windows ICO from desktop/assets/icon.png.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

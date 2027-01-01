@@ -137,7 +137,7 @@ For optional Developer ID builds, restrict the `mac-distribution` environment to
 
 ### Application icon
 
-`assets/icon.svg` places the existing Pantheon mark inside a rounded tile with transparent outer spacing and a soft shadow. It supplies the application PNG, macOS ICNS and Windows ICO; the Web/CLI branding stays unchanged. Regenerate the committed icon files after editing the frame or source mark:
+`assets/icon.png` is the Event Horizon Rift application icon. `assets/icon.svg` wraps that master image. The same artwork supplies the application PNG, macOS ICNS, Windows ICO, README mark and Web/Desktop UI marks. Regenerate the committed icon files after replacing the 1024px master:
 
 ```sh
 npx --prefix desktop playwright install chromium

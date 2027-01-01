@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/pantheon-mark.png" alt="Pantheon emblem" width="112">
+  <img src="docs/images/pantheon-mark.png" alt="Pantheon Event Horizon Rift emblem" width="112">
 </p>
 
 <h1 align="center">Pantheon</h1>
 
 <p align="center">
   <strong>A local AI team that can pick up your project again</strong><br>
-  Hermes coordinates five specialists who build, research, write, illustrate and schedule.
+  Hermes routes the work. Seven specialists research, write, design, build, schedule, remember and review.
 </p>
 
 <div align="center">
@@ -124,28 +124,30 @@ Example configuration. Connection tests verify the selected model; adding provid
 
 ## Agent Roles
 
-Hermes coordinates the work, Hephaestus builds, Athena researches, Apollo writes, Iris illustrates, and Chronos schedules.
+Hermes orchestrates and routes. Athena handles external research and strategy. Apollo writes and communicates. Iris designs visuals and media. Hephaestus engineers, codes and tests. Chronos owns scheduling, timelines and routines. Mnemosyne keeps the local knowledge vault. Themis reviews, fact-checks and audits; she does not produce the deliverable.
 
 <p align="center">
   <a href="docs/images/posters/pantheon.webp">
-    <img src="docs/images/posters/pantheon.webp" alt="Pantheon multi-agent system concept poster" width="420">
+    <img src="docs/images/posters/pantheon.webp" alt="Pantheon Council of Eight concept poster" width="420">
   </a>
 </p>
 
-<p align="center"><sub>Pantheon concept artwork. The Web UI screenshot above shows the current product interface.</sub></p>
+<p align="center"><sub>Pantheon Council of Eight concept artwork. The Web UI screenshot above shows the current product interface.</sub></p>
 
-### Concept Posters · Six gods
+### Concept Posters · Eight gods
 
 <p align="center">
-  <a href="docs/images/posters/hermes.webp"><img src="docs/images/posters/hermes.webp" alt="Hermes - orchestration and routing" width="30%"></a>
-  <a href="docs/images/posters/hephaestus-poster.webp"><img src="docs/images/posters/hephaestus-poster.webp" alt="Hephaestus - engineering and building" width="30%"></a>
-  <a href="docs/images/posters/athena.webp"><img src="docs/images/posters/athena.webp" alt="Athena - research and reasoning" width="30%"></a>
+  <a href="docs/images/posters/hermes.webp"><img src="docs/images/posters/hermes.webp" alt="Hermes - orchestrator and router" width="22%"></a>
+  <a href="docs/images/posters/athena.webp"><img src="docs/images/posters/athena.webp" alt="Athena - external research and strategy" width="22%"></a>
+  <a href="docs/images/posters/apollo.webp"><img src="docs/images/posters/apollo.webp" alt="Apollo - writing and communication" width="22%"></a>
+  <a href="docs/images/posters/iris.webp"><img src="docs/images/posters/iris.webp" alt="Iris - visuals and media design" width="22%"></a>
 </p>
 
 <p align="center">
-  <a href="docs/images/posters/apollo.webp"><img src="docs/images/posters/apollo.webp" alt="Apollo - creative direction" width="30%"></a>
-  <a href="docs/images/posters/iris.webp"><img src="docs/images/posters/iris.webp" alt="Iris - illustration and image generation" width="30%"></a>
-  <a href="docs/images/posters/chronos.webp"><img src="docs/images/posters/chronos.webp" alt="Chronos - scheduling and time" width="30%"></a>
+  <a href="docs/images/posters/hephaestus-poster.webp"><img src="docs/images/posters/hephaestus-poster.webp" alt="Hephaestus - engineering, coding and testing" width="22%"></a>
+  <a href="docs/images/posters/chronos.webp"><img src="docs/images/posters/chronos.webp" alt="Chronos - scheduling, timelines and routines" width="22%"></a>
+  <a href="docs/images/posters/mnemosyne.webp"><img src="docs/images/posters/mnemosyne.webp" alt="Mnemosyne - local knowledge vault and memory" width="22%"></a>
+  <a href="docs/images/posters/themis.webp"><img src="docs/images/posters/themis.webp" alt="Themis - independent review, fact-checking and security audit" width="22%"></a>
 </p>
 
 <p align="center"><sub>Select a poster to open the full image. Artwork expresses each role's product identity; actual model, web, and media capabilities depend on the provider, Skills, and MCP tools configured by the user.</sub></p>
@@ -154,12 +156,16 @@ Hermes, Hephaestus, Athena, and Apollo can each use a different provider and mod
 
 | God | Specialty | Model | Execution boundary |
 |---|---|---|---|
-| **[Hermes](docs/roles/hermes.md)** | Planning, routing, coordination, and final synthesis | Configured independently | Dispatches configured agents and approved extensions |
-| **[Hephaestus](docs/roles/hephaestus.md)** | Code generation, debugging, refactoring, and review | Configured per role | File or terminal changes go through Workspace or approved MCP tools |
-| **[Athena](docs/roles/athena.md)** | Research, comparison, fact checking, and summarization | Configured per role | Live web access requires an approved MCP or provider tool |
-| **[Apollo](docs/roles/apollo.md)** | Creative planning, writing, image prompts, and storyboards | Configured per role | Pass an approved image prompt to Iris for rendering |
-| **[Iris](docs/roles/iris.md)** | Generates an image from a visual brief | Separate Gemini or OpenAI image model in Media | One image per request, subject to provider access and budget |
-| **[Chronos](docs/roles/chronos.md)** | One-time and recurring local jobs | No LLM required | Runs only while the Pantheon Web service is active |
+| **[Hermes](docs/roles/hermes.md)** | Orchestrator and router: planning, dispatch, and final synthesis | Configured independently | Dispatches configured agents and approved extensions |
+| **[Athena](docs/roles/athena.md)** | External research and strategy analysis | Configured per role | Live web access requires an approved MCP or provider tool |
+| **[Apollo](docs/roles/apollo.md)** | Writing and communication | Configured per role | Pass an approved visual brief to Iris for rendering |
+| **[Iris](docs/roles/iris.md)** | Visuals and media design | Separate Gemini or OpenAI image model in Media | One image per request, subject to provider access and budget |
+| **[Hephaestus](docs/roles/hephaestus.md)** | Engineering, coding, and testing | Configured per role | File or terminal changes go through Workspace or approved MCP tools |
+| **[Chronos](docs/roles/chronos.md)** | Scheduling, timelines, and routines | No LLM required | Runs only while the Pantheon Web service is active |
+| **[Mnemosyne](docs/roles/mnemosyne.md)** | Local knowledge vault and SQLite memory | Documented council role | Current source stores memory in `<data>/memory.sqlite`; Mnemosyne is not yet a registered runtime agent |
+| **[Themis](docs/roles/themis.md)** | Independent review, fact-checking, and security audit | Documented council role | Reviews only and does not produce the deliverable; Themis is not yet a registered runtime agent |
+
+Current source registers Hermes, Hephaestus, Athena, Apollo, Iris and Chronos. Mnemosyne and Themis now have role guides, posters and avatars. Until those two roles are registered in the runtime, Memory remains the SQLite store and review still runs through the existing specialists and Skills.
 
 A role prompt does not grant external capabilities by itself. Third-party tools must be connected, assigned to a god, and allowed by an MCP policy before Pantheon can execute them.
 
@@ -180,7 +186,7 @@ For Web and CLI, `<data>` below means the `data` directory reported by `pantheon
 
 ### Memory
 
-Memory is stored in `<data>/memory.sqlite` and can be global or scoped to Hermes, Hephaestus, Athena, Apollo, or Chronos.
+Memory is stored in `<data>/memory.sqlite` and can be global or scoped to Hermes, Hephaestus, Athena, Apollo, or Chronos. In the eight-god council, [Mnemosyne](docs/roles/mnemosyne.md) is the named owner of this local knowledge vault. Current source still exposes Memory as a workspace service rather than a selectable Mnemosyne agent.
 
 - Say "remember..." or use `/remember` to save something explicitly.
 - Pantheon can suggest useful memories from ordinary conversation for one-click confirmation.
@@ -358,6 +364,9 @@ Pantheon is designed for local use. These limits describe the current source.
                               |
       Chat models   |   Image model   |   Local scheduler
 
+Council identity also names Mnemosyne (local knowledge vault) and Themis
+(independent review). Current runtime registers the six roles above.
+
 Web runtime: SSE Activity | Workspace | Preview | Files | Terminal
 Local state: .env | pantheon.yaml | <data>/ | browser session
 ```
@@ -377,11 +386,11 @@ pantheon/
 |   |-- memory.py          # SQLite Memory
 |   `-- scheduler.py       # Persistent Chronos jobs
 |-- llm/                   # OpenAI-compatible, Gemini, Anthropic, and Ollama clients
-|-- roles/                 # Hermes, Hephaestus, Athena, Apollo, Iris, and Chronos
+|-- roles/                 # Runtime: Hermes, Hephaestus, Athena, Apollo, Iris, Chronos
 |-- skills/                # 6 bundled standard Skills
 `-- web/
     |-- app.py             # FastAPI, SSE, Setup, Auth, and local APIs
-    `-- static/            # Web UI and god avatars
+    `-- static/            # Web UI and god avatars, including Mnemosyne and Themis
 ```
 
 ## Testing

@@ -19,6 +19,7 @@ All notable changes to Pantheon are documented in this file.
 
 ## Web and CLI · Unreleased on main
 
+- Refresh the GitHub homepage artwork: Event Horizon Rift app icon, Council of Eight hero poster, seven-orb Hermes poster, and new Mnemosyne and Themis posters and avatars. English and Chinese READMEs now describe the eight-god council. Current runtime still registers Hermes, Hephaestus, Athena, Apollo, Iris and Chronos.
 - Add the [CLI model wizard](docs/cli.md). Use `pantheon setup` to choose chat models, `pantheon setup iris` for the workspace image model and `pantheon roles` to inspect assignments and local check results.
 - Separate the English and Chinese guides for [Desktop](docs/desktop.md), [Web](docs/web.md) and [CLI](docs/cli.md). The one-line installer still targets [stable v0.4.0](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.4.0).
 
