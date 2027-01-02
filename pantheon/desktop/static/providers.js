@@ -91,7 +91,7 @@ function attachModelPicker(input, getProvider) {
   const activate = index => {
     active = index;
     options.forEach((option, i) => { option.classList.toggle('active', i === active); });
-    if (options[active]) { input.setAttribute('aria-activedescendant', options[active].id); options[active].scrollIntoView({block: 'nearest'}); }
+    if (options[active]) { input.setAttribute('aria-activedescendant', options[active].id); options[active].scrollIntoView({block: 'nearest', container: 'nearest'}); }
     else input.removeAttribute('aria-activedescendant');
   };
   const choose = id => {
@@ -144,12 +144,23 @@ function attachModelPicker(input, getProvider) {
   });
   input.addEventListener('blur', () => setTimeout(() => {if (document.activeElement !== input) close();}, 0));
   input.closest('dialog')?.addEventListener('close', close, {once: true});
-  modelPickers.set(input, {sync, close}); sync();
+  const reposition = () => {
+    const viewport = wrapper.closest('.dialog-scroll')?.getBoundingClientRect();
+    const anchor = wrapper.getBoundingClientRect();
+    if (viewport && (anchor.bottom <= viewport.top || anchor.top >= viewport.bottom)) close();
+    else position();
+  };
+  modelPickers.set(input, {sync, close, reposition}); sync();
 }
 
 function refreshModelPicker(input) { modelPickers.get(input)?.sync(); }
 
-// Top-layer menus close when their anchor moves; resize never changes the choice.
-function closeModelMenus() {document.querySelectorAll('.model-menu:popover-open').forEach(menu => menu.hidePopover());}
-window.addEventListener('resize', closeModelMenus);
-document.addEventListener('scroll', event => {if (event.target.classList?.contains('dialog-scroll')) closeModelMenus();}, true);
+// Focus can queue a scroll event just before the popover opens. Keep the menu
+// anchored while the input is visible, even when a late scroll or resize arrives.
+function positionModelMenus() {
+  for (const menu of document.querySelectorAll('.model-menu:popover-open')) {
+    modelPickers.get(menu.parentElement.querySelector('input'))?.reposition();
+  }
+}
+window.addEventListener('resize', positionModelMenus);
+document.addEventListener('scroll', event => {if (event.target.classList?.contains('dialog-scroll')) positionModelMenus();}, true);

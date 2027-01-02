@@ -56,6 +56,9 @@ async function main() {
         const menu = page.locator('.model-menu:popover-open');
         await expect(menu.locator('[data-model="gpt-6.3-astra"]')).toBeVisible();
         await expect(menu.locator('[data-model^="gpt-5.4-"]')).toHaveCount(0);
+        // A pending dialog scroll from keyboard focus can arrive after opening.
+        await picker.evaluate(input => input.closest('.dialog-scroll').dispatchEvent(new Event('scroll')));
+        await expect(menu.locator('[data-model="gpt-6.2-astra"]')).toBeVisible();
         await menu.locator('[data-model="gpt-6.2-astra"]').click();
         await expect(picker).toHaveValue('gpt-6.2-astra');
       }
