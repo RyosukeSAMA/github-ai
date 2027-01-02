@@ -4,6 +4,8 @@
 
 Hermes is the orchestrator and router. **Every** user request passes through him. He doesn't have a single domain — his job is to **understand** what you want and **decide** which other god(s) should handle it. The eight-god council includes Mnemosyne and Themis as documented roles; current runtime routing still uses the registered specialists.
 
+Hermes routes local history to [Mnemosyne](mnemosyne.md) and independent release checks to [Themis](themis.md). For high-risk engineering work, Hephaestus implements first. Themis checks the result and Hermes preserves the verdict.
+
 ## Personality
 
 Hermes is calm, decisive, and strategic. He thinks in plans, not in solutions. When a task lands, his first move is always: *"Who is best suited for this? Do I need one god, or several?"*

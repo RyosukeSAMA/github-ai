@@ -39,8 +39,9 @@ attachments, slash commands and prompt enhancement retain their behavior.
 
 ## Screenshots
 
-Actual browser screenshots use an isolated project and simulated chat output;
-they do not expose user conversations or establish paid-provider access.
+The eight-role welcome screens were captured from a running Web server in a fresh workspace.
+The layout suite uses simulated replies for conversation tests. No private chats or paid requests
+were used for the screenshots.
 
 - [Dark new conversation](images/pantheon-web-temple-v2-dark.png)
 - [Light new conversation](images/pantheon-web-temple-v2-light.png)
@@ -50,7 +51,8 @@ they do not expose user conversations or establish paid-provider access.
 
 ## Verification
 
-The Iris update passed 48 browser checks in an isolated Chrome profile.
+The eight-role layout includes a two-column council on small screens. Sending a message
+keeps the workspace drawer closed on narrow screens so the reply and composer stay accessible.
 The layout tests cover 1440 × 1000, 1024 × 768 and 390 × 844 viewports,
 both themes, update banners, chat scrolling and composer placement. The
 media tests cover separate saves, role-specific feedback and cancellation.

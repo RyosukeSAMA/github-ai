@@ -3,50 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-import copy
 import hashlib
 import json
 from urllib.parse import urlsplit
 
 from fastapi import HTTPException
 
-EFFORTS = {
-    "off": "Respond directly without an extended reasoning phase.",
-    "low": "Use a lightweight approach. Avoid unnecessary investigation.",
-    "medium": "Check the main assumptions and verify the result.",
-    "high": "Reason carefully, evaluate alternatives and verify edge cases before answering.",
-}
-
-
-def _with_effort(client, effort):
-    # Never mutate a shared provider or bypass its streaming, usage or budget wrappers.
-    scoped = copy.copy(client)
-
-    def complete(messages, model="", system="", **options):
-        target = model or client.default_model
-        provider = getattr(client, "provider_name", "")
-        if provider == "deepseek" and (target == "deepseek-flash" or target.startswith("deepseek-v4")):
-            options["extra_body"] = {**(options.get("extra_body") or {}),
-                                     "thinking": {"type": "disabled" if effort == "off" else "enabled"}}
-            if effort != "off":
-                options.setdefault("reasoning_effort", effort)
-        elif effort != "off" and getattr(client, "_uses_responses_api", lambda _: False)(target):
-            options.setdefault("reasoning", {"effort": effort})
-        elif provider == "gemini" and effort != "off":
-            options.setdefault("reasoning_effort", effort)
-        else:
-            system = f"{system}\n{EFFORTS[effort]} Preserve the required output format.".strip()
-        return client.complete(messages=messages, model=model, system=system, **options)
-
-    scoped.complete = complete
-    return scoped
-
-
-def configure_effort(snapshot, effort):
-    """The router and roles belong to this request. Their clients may be shared."""
-    for owner in [snapshot.router, *snapshot.roles.values()]:
-        if getattr(owner, "llm_client", None) is not None:
-            owner.llm_client = _with_effort(owner.llm_client, effort)
+from pantheon.core.effort import EFFORTS as EFFORTS
+from pantheon.core.effort import _with_effort
+from pantheon.core.effort import configure_effort as configure_effort
 
 
 def install_composer(router, desktop):

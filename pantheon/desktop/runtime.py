@@ -30,7 +30,7 @@ from pantheon.core.project import ProjectConflictError
 from pantheon.core.runtime import file_mutex
 
 ACTIVE = {'queued', 'running', 'stopping'}
-ROLES = {'hermes', 'hephaestus', 'athena', 'apollo'}
+ROLES = {'hermes', 'hephaestus', 'athena', 'apollo', 'themis'}
 PRIVATE_NAMES = {'.env', '.pantheon', '.git', '.aws', '.ssh', '.codex', '.agents'}
 
 
@@ -173,7 +173,7 @@ class DesktopRuntime:
         for key in ('pinned', 'archived'):
             if key in body and type(body[key]) is not bool:
                 raise HTTPException(400, f'Invalid {key}')
-        if 'mode' in body and body['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos', 'iris'})}:
+        if 'mode' in body and body['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos', 'iris', 'mnemosyne'})}:
             raise HTTPException(400, 'Unsupported task mode')
         if 'editor_draft' in body:
             editor = body['editor_draft']
@@ -214,7 +214,7 @@ class DesktopRuntime:
         for key in ('pinned', 'archived'):
             if key in changes and type(changes[key]) is not bool:
                 raise HTTPException(400, 'Invalid task flag')
-        if 'mode' in changes and changes['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos', 'iris'})}:
+        if 'mode' in changes and changes['mode'] not in {'auto', 'multi', *(f'role:{name}' for name in ROLES | {'chronos', 'iris', 'mnemosyne'})}:
             raise HTTPException(400, 'Unsupported task mode')
         revision = body.get('expected_revision')
         if revision is not None and (not isinstance(revision, str) or not re.fullmatch(r'[a-f0-9]{64}', revision)):
@@ -379,7 +379,8 @@ class DesktopRuntime:
                 self.event(run_id, 'desktop_final', final)
                 try:
                     self.mutate(session_id, lambda session: session['messages'].append(
-                        {'role': 'assistant', 'text': str(final.get('content', ''))[:200000], 'runId': run_id,
+                        {'role': 'assistant', 'speaker': final.get('speaker', 'hermes'),
+                         'text': str(final.get('content', ''))[:200000], 'runId': run_id,
                          'taskId': self.run(run_id)['task_id'], 'status': status}))
                     if status == 'completed' and final.get('content'):
                         self.capture_artifacts(run_id, session_id, str(final['content']))
@@ -406,6 +407,11 @@ class DesktopRuntime:
         return str(data.get('result', ''))
 
     def capture_artifacts(self, run_id, session_id, content):
+        run_data = self.run(run_id)['data']
+        restricted = {'mnemosyne', 'themis'}
+        if (run_data.get('mode', '').removeprefix('role:') in restricted
+                or run_data.get('result', {}).get('speaker') in restricted):
+            return
         pieces = [('Task result', 'document', 'result.md', content)]
         for i, match in enumerate(re.finditer(r'```([\w.+-]*)[^\n]*\n(.*?)```', content, re.S), 1):
             language, text = match.groups()

@@ -9,13 +9,13 @@ import pytest
 from pantheon.roles import register_default_roles
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCUMENTED_COUNCIL_ROLES = ('mnemosyne', 'themis')
 
 
 @pytest.mark.parametrize('filename', ['README.md', 'README.zh-CN.md'])
 def test_role_gallery_matches_builtin_roles(filename):
     runtime_roles = ['hermes', *register_default_roles()]
-    documented_roles = [*runtime_roles, *DOCUMENTED_COUNCIL_ROLES]
+    documented_roles = runtime_roles
+    assert len(documented_roles) == 8
     readme = (ROOT / filename).read_text(encoding='utf-8')
     guide = (ROOT / 'docs/roles/README.md').read_text(encoding='utf-8')
     for name in documented_roles:
@@ -39,3 +39,15 @@ def test_cli_roster_shows_all_specialists():
     visible = ''.join(roster.getroot().itertext())
     for name in register_default_roles():
         assert name.title() in visible
+
+
+def test_new_roles_are_documented_and_selectable():
+    for name in ('mnemosyne', 'themis'):
+        for filename in ('README.md', 'README.zh-CN.md', 'docs/roles/README.md',
+                         f'docs/roles/{name}.md', 'docs/cli.md', 'docs/cli.zh-CN.md',
+                         'docs/web.md', 'docs/web.zh-CN.md', 'docs/desktop.md', 'docs/desktop.zh-CN.md'):
+            text = (ROOT / filename).read_text()
+            assert f'/{name}' in text
+            assert not re.search(r'not yet a registered|does \*\*not\*\* register|尚未注册|当前运行时注册上表六位', text)
+        for avatar in (f'web/static/avatars/{name}.png', f'desktop/static/role-{name}.png'):
+            assert (ROOT / 'pantheon' / avatar).read_bytes().startswith(b'\x89PNG')

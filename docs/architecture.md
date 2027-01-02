@@ -42,7 +42,7 @@ The clients share one core for coordination and specialist work.
 
 Desktop, Web, CLI and the Python SDK share the same workspace services. Dispatched tasks go through Hermes. Media settings and individual capability checks can also use the media service directly, without creating a conversation.
 
-The eight-god council also names Mnemosyne for the local knowledge vault and Themis for independent review. Current runtime registers Hermes, Hephaestus, Athena, Apollo, Iris and Chronos. Memory remains a workspace SQLite service until Mnemosyne is implemented as a role.
+Hermes routes local recall to Mnemosyne before model planning. Themis has a fixed set of read-only checks. For high-risk engineering requests, Hephaestus works first and Themis reviews the result. Hermes preserves the original verdict. Neither role executes MCP calls.
 
 ## Request lifecycle
 

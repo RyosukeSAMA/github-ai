@@ -34,7 +34,7 @@ For a direct task, `pantheon ask --role iris "A watercolour temple after rain"` 
 
 ## What stays separate
 
-- Changing the four chat models leaves Iris unchanged. Each workspace remembers its last saved image model for each image provider.
+- Changing the five chat models leaves Iris unchanged. Each workspace remembers its last saved image model for each image provider.
 - A Google AI Studio key can serve Gemini chat, image generation and file analysis. Each capability has its own access check. A successful chat test alone gives no evidence of image access.
 - A direct Iris request uses the current brief. Include important details from earlier drafts. Hermes limits generation to one image attempt per task and records the attempt for recovery.
 - A missing key, a disabled connection, insufficient access or a budget limit can block generation. Check the saved connection and model before retrying.

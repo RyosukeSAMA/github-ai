@@ -113,7 +113,7 @@ function attachModelPicker(input, getProvider) {
       option.setAttribute('aria-selected', String(model.id === input.value)); option.dataset.model = model.id;
       const copy = document.createElement('span'), name = document.createElement('strong'), detail = document.createElement('small');
       name.textContent = model.label || model.id;
-      detail.textContent = custom ? 'Custom model ID · availability not tested' : model.label && model.label !== model.id ? model.id : model.available === false ? 'Not in latest provider list · verify access' : model.available === true ? 'Listed by provider · API access not tested' : 'Catalog model · API access not tested';
+      detail.textContent = custom ? 'Custom model ID · availability not tested' : model.available === false ? model.id + ' · Not listed, verify access' : model.label && model.label !== model.id ? model.id : model.available === true ? 'Listed by provider · API access not tested' : 'Catalog model · API access not tested';
       copy.append(name, detail); option.append(providerMark(provider), copy);
       option.addEventListener('mousedown', event => event.preventDefault());
       option.addEventListener('click', event => {event.preventDefault(); choose(model.id);});

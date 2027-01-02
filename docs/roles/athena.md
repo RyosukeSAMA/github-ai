@@ -48,7 +48,7 @@ Full source: [`pantheon/roles/athena.py`](../../pantheon/roles/athena.py).
 pantheon:
   roles:
     athena:
-      model: gpt-5.5
+      model: gpt-6.2-sol
       provider: openai
       temperature: 0.3            # a bit of variation is fine
       # tools: [web_search, web_extract]   # requires a configured tool integration

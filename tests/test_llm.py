@@ -159,7 +159,7 @@ def test_openai_complete():
 
 
 @pytest.mark.parametrize(
-    "model", ["gpt-5.5", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]
+    "model", ["gpt-5.5", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]
 )
 def test_openai_latest_models_use_responses_api(model):
     fake_response = MagicMock()
@@ -279,7 +279,7 @@ def test_anthropic_compatible_gateway_uses_bearer_auth_token():
 
 def test_openai_uses_default_model_when_empty():
     c = OpenAIClient(api_key="sk-test")
-    assert c.default_model == "gpt-5.5"
+    assert c.default_model == "gpt-6.3-astra"
 
 
 def test_anthropic_uses_default_model_when_empty():

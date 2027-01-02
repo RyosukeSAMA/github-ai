@@ -1,11 +1,11 @@
 'use strict';
 const journey={artifacts:[],artifactSession:'',artifactRun:'',request:0,brief:null};
 const journeyNotes=[
-  ['Complete a draft with Tab','Match recent phrases locally or enable Hermes predictions for this conversation.','Tab settings','suggestions'],
-  ['Find a command','Type / or use the slash button to switch roles and open tools without sending your draft.','Show commands','menu'],
-  ['Connect tools','Add prompt plugins and inspect trusted MCP servers before allowing tool requests.','Open plugins','plugins'],
-  ['Dictate and listen','Review recordings before transcription. Use /read to hear the last reply with a local voice.','Audio settings','media'],
-  ['Choose thinking effort','Use /think to adjust how chat models approach this task. Higher effort may cost more.','Thinking settings','thinking'],
+  ['Recall with Mnemosyne','Use /mnemosyne to search local memories, Markdown notes and project decisions without a model call.','Show commands','menu'],
+  ['Review with Themis','Use /themis with git diff or read README.md on a separate line. Evidence goes to your review model.','Review model settings','models'],
+  ['Recover a memory','Find duplicates with /duplicates. Use /archived and /restore to recover a hidden record.','Open commands','menu'],
+  ['Update and restart','On compatible installations, verify the download, back up your workspace and restart into the new app.','Service & updates','updates'],
+  ['Adjust thinking effort','Change recall depth for Mnemosyne or adjust the review budget for Themis.','Thinking settings','thinking'],
   ['Explore the workbench','Find task templates, project history, budgets and backup tools.','Explore features','features']
 ];
 function journeyButton(label,callback,className=''){const button=element('button',className,label);button.type='button';action(button,callback);return button;}
@@ -66,7 +66,7 @@ function renderJourneyReadiness(){
   const container=$('#task-readiness');container.hidden=!state.selected||state.view!=='work'||!!activeRun();if(container.hidden)return;
   const value=JourneyData.readiness(state.setup,currentSession(),$('#mode').value,state.offline),signature=JSON.stringify([state.selected,state.info?.workspace?.workspace_name,$('#mode').value,value,state.serviceLost,state.projectOpening,state.maintenance]);if(container.dataset.signature===signature)return;container.dataset.signature=signature;container.replaceChildren();
   const project=journeyButton('',()=>showInspector(true),'readiness-project');project.append(desktopIcon('folder'),element('span','',state.info?.workspace?.workspace_name||'Choose project'));project.title=state.info?.workspace?.workspace||'';
-  const models=journeyButton(value.scheduled?'Local scheduling':new Set(value.choices.map(x=>x.label)).size===1?value.choices[0]?.label||'Choose models':'Mixed providers',value.scheduled?()=>setView('automation'):value.choices[0]?.role==='iris'?openIrisSettings:openModels);models.prepend(desktopIcon('models'));models.title=value.choices.map(x=>councilRoles[x.role].name+': '+(x.model||'Not assigned')).join('\n');models.disabled=!!state.offline||state.serviceLost||state.projectOpening||state.maintenance;
+  const models=journeyButton(value.localMemory?'Local memory':value.scheduled?'Local scheduling':new Set(value.choices.map(x=>x.label)).size===1?value.choices[0]?.label||'Choose models':'Mixed providers',value.localMemory?()=>setView('capabilities'):value.scheduled?()=>setView('automation'):value.choices[0]?.role==='iris'?openIrisSettings:openModels);models.prepend(desktopIcon('models'));models.title=value.choices.map(x=>councilRoles[x.role].name+': '+(x.model||'Not assigned')).join('\n');models.disabled=!!state.offline||state.serviceLost||state.projectOpening||state.maintenance;
   const status=element('span','readiness-state',state.offline?'Offline · draft only':state.projectOpening?'Opening project…':state.serviceLost?'Reconnect service':state.maintenance?'Workspace maintenance':!state.setup?'Reading setup…':value.ready?'Ready to start':value.missing.length===1?'One role needs setup':value.missing.length+' roles need setup');status.dataset.ready=String(value.ready&&!!state.setup&&!state.serviceLost&&!state.projectOpening&&!state.maintenance);
   container.append(project,models,status);if(!value.ready&&!state.offline&&!state.serviceLost&&!state.projectOpening&&!state.maintenance&&state.setup){const fix=journeyButton('Review setup',value.choices[0]?.role==='iris'?openIrisSettings:openConnections);container.append(fix);}container.append(element('small','',state.serviceLost?'Saved configuration · reconnect the service before sending.':value.ready?'Saved configuration · API testing is optional.':state.offline?'Text stays on this computer until reviewed sync.':'Check connections and task assignments before sending.'));
 }

@@ -6,7 +6,7 @@
 
 ### Pantheon 是什么？
 
-Pantheon 是一个本机工作区，由 Hermes 把任务交给不同专家。八神议会的分工是：Athena 调研，Apollo 写作，Iris 做视觉，Hephaestus 构建，Chronos 调度，Mnemosyne 保管本地记忆，Themis 独立审校。当前源码注册了前六位可运行角色。你可以点名专家、让 Hermes 自动安排，或要求多角色协作。[角色说明](roles/README.md)
+Pantheon 是一个本机工作区，由 Hermes 把任务交给不同专家。八神议会的分工是：Athena 调研，Apollo 写作，Iris 做视觉，Hephaestus 构建，Chronos 调度，Mnemosyne 保管本地记忆，Themis 独立审校。你可以点名专家、让 Hermes 自动安排，或要求多角色协作。[角色说明](roles/README.md)
 
 ### 我安装的是哪一版？
 
@@ -24,7 +24,7 @@ Pantheon 是一个本机工作区，由 Hermes 把任务交给不同专家。八
 
 ### 需要多家 API 密钥吗？
 
-四个聊天角色可共用一家供应商，包括[本机 Ollama](setup.zh-CN.md#ollama)。Chronos 在本地调度。Desktop beta.28 和 main 还提供 [Iris](roles/iris.md)，需单独选择绘图模型。有对应权限的 Gemini 密钥可用于聊天、绘图和文件分析。每项能力需分别验证。
+五个聊天角色可共用一家供应商，包括[本机 Ollama](setup.zh-CN.md#ollama)。Chronos 在本地调度。Desktop beta.28 和 main 还提供 [Iris](roles/iris.md)，需单独选择绘图模型。有对应权限的 Gemini 密钥可用于聊天、绘图和文件分析。每项能力需分别验证。
 
 ### 模型没出现在列表里，或改完没有生效？
 

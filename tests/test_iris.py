@@ -150,7 +150,7 @@ def test_iris_web_and_cli_share_workspace_without_changing_chat_roles(tmp_path, 
     client = TestClient(create_app())
     status = client.get('/api/setup/status').json()
     assert 'gemini' in {item['id'] for item in status['providers']}
-    assert status['role_count'] == 4
+    assert status['role_count'] == 5
     saved = client.post('/api/connections/save', json={'provider': 'gemini', 'api_key': 'dummy-gemini-key', 'model': 'gemini-4-neon'})
     assert saved.status_code == 200
     assert client.post('/api/media/settings', json={'image_provider': 'gemini'}).status_code == 200

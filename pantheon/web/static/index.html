@@ -304,6 +304,10 @@
           rows="1"
           autocomplete="off"
         ></textarea>
+        <select id="specialist-effort" aria-label="Thinking effort" hidden>
+          <option value="auto">Auto</option><option value="off">Off</option>
+          <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+        </select>
         <button type="button" id="enhance-prompt-btn" disabled class="composer-icon-btn prompt-enhance-btn" title="Enhance with the configured Hermes model" aria-label="Enhance prompt with the configured Hermes model" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
@@ -592,7 +596,7 @@
       <!-- Models tab -->
       <div class="settings-pane" data-pane="models" id="settings-models">
         <p class="settings-hint">
-          Choose one provider for all four chat roles or mix providers by role. Set up Iris separately in Media.
+          Choose one provider for all five chat roles or mix providers by role. Set up Iris separately in Media.
           Costs depend on model prices, tokens and the number of calls; additional providers are optional.
         </p>
         <label class="setting-row setting-row-stack">Apply model choices to
@@ -731,6 +735,8 @@
               <option value="athena">Athena</option>
               <option value="apollo">Apollo</option>
               <option value="chronos">Chronos</option>
+              <option value="mnemosyne">Mnemosyne</option>
+              <option value="themis">Themis</option>
             </select>
           </div>
 

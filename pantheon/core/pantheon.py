@@ -19,6 +19,7 @@ from pantheon.core.hermes import Hermes
 from pantheon.core.paths import DataPaths
 from pantheon.core.router import Router
 from pantheon.core.services import WorkspaceServices
+from pantheon.core.specialists import route_mode
 from pantheon.core.usage import UsageStore
 from pantheon.llm import get_llm_client
 from pantheon.roles import register_default_roles
@@ -94,6 +95,7 @@ class Pantheon:
         attachments: list[str | Path] | None = None,
         history: list[dict[str, str]] | None = None,
         acceptance: str = '',
+        effort: str = "auto",
     ) -> dict[str, Any]:
         """Ask the Pantheon to do something.
 
@@ -116,9 +118,16 @@ class Pantheon:
                       for item in (attachments or [])]
         if identities:
             self.services.media.validate_attachments(identities)
+        mode = route_mode(content, mode)
+        hermes = self._execution_hermes(on_event)
+        if effort != "auto":
+            from pantheon.core.effort import EFFORTS, configure_effort
+            if effort not in EFFORTS:
+                raise ValueError("Expected auto, off, low, medium or high")
+            configure_effort(hermes, effort)
         task = Task(content=content, mode=mode, skill=skill, attachments=identities, history=history or [], acceptance=acceptance)
-        memory_events = self.services.process_input(content) if self.handle_memory else {'saved': [], 'suggestions': []}
-        result = self._execution_hermes(on_event).dispatch(task, on_event=on_event)
+        memory_events = self.services.process_input(content, mode) if self.handle_memory else {'saved': [], 'suggestions': []}
+        result = hermes.dispatch(task, on_event=on_event)
         if self.handle_memory:
             self.services.capture_result(content, result, mode)
         result['memory_events'] = memory_events
@@ -255,6 +264,11 @@ class Pantheon:
                 temperature=cfg.get("temperature", role_cls.default_temperature),
                 config=cfg,
             )
+            if role_name == "themis" and cfg.get("effort", "auto") != "auto" and llm_client:
+                from pantheon.core.effort import EFFORTS, _with_effort
+                if cfg["effort"] not in EFFORTS:
+                    raise ValueError("Unsupported Themis effort")
+                role.llm_client = _with_effort(llm_client, cfg["effort"])
             out[role_name] = role
 
         return out

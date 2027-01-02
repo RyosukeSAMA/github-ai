@@ -12,6 +12,8 @@
     athena:     { icon: 'A',  label: 'Athena',     color: 'var(--god-athena)',     avatar: '/static/avatars/athena.png' },
     apollo:     { icon: 'Ap', label: 'Apollo',     color: 'var(--god-apollo)',     avatar: '/static/avatars/apollo.png' },
     iris:       { icon: 'Ir', label: 'Iris',       color: 'var(--god-iris)',       avatar: '/static/avatars/iris.png' },
+    mnemosyne:  { icon: 'M', label: 'Mnemosyne', color: 'var(--god-mnemosyne)', avatar: '/static/avatars/mnemosyne.png' },
+    themis:     { icon: 'T', label: 'Themis', color: 'var(--god-themis)', avatar: '/static/avatars/themis.png' },
     chronos:    { icon: 'C',  label: 'Chronos',    color: 'var(--god-chronos)',    avatar: '/static/avatars/chronos.png' },
     local:      { icon: 'L',  label: 'Local preview', color: 'var(--accent-3)', avatar: '' },
   };
@@ -341,6 +343,8 @@
     if (roleName === 'athena') return 'Research';
     if (roleName === 'apollo') return 'Creative';
     if (roleName === 'iris') return 'Illustrate';
+    if (roleName === 'mnemosyne') return 'Local memory';
+    if (roleName === 'themis') return 'Independent review';
     if (roleName === 'chronos') return 'Schedule';
     return 'Agent';
   }
@@ -568,9 +572,12 @@
   }
 
   function renderModeBrief() {
+    const effort = document.getElementById('specialist-effort');
+    effort.hidden = !['role:themis','role:mnemosyne'].includes(currentMode);
+    effort.title = currentMode === 'role:mnemosyne' ? 'Local recall depth' : 'Thinking effort';
     if (!modeBriefEl) return;
     if (currentMode === 'multi') {
-      const chain = roles.filter((r) => r.name !== 'chronos').map((r) => {
+      const chain = roles.filter((r) => !['chronos','mnemosyne'].includes(r.name)).map((r) => {
         const meta = metaFor(r.name);
         return `<span class="mode-brief-chip" style="--god-color: ${meta.color}">${escapeHtml(meta.icon)} ${escapeHtml(meta.label)}</span>`;
       }).join('');
@@ -587,6 +594,14 @@
       const meta = metaFor(roleName);
       if (roleName === 'iris') {
         modeBriefEl.innerHTML = '<div class="mode-brief-title">Iris · Art studio</div><p>Describe a scene to generate one image. Your image provider may charge for it.</p><button class="mode-config-btn" type="button" data-iris-settings>Image settings</button>';
+        return;
+      }
+      if (roleName === 'mnemosyne') {
+        modeBriefEl.innerHTML = '<div class="mode-brief-title">Mnemosyne · Local memory</div><p>Search Markdown, /decisions and /pending locally. Thinking adjusts recall depth.</p>';
+        return;
+      }
+      if (roleName === 'themis') {
+        modeBriefEl.innerHTML = '<div class="mode-brief-title">Themis · Independent review</div><p>Use git diff or read README.md on separate lines. Evidence goes to your review model.</p><button class="mode-config-btn" type="button" data-open-models>Models for this chat</button>';
         return;
       }
       if (roleName === 'chronos') {
@@ -646,7 +661,7 @@
     if (inputEl) {
       inputEl.placeholder = mode === 'role:chronos'
         ? 'Ask Chronos to schedule a task…'
-        : mode === 'role:iris' ? 'Describe your image, style, and composition…' : 'Ask the Pantheon…';
+        : mode === 'role:mnemosyne' ? 'Search local memories…' : mode === 'role:themis' ? 'What should Themis review?…' : mode === 'role:iris' ? 'Describe your image, style, and composition…' : 'Ask the Pantheon…';
     }
     renderModeBrief();
     saveActiveSession();
@@ -1005,7 +1020,7 @@
 
   function defaultRoleChoices() {
     return Object.fromEntries((latestSetupStatus?.role_statuses || [])
-      .filter(item => item.role !== 'chronos' && item.model && setupProviders.has(item.provider))
+      .filter(item => !['chronos','mnemosyne'].includes(item.role) && item.model && setupProviders.has(item.provider))
       .map(item => [item.role, {provider: item.provider, model: item.model}]));
   }
 
@@ -1211,8 +1226,8 @@
         renderIrisSummary();
         continue;
       }
-      const isChronos = r.name === 'chronos';
-      const knownProviders = isChronos ? ['none'] : [...setupProviders.keys()];
+      const isLocalRole = ['chronos','mnemosyne'].includes(r.name);
+      const knownProviders = isLocalRole ? ['none'] : [...setupProviders.keys()];
       const knownModels = providerModelIds(choice.provider);
       if (choice.model && !knownModels.includes(choice.model)) knownModels.unshift(choice.model);
       const card = document.createElement('div');
@@ -1220,15 +1235,15 @@
       card.dataset.role = r.name;
       card.dataset.draftKey = JSON.stringify([context, r.name, choice.provider]);
       card.innerHTML = `<div class="settings-role-head">${avatarHtml(meta, 'sr-avatar')}<span class="sr-name">${escapeHtml(meta.label)}</span></div>
-        ${isChronos ? '<p class="setup-muted">Local scheduling · no model or API key required.</p>' : ''}
-        <label class="settings-role-row"><span class="sr-key">Provider</span><select class="sr-provider" ${isChronos ? 'disabled' : ''}>
+        ${isLocalRole ? '<p class="setup-muted">Local service · no model or API key required.</p>' : ''}
+        <label class="settings-role-row"><span class="sr-key">Provider</span><select class="sr-provider" ${isLocalRole ? 'disabled' : ''}>
           ${knownProviders.map(p => `<option value="${escapeHtml(p)}" ${p === choice.provider ? 'selected' : ''}>${escapeHtml(setupProviders.get(p)?.label || p)}</option>`).join('')}</select></label>
-        <label class="settings-role-row"><span class="sr-key">Model</span><select class="sr-model" ${isChronos ? 'disabled' : ''}>
+        <label class="settings-role-row"><span class="sr-key">Model</span><select class="sr-model" ${isLocalRole ? 'disabled' : ''}>
           ${knownModels.map(id => `<option value="${escapeHtml(id)}" ${id === choice.model ? 'selected' : ''}>${escapeHtml(modelLabel(choice.provider,id))}</option>`).join('')}</select></label>
-        ${isChronos ? '' : '<details class="sr-custom"><summary>Use a custom model ID</summary><label class="setup-muted">Custom model ID<input class="setting-input sr-custom-model" maxlength="200" placeholder="Exact model ID from your provider"></label><button type="button" class="ghost-btn sr-use-custom">Use ID for this role</button></details>'}
-        ${isChronos ? '' : '<span class="sr-connection-status setup-role-status">Checking connection…</span><div class="setup-actions"><button class="ghost-btn sr-test" type="button">Test this role</button><button class="ghost-btn sr-edit-key" type="button">Configure connection</button></div><small class="sr-feedback settings-feedback" role="status"></small>'}`;
+        ${isLocalRole ? '' : '<details class="sr-custom"><summary>Use a custom model ID</summary><label class="setup-muted">Custom model ID<input class="setting-input sr-custom-model" maxlength="200" placeholder="Exact model ID from your provider"></label><button type="button" class="ghost-btn sr-use-custom">Use ID for this role</button></details>'}
+        ${isLocalRole ? '' : '<span class="sr-connection-status setup-role-status">Checking connection…</span><div class="setup-actions"><button class="ghost-btn sr-test" type="button">Test this role</button><button class="ghost-btn sr-edit-key" type="button">Configure connection</button></div><small class="sr-feedback settings-feedback" role="status"></small>'}`;
       settingsRoles.appendChild(card);
-      if (isChronos) continue;
+      if (isLocalRole) continue;
       const customInput = card.querySelector('.sr-custom-model');
       const customDetails = card.querySelector('.sr-custom');
       const draft = customModelDrafts.get(card.dataset.draftKey) || {};
@@ -1297,7 +1312,7 @@
     if (modelScope === 'chat') invalidatePromptEnhancement();
     const choice = {provider:$('#models-shared-provider').value, model:$('#models-shared-custom-model').value.trim() || $('#models-shared-model').value};
     if (!choice.model) return;
-    for (const name of ['hermes','hephaestus','athena','apollo']) {
+    for (const name of ['hermes','hephaestus','athena','apollo','themis']) {
       if (modelScope === 'defaults') defaultModelDraft[name] = {...choice};
       else roleOverrides[name] = {...choice};
     }
@@ -1432,6 +1447,7 @@
     const label = model.label || model.id;
     if (model.source === 'current' && model.available === false) return `${label} · current, not returned by model list`;
     if (model.source === 'current' && model.available === true) return `${label} · current · listed`;
+    if (model.available === false) return `${label} · not listed, verify access`;
     if (model.source === 'available') return `${label} · listed`;
     return label;
   }
@@ -1622,7 +1638,7 @@
             <span class="setup-role-purpose">${escapeHtml(purpose)}</span>
           </div>
           <div class="setup-role-provider">
-            <strong>${escapeHtml(item.role === 'chronos' ? 'Local scheduler' : provider)}</strong>
+            <strong>${escapeHtml(item.role === 'mnemosyne' ? 'Local memory' : item.role === 'chronos' ? 'Local scheduler' : provider)}</strong>
           </div>
           <span class="setup-role-status ${escapeHtml(status)}">${escapeHtml(statusLabel)}</span>
         </div>
@@ -1634,7 +1650,7 @@
         const model = item.model || 'not set';
         const provider = setupProviders.get(item.provider);
         const listed = provider?.models?.find((entry) => entry.id === model);
-        const notListed = item.catalog_listed === false || (item.role !== 'chronos'
+        const notListed = item.catalog_listed === false || (!['chronos','mnemosyne'].includes(item.role)
           && ['cache', 'live'].includes(provider?.catalog_source) && !provider.catalog_stale
           && listed?.available !== true);
         if (notListed) reviewCount += 1;
@@ -1642,7 +1658,7 @@
           <div class="setup-saved-model" data-role="${escapeHtml(item.role || '')}">
             <span>${escapeHtml(item.label || item.role || 'Role')}</span>
             <div>
-              <code>${escapeHtml(item.role === 'chronos' ? 'No model required' : model)}</code>
+              <code>${escapeHtml(['chronos','mnemosyne'].includes(item.role) ? 'No model required' : model)}</code>
               ${item.env_var ? `<small>${escapeHtml(item.env_var)}</small>` : ''}
               ${notListed ? '<small class="setup-model-unlisted">Not in the latest provider list · review in Setup</small>' : ''}
             </div>
@@ -2652,6 +2668,7 @@
       athena: 'Athena',
       apollo: 'Apollo',
       iris: 'Iris',
+      mnemosyne: 'Mnemosyne', themis: 'Themis',
       chronos: 'Chronos',
     };
     return labels[role || ''] || role || 'global';
@@ -2962,11 +2979,18 @@
 
   async function clearMemory() {
     if (!memoryItems.length && !latestMemoryStats?.count) return;
-    if (!window.confirm('Clear all saved memories?')) return;
     setMemoryBusy(true);
-    setMemoryPill('clearing');
     try {
-      const resp = await fetch('/api/memory', { method: 'DELETE' });
+      const preview = await fetch('/api/memory/clear-preview');
+      if (!preview.ok) throw await preview.json();
+      const {items, revision} = await preview.json();
+      for (let i = 0; i < items.length; i += 10) {
+        const batch = items.slice(i, i+10).map(r => '['+(r.role||'global')+'] '+r.id+' · '+r.content.slice(0,90));
+        if (!window.confirm('Review memories '+(i+1)+'–'+(i+batch.length)+' of '+items.length+' before deletion\n\n'+batch.join('\n'))) return;
+      }
+      if (!items.length || !window.confirm('Permanently delete all '+items.length+' reviewed memories? Archived copies will remain.')) return;
+      setMemoryPill('clearing');
+      const resp = await fetch('/api/memory?revision='+encodeURIComponent(revision), { method: 'DELETE' });
       const data = await resp.json();
       if (!resp.ok) throw data;
       await refreshMemoryAfterWrite(data);
@@ -3086,7 +3110,7 @@
   }
 
   function integrationRoleOptions(selected = []) {
-    const roles = ['global', 'hermes', 'hephaestus', 'athena', 'apollo', 'chronos'];
+    const roles = ['global', 'hermes', 'hephaestus', 'athena', 'apollo', 'chronos', 'mnemosyne', 'themis'];
     return roles.map((role) => `
       <label class="integration-role-option">
         <input type="checkbox" data-extension-role value="${role}" ${selected.includes(role) ? 'checked' : ''} />
@@ -6319,7 +6343,7 @@
             !Number.isInteger(session.createdAt) || session.createdAt < 0 ||
             !Number.isInteger(session.updatedAt) || session.updatedAt < 0 ||
             !Array.isArray(session.messages) || session.messages.length > 2000 ||
-            !session.messages.every((m) => m && ['user', 'assistant', 'error', 'hermes', 'hephaestus', 'athena', 'apollo', 'iris', 'chronos'].includes(m.role) && typeof m.text === 'string' && m.text.length <= 200000)) {
+            !session.messages.every((m) => m && ['user', 'assistant', 'error', 'hermes', 'hephaestus', 'athena', 'apollo', 'iris', 'chronos', 'mnemosyne', 'themis'].includes(m.role) && typeof m.text === 'string' && m.text.length <= 200000)) {
           throw Error('Invalid conversation in backup');
         }
         // Imports are copies; existing conversations are never overwritten.
@@ -6589,7 +6613,7 @@
     restoreMessages(session.messages || []);
     resetWorkspace();
     inputEl.placeholder = currentMode === 'role:chronos' ? 'Ask Chronos to schedule a task…'
-      : currentMode === 'role:iris' ? 'Describe your image, style, and composition…' : 'Ask the Pantheon…';
+      : currentMode === 'role:mnemosyne' ? 'Search local memories…' : currentMode === 'role:themis' ? 'What should Themis review?…' : currentMode === 'role:iris' ? 'Describe your image, style, and composition…' : 'Ask the Pantheon…';
     renderSettingsModels();
     isRestoringSession = false;
     renderSessions();
@@ -6631,17 +6655,18 @@
     w.id = 'welcome';
 
     // Build a compact role switcher from the loaded roles.
-    const godCards = roles.map((r) => {
+    const council = [{ name: 'hermes', description: 'Coordinate the council in Auto mode' }, ...roles];
+    const godCards = council.map((r) => {
       const meta = metaFor(r.name);
-      const tagline = r.name === 'chronos' ? 'Scheduling' : roleKind(r.name);
+      const tagline = ({hermes:'Coordinate',mnemosyne:'Recall',themis:'Review'})[r.name] || roleKind(r.name);
       return `
-        <div class="welcome-god" style="--god-color: ${meta.color}" title="${escapeHtml(r.description || meta.label)}">
+        <button type="button" class="welcome-god" data-council="${escapeHtml(r.name)}" style="--god-color: ${meta.color}" title="${escapeHtml(r.description || meta.label)}">
           ${avatarHtml(meta, 'wg-icon')}
           <span class="wg-copy">
             <span class="wg-name" style="color: ${meta.color}">${escapeHtml(meta.label)}</span>
             <span class="wg-role">${escapeHtml(tagline)}</span>
           </span>
-        </div>
+        </button>
       `;
     }).join('');
 
@@ -6672,8 +6697,8 @@
     w.querySelectorAll('.welcome-god').forEach((card, i) => {
       card.style.cursor = 'pointer';
       card.addEventListener('click', () => {
-        if (roles[i]) {
-          setMode(`role:${roles[i].name}`);
+        if (council[i]) {
+          setMode(council[i].name === 'hermes' ? 'auto' : `role:${council[i].name}`);
           inputEl.focus();
         }
       });
@@ -7086,7 +7111,8 @@
     resetWorkspace();
     startWorkspaceTask(task, workspaceModeLabel());
     workspaceAutoPreview = taskLooksPreviewable(agentTask);
-    openWorkspace();
+    // The narrow workspace overlays the entire reply and follow-up controls.
+    if (!window.matchMedia('(max-width: 900px)').matches) openWorkspace();
     setWorkspaceState('Running', 'running');
     pushWorkspaceLine(`Task started: ${titleFromPrompt(task)}`);
     if (opts.skill) pushWorkspaceLine(`Explicit skill requested: $${opts.skill}`);
@@ -7206,6 +7232,7 @@
           delivery_contract: deliveryContract || undefined,
           history: opts.resumeTaskId ? undefined : history,
           user_task: task,
+          effort: ['role:mnemosyne','role:themis'].includes(currentMode) ? document.getElementById('specialist-effort').value : undefined,
           mode: currentMode,
           skill: opts.skill || undefined,
           overrides: !opts.resumeTaskId && Object.keys(roleOverrides).length ? roleOverrides : undefined,
@@ -7732,6 +7759,7 @@
       athena: ['/ath', '/research'],
       apollo: ['/apo', '/creative'],
       iris: ['/draw', '/illustrate'],
+      mnemosyne: ['/recall'], themis: ['/audit'],
       chronos: ['/schedule', '/timer'],
     };
     return aliases[roleName] || [];
@@ -8374,10 +8402,17 @@
     }
     if (projectPreflight) return;
     if (voiceListening) stopVoiceInput();
+    const direct = inputEl.value.trim().match(/^\/(mnemosyne|themis)\s+([\s\S]+)$/i);
+    if (direct) {
+      setMode('role:' + direct[1].toLowerCase());
+      inputEl.value = direct[2];
+    }
     const sourceDraft = inputEl.value;
-    const skillSubmission = skillSubmissionFromInput(inputEl.value);
+    const localCommand = direct || currentMode === 'role:mnemosyne' &&
+      /^\/(notes|index|decisions|candidate|confirm|supersede|archive|expire|merge|restore|tag|alias|archived|duplicates|suggest|extract|pending|accept|ignore)(?:\s|$)/.test(inputEl.value);
+    const skillSubmission = localCommand ? null : skillSubmissionFromInput(inputEl.value);
     if (skillSubmission?.handled) return;
-    if (!skillSubmission && tryRunSlashCommand(inputEl.value)) return;
+    if (!localCommand && !skillSubmission && tryRunSlashCommand(inputEl.value)) return;
     const attachments = pendingAttachments.map((item) => ({ ...item }));
     const text = skillSubmission?.task
       || inputEl.value.trim()

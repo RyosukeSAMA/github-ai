@@ -82,7 +82,9 @@ class UpdateManager{
       const record={id:randomUUID(),version:release.tag_name,name:asset.name,sha256:expected,size,path:file,downloaded_at:Date.now(),rollback};
       const records=(await this.history()).filter(item=>item.name!==record.name);records.unshift(record);
       const index=path.join(this.directory,randomUUID()+'.index');await fs.writeFile(index,JSON.stringify(records.slice(0,20)),{mode:0o600});await fs.rename(index,path.join(this.directory,'downloads.json'));
-      this.change({phase:'downloaded',downloaded:size,record:{id:record.id,name:record.name,version:record.version,size},error:null});return this.snapshot();
+      // Keep the trusted digest in memory, separate from editable download history.
+      this.pendingInstall = Object.freeze(record);
+      this.change({phase:'downloaded',downloaded:size,record:{id:record.id,name:record.name,version:record.version,size,rollback},error:null});return this.snapshot();
     }catch(error){this.change({phase:controller.signal.aborted?'cancelled':'failed',error:controller.signal.aborted?'Download cancelled.':error.message});throw error;}
     finally{try{await handle?.close();await fs.rm(temporary,{force:true});}finally{this.controller=null;resolveDownload();}}
   }

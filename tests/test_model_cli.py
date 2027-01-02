@@ -44,7 +44,7 @@ def test_model_setup_cancel_and_hidden_key(workspace):
     output = invoke(["setup"], reply + "y\n")
     assert "test-private" not in output + workspace.config.read_text()
     assert "DEEPSEEK_API_KEY=test-private" in workspace.env.read_text()
-    assert workspace.config.read_text().count("model: deepseek-flash") == 5
+    assert workspace.config.read_text().count("model: deepseek-flash") == 6
     assert "iris" not in workspace.config.read_text()
 
 
@@ -79,11 +79,11 @@ def test_roles_show_display_names_ids_and_independent_health(workspace, monkeypa
     cli.list_roles(config=None)
     text = stream.getvalue()
     assert "shared config" in text
-    assert text.count("deepseek-flash") == 4
+    assert text.count("deepseek-flash") == 5
     if width >= 58:
-        assert text.count("DeepSeek V4.1 Flash") == 4
+        assert text.count("DeepSeek V4.1 Flash") == 5
         assert "gpt-image-2.6-flare" in text
-    assert text.count("verified") == 4
+    assert text.count("verified") == 5
     assert "missing key" in text and "local" in text
     assert "enabled" not in text and "test-private" not in text
     assert "pantheon setup" in text and "pantheon setup iris" in text

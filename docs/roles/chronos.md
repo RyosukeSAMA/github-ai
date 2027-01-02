@@ -2,6 +2,8 @@
 
 Chronos is the local scheduling role. It does not use an LLM. Its job is to parse simple scheduling requests, persist them locally, and run them later through Pantheon.
 
+Chronos handles reminders, timers and periodic checks. Send local notes, decisions and long-term memory maintenance to [Mnemosyne](mnemosyne.md).
+
 ## What Chronos Does
 
 - Parses natural-language schedule requests.

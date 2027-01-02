@@ -6,7 +6,7 @@
 
 ### What is Pantheon?
 
-Pantheon is a local workspace where Hermes routes tasks to specialists. The eight-god council names the jobs: Athena researches, Apollo writes, Iris designs visuals, Hephaestus builds, Chronos schedules, Mnemosyne keeps local memory, and Themis reviews. Current source registers the first six runtime roles. You can pick a role, let Hermes plan or request a multi-role task. [Role guides](roles/README.md)
+Pantheon is a local workspace where Hermes routes tasks to specialists. The eight-god council names the jobs: Athena researches, Apollo writes, Iris designs visuals, Hephaestus builds, Chronos schedules, Mnemosyne keeps local memory, and Themis reviews. You can pick a role, let Hermes plan or request a multi-role task. [Role guides](roles/README.md)
 
 ### Which installation do I have?
 
@@ -24,7 +24,7 @@ Use Pantheon for local work. The optional login lock is designed for one operato
 
 ### Do I need multiple API keys?
 
-One provider can serve the four chat roles, including [local Ollama](setup.md#ollama). Chronos runs locally. Desktop beta.28 and main also include [Iris](roles/iris.md), which needs a separate image model. A suitable Gemini key can cover chat, image generation and file analysis. Verify each capability separately.
+One provider can serve the five chat roles, including [local Ollama](setup.md#ollama). Chronos runs locally. Desktop beta.28 and main also include [Iris](roles/iris.md), which needs a separate image model. A suitable Gemini key can cover chat, image generation and file analysis. Verify each capability separately.
 
 ### Why is a model missing or unchanged?
 

@@ -104,9 +104,9 @@ def test_openai_setup_lists_gpt6_astra(
     page.locator("#toggle-settings").click()
 
     expect(page.locator('#setup-provider option[value="openai"]')).to_have_count(1)
-    expect(page.locator('#setup-model option[value="gpt-6-astra"]')).to_have_text(
-        "GPT-6 Astra"
-    )
+    for version in ("6.3", "6.2"):
+        expect(page.locator(f'#setup-model option[value="gpt-{version}-astra"]')).to_have_text(f"GPT-{version} Astra")
+    expect(page.locator('#setup-model option[value^="gpt-5.4-"]')).to_have_count(0)
 
 
 def test_save_connections_keeps_role_defaults_and_chat_choices(page: Page, live_server_url: str) -> None:

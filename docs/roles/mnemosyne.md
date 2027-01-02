@@ -4,7 +4,7 @@
 
 Mnemosyne is the council role for the local knowledge vault and long-term memory. She keeps what the workspace already knows: saved notes, scoped memories and the SQLite archive that later tasks can reuse.
 
-## Intended specialty
+## Specialty
 
 - Local, Obsidian-style knowledge keeping
 - Long-term SQLite memory
@@ -12,16 +12,20 @@ Mnemosyne is the council role for the local knowledge vault and long-term memory
 
 Athena researches the outside world. Mnemosyne keeps what this workspace has already stored.
 
-## Current source
+## Local commands
 
-This repository documents Mnemosyne with a role guide, [poster](../images/posters/mnemosyne.webp) and [avatar](../../pantheon/web/static/avatars/mnemosyne.png). The current runtime does **not** register Mnemosyne as a selectable agent.
+Select `/mnemosyne` or run `pantheon ask --role mnemosyne "/notes launch"`. Recall uses global and Mnemosyne memories. It never opens another role’s private memory or a network search. Athena handles external research and Chronos owns schedules. Iris has no memory scope.
 
-Memory today is a workspace service:
+| Request | Effect |
+| --- | --- |
+| `/index` or `/notes topic` | Build bounded, in-memory Markdown cards with paths, front matter aliases, tags, short excerpts, wiki links and backlinks. No note is modified. |
+| `/tag ID topic` or `/alias ID short replies` | Add searchable labels for later scoped recall by other roles. |
+| `/duplicates` then `/merge COPY_ID KEEP_ID` | Hide a normalized duplicate in the same scope and keep both originals. |
+| `/archive ID`, `/expire ID`, `/archived`, `/restore ID` | Hide, list and restore one record at a time. Actions are logged in `<data>/memory.sqlite`. There is no bulk delete command. Web asks for a reviewed list before clearing active memories. |
+| `/extract keyword`, `/suggest fact`, `/pending` | Extract the first matching sentence from the preceding turn or propose a fact for review. |
+| `/accept ID` or `/ignore ID` | Resolve a pending suggestion. Use `remember that …` for an explicit save. |
+| `/decisions`, `/candidate text`, `/confirm ID`, `/supersede ID new text` | Review and revise decisions in `<data>/project.sqlite`. Superseded decisions remain available. |
 
-- Records live in `<data>/memory.sqlite`.
-- Notes can be global or scoped to Hermes, Hephaestus, Athena, Apollo or Chronos.
-- Save with "remember..." or `/remember`. Review records in **Settings → Memory** on Web.
+The Markdown index reads up to 512 files, 512 directories and 8 MiB per request. It skips hidden paths, symlinks and files over 256 KiB. Off, low, medium and high return up to 3, 5, 8 and 16 matches per source. Auto returns 6. Local recall needs no key. Sharing later chat history with a model can share recalled text.
 
-Until Mnemosyne is registered in `pantheon/roles/`, use those Memory controls. Do not expect `pantheon ask --role mnemosyne` to succeed.
-
-[All eight roles](README.md) · [Memory notes in the README](../../README.md#memory-and-scheduling)
+[All eight roles](README.md)

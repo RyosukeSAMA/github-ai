@@ -25,7 +25,7 @@ Run `pantheon web`. [Save a provider and new chat defaults](web.md#models), then
 ## 2B. Main · Configure in the terminal
 
 1. Run `pantheon setup`. With no saved configuration, running `pantheon` alone in an interactive terminal also opens the wizard. Check the configuration path. Other projects may share it.
-2. Choose **One model for all four chat roles**, select a provider and enter or select the exact model ID. If prompted for a key, enter it privately. Check the summary and confirm. New keys go to the displayed `.env`. Setup sends no model request.
+2. Choose **One model for all five chat roles**, select a provider and enter or select the exact model ID. If prompted for a key, enter it privately. Check the summary and confirm. New keys go to the displayed `.env`. Setup sends no model request.
 3. Run `pantheon roles`. Check the provider and API ID. `untested` means no matching check is recorded here. For `missing key`, configure that provider. Chronos schedules locally.
 
 | Change later | Command on main |
@@ -75,4 +75,16 @@ After checking the content, replace `MEMORY_ID` with one ID. The following examp
 
 ```sh
 pantheon memory --reassign MEMORY_ID --from-role global --role athena
+```
+
+## Eight roles in this source build
+
+Select `/mnemosyne`, then send `/notes launch` to find Markdown or `/decisions` to list decisions. Select `/themis` and put `git diff` or `read README.md` on a separate line. Check that the evidence is safe to share with your configured review model. Effort controls the number of local recall results for Mnemosyne and evidence length and supported model reasoning for Themis.
+
+[Vault commands](roles/mnemosyne.md) · [Read-only checks](roles/themis.md)
+
+```sh
+pantheon ask --role mnemosyne --effort high "/notes launch"
+pantheon ask --role themis --effort medium "git diff"
+pantheon chat
 ```

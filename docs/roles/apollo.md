@@ -47,7 +47,7 @@ Full source: [`pantheon/roles/apollo.py`](../../pantheon/roles/apollo.py).
 pantheon:
   roles:
     apollo:
-      model: gpt-5.4-mini
+      model: gpt-6-luna
       provider: openai
       temperature: 0.7            # higher = more creative
 ```

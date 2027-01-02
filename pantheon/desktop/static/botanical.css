@@ -56,3 +56,16 @@ svg.role-portrait{display:block;overflow:hidden;background:var(--surface);border
 @media(max-width:1150px){.task-preparing .task-intro{width:calc(100% - 76px);padding-top:clamp(145px,21vh,220px)}.task-preparing .task-intro h1{font-size:33px}.task-preparing #composer,.task-preparing .task-starters{width:calc(100% - 76px)}.task-council{gap:8px}.task-council button{min-width:87px}.task-council .role-portrait{width:52px;height:52px}.starter-grid{gap:9px}.starter-grid button{padding:12px 11px}.starter-grid strong{font-size:11px}}
 @media(max-width:850px){.garden-scene img{width:125%;max-width:none;left:-12.5%}.task-preparing .task-intro{width:calc(100% - 42px);padding-top:130px}.task-preparing .task-intro h1{font-size:28px;letter-spacing:-.5px;margin-bottom:10px}.task-intro>p{font-size:11px;line-height:1.75;max-width:460px}.task-council{gap:5px;margin-top:22px}.task-council button{min-width:0;flex:1;padding:4px 1px 5px;gap:7px}.task-council .role-portrait{width:45px;height:45px}.task-council span{font-size:10px}.task-council .council-purpose{font-size:8px;letter-spacing:-.2px}.task-preparing #composer{width:calc(100% - 46px);margin-top:21px}.task-preparing .task-starters{width:calc(100% - 46px);margin-top:21px}.composer textarea{font-size:13px;min-height:73px}.starter-grid button{min-height:87px}.starter-grid small{font-size:10px}.atelier-note{margin-top:17px}}
 @media(prefers-reduced-motion:reduce){.task-council .role-portrait{transition:none}}
+
+/* Eight portraits stay aligned even with the inspector open. */
+.welcome-role-dot.mnemosyne{background:#127471}
+.welcome-role-dot.themis{background:#a3334a}
+.task-council{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,900px);gap:6px;margin-inline:auto}
+.task-council button{min-width:0;width:100%;padding-inline:1px}
+.task-council .council-purpose{white-space:normal}
+@media(max-width:1250px){
+  .task-council{grid-template-columns:repeat(4,minmax(0,1fr));max-width:540px;row-gap:6px}
+  .task-council button{gap:6px}
+  .task-council .role-portrait{width:43px;height:43px}
+}
+@media(max-width:700px){.welcome-council{grid-template-columns:repeat(2,minmax(0,1fr))}}
