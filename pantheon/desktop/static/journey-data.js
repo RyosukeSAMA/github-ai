@@ -11,7 +11,7 @@ const JourneyData = (() => {
     return goal+'\n\n'+[['Deliverables',value.deliverables],['Acceptance criteria',value.acceptance],['Constraints',value.constraints]].filter(([,v])=>String(v||'').trim()).map(([label,v])=>label+':\n'+String(v).trim()).join('\n\n');
   }
   function readiness(setup,session,mode,offline=false) {
-    const required=mode==='role:chronos'?[]:mode?.startsWith('role:')?[mode.slice(5)]:['hermes','hephaestus','athena','apollo'];
+    const required=['role:chronos','role:mnemosyne'].includes(mode)?[]:mode?.startsWith('role:')?[mode.slice(5)]:['hermes','hephaestus','athena','apollo'];
     const choices=required.map(role=>{
       if(role==='iris'){
         const image=setup?.image||{};
@@ -22,7 +22,7 @@ const JourneyData = (() => {
       return {role,...choice,label:provider?.label||choice.provider||'Not assigned',configured:!!choice.model&&choice.model!=='none'&&!!provider&&provider.enabled!==false&&(provider.key_configured===true||provider.requires_key===false)};
     });
     const missing=choices.filter(x=>!x.configured);
-    return {choices,missing,ready:!offline&&!missing.length,offline,scheduled:!required.length};
+    return {choices,missing,ready:!offline&&!missing.length,offline,scheduled:mode==='role:chronos',localMemory:mode==='role:mnemosyne'};
   }
   function stepLabel(step) {const description=String(step.description||'');return String(/^User specified role:/i.test(description)?step.task||'Working on your request':description||step.task||'Recorded execution step').split(/\r?\n/)[0].slice(0,320);}
   function progress(run,events=[],approvals=new Map()) {

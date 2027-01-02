@@ -1,4 +1,4 @@
-"""Offline setup for the four chat roles. Iris has separate workspace settings."""
+"""Offline setup for the five chat roles. Iris has separate workspace settings."""
 
 from __future__ import annotations
 
@@ -70,12 +70,12 @@ def _configure(paths: DataPaths, target: str | None) -> None:
         typer.echo(f"  {name.title():12} {value}")
     if target is None:
         target = _choose("Change", {
-            "all": "One model for all four chat roles",
+            "all": "One model for all five chat roles",
             **{name: name.title() for name in CHAT_ROLES},
             "iris": "Iris · image generation",
         }, "all")
     if target not in ("all", "iris", *CHAT_ROLES):
-        raise typer.BadParameter("Choose all, hermes, hephaestus, athena, apollo or iris. Chronos runs locally.")
+        raise typer.BadParameter("Choose all, hermes, hephaestus, athena, apollo, themis or iris. Chronos and Mnemosyne run locally.")
     names = CHAT_ROLES if target == "all" else (target,)
     if target == "iris":
         media = WorkspaceServices(paths).media
@@ -138,7 +138,7 @@ def _configure(paths: DataPaths, target: str | None) -> None:
     typer.echo("Saved. Run pantheon roles to review. No API request sent.")
 
 
-def setup(role: str | None = typer.Argument(None, help="all, hermes, hephaestus, athena, apollo or iris")) -> None:
+def setup(role: str | None = typer.Argument(None, help="all, hermes, hephaestus, athena, apollo, themis or iris")) -> None:
     """Choose a model for all chat roles, one role or Iris. No API call."""
     try:
         _configure(DataPaths.for_workspace(), role.lower() if role else None)

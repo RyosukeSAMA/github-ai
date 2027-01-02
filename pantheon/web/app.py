@@ -70,6 +70,7 @@ from pantheon.core.results import result_payload
 from pantheon.core.runtime import RuntimeLease, file_mutex
 from pantheon.core.scheduler import ScheduleParseError, parse_schedule_request
 from pantheon.core.services import WorkspaceServices
+from pantheon.core.specialists import route_mode
 from pantheon.core.usage import UsageStore
 from pantheon.llm import get_llm_client
 from pantheon.llm.gemini_client import GEMINI_BASE_URL, GEMINI_PROBE_OPTIONS
@@ -112,6 +113,7 @@ class ConversationMessage(BaseModel):
 
 
 class AskRequest(BaseModel):
+    effort: Literal["auto", "off", "low", "medium", "high"] = "auto"
     task: str
     user_task: str | None = None
     project_review: ProjectReview | None = None
@@ -330,6 +332,8 @@ SETUP_ROLE_ORDER = (
     ("hephaestus", "Hephaestus", "code", True),
     ("athena", "Athena", "research", True),
     ("apollo", "Apollo", "creative", True),
+    ("themis", "Themis", "independent review", True),
+    ("mnemosyne", "Mnemosyne", "local memory", False),
     ("chronos", "Chronos", "scheduling", False),
 )
 INTEGRATION_CATALOG: dict[str, list[dict[str, Any]]] = {
@@ -613,7 +617,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             role = p.get_role(role_name)
             if role is None and role_name != 'hermes':
                 raise ValueError(f"Unknown role: {role_name}")
-            if role_name in {'chronos', 'iris'}:
+            if role_name in {'chronos', 'iris', 'mnemosyne'}:
                 continue
             provider_id = str(override.get("provider") or "").strip().lower()
             if provider_id:
@@ -841,8 +845,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             },
         }
 
-    def process_user_memory(user_text: str) -> dict[str, list[dict[str, Any]]]:
-        return workspace_services.process_input(user_text)
+    def process_user_memory(user_text: str, mode: str) -> dict[str, list[dict[str, Any]]]:
+        return workspace_services.process_input(user_text, mode)
 
     def maybe_auto_capture_memory(task: str, result: dict[str, Any], mode: str) -> None:
         workspace_services.capture_result(task, result, mode)
@@ -855,10 +859,11 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         attachments: list[str] | None = None,
         history: list[dict[str, str]] | None = None,
         acceptance: str = '',
+        effort: str = 'auto',
     ) -> dict[str, Any]:
         # A direct Iris request uses only the workspace image connection.
-        p = request_pantheon(None if mode == 'role:iris' else overrides)
-        result = p.ask(content, mode=mode, skill=skill,
+        p = request_pantheon(None if mode in {'role:iris', 'role:mnemosyne'} else overrides)
+        result = p.ask(content, mode=mode, skill=skill, **({"effort": effort} if effort != "auto" else {}),
                        **({'attachments': attachments} if attachments else {}),
                        **({'history': history} if history else {}), **({'acceptance': acceptance} if acceptance else {}))
         result["memory_matches"] = result.get("memory_matches", [])
@@ -1282,6 +1287,12 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             return api_key[7:].strip()
         return api_key
 
+    def legacy_chat_model(provider_id: str, model_id: str) -> bool:
+        # Filter menu entries, never persisted assignments or the raw account catalog.
+        return provider_id == "openai" and bool(re.match(
+            r"^(?:(?:chat)?gpt-[1-5](?:[.o-]|$)|o[1-4](?:-|$))", model_id, re.I
+        ))
+
     def merged_model_catalog(
         provider_id: str,
         discovered: list[dict[str, str]] | None = None,
@@ -1300,7 +1311,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             if not model_id or model_id in seen:
                 continue
             dynamic = discovered_by_id.pop(model_id, None)
-            if discovered is not None and dynamic is None and model_id != current_model:
+            if (provider_id != "openai" and discovered is not None
+                    and dynamic is None and model_id != current_model):
                 continue
             result.append({
                 "id": model_id,
@@ -1310,12 +1322,12 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             })
             seen.add(model_id)
         for model_id, item in discovered_by_id.items():
-            if model_id in seen:
+            if model_id in seen or (model_id != current_model and legacy_chat_model(provider_id, model_id)):
                 continue
             result.append({
                 "id": model_id,
                 "label": str(item.get("label") or model_id),
-                "source": "available",
+                "source": "current" if model_id == current_model else "available",
                 "available": True,
             })
             seen.add(model_id)
@@ -1399,9 +1411,14 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             additions = [{**item, "label": model_label_from_preset(provider_id, item["id"])
                           if item.get("label") == item["id"] else item.get("label", item["id"]),
                           "source": "documented", "available": None}
-                         for item in documented["models"]]
-            ids = {item["id"] for item in additions}
-            payload["models"] = additions + [item for item in payload["models"] if item["id"] not in ids]
+                         for item in documented["models"] if not legacy_chat_model(provider_id, item["id"])]
+            if provider_id == "openai":
+                # Public docs can lag a release. Keep our ordered, unverified picks visible.
+                ids = {item["id"] for item in payload["models"]}
+                payload["models"].extend(item for item in additions if item["id"] not in ids)
+            else:
+                ids = {item["id"] for item in additions}
+                payload["models"] = additions + [item for item in payload["models"] if item["id"] not in ids]
             payload["catalog_source"] = "documented"
             payload["models_fetched_at"] = documented.get("fetched_at")
             payload["catalog_stale"] = int(time.time()) - int(documented.get("fetched_at") or 0) >= MODEL_DOCUMENTED_TTL_SECONDS
@@ -1590,8 +1607,8 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             health = {"state": "not_applicable", "checked_at": None}
             catalog_listed = None
             cfg = role_config(config, role_name)
-            adapter = str(cfg.get("provider") or ("none" if role_name == "chronos" else ""))
-            model = str(cfg.get("model") or ("none" if role_name == "chronos" else ""))
+            adapter = str(cfg.get("provider") or ("none" if role_name in {"chronos", "mnemosyne"} else ""))
+            model = str(cfg.get("model") or ("none" if role_name in {"chronos", "mnemosyne"} else ""))
             enabled = bool(cfg.get("enabled", True))
 
             if not adapter:
@@ -1602,7 +1619,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                 requires_key = True
                 status = "not_configured"
                 status_label = "not configured"
-            elif adapter == "none" or role_name == "chronos":
+            elif adapter == "none" or role_name in {"chronos", "mnemosyne"}:
                 provider_key = "none"
                 provider_name = "None"
                 env_var = ""
@@ -2630,6 +2647,11 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                     "description": "Researches and gathers information",
                     "temperature": 0.3,
                 },
+                "themis": {
+                    "name": "Themis (正义女神)",
+                    "description": "Reviews evidence and security risks",
+                    "temperature": 0.1,
+                },
                 "apollo": {
                     "name": "Apollo (艺术之神)",
                     "description": "Writes image prompts, lyrics, and storyboards",
@@ -2679,7 +2701,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     def connection_references(provider):
         config = normalized_config(read_yaml_config(setup_config_path()))
-        saved_roles = [name for name in ('hermes','hephaestus','athena','apollo') if role_config(config, name).get('provider') == provider]
+        saved_roles = [name for name in ('hermes', *CONFIGURED_ROLE_NAMES) if role_config(config, name).get('provider') == provider]
         chats = [item['id'] for item in conversation_store.get()['sessions'] if any(
             choice.get('provider') == provider for choice in item.get('overrides', {}).values())]
         settings = workspace_services.media.settings()
@@ -2763,9 +2785,10 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     @app.post('/api/models/defaults')
     async def save_default_models(req: DefaultModelsRequest) -> dict:
-        required = {'hermes', 'hephaestus', 'athena', 'apollo'}
-        if set(req.models) != required:
-            raise HTTPException(400, 'Provide a model for each of the four AI roles.')
+        required = {'hermes', *CONFIGURED_ROLE_NAMES}
+        # Older clients send the original four assignments. Keep any saved reviewer.
+        if set(req.models) not in (required, required - {'themis'}):
+            raise HTTPException(400, 'Provide a model for each chat role.')
         config_path = setup_config_path()
         with file_mutex(config_path.with_suffix('.lock')):
             config = read_yaml_config(config_path)
@@ -2791,7 +2814,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
     async def current_model_status(req: RoleStatusRequest) -> dict:
         config = normalized_config(read_yaml_config(setup_config_path()))
         for name, choice in req.overrides.items():
-            if name not in {'hermes', 'hephaestus', 'athena', 'apollo'}:
+            if name not in {'hermes', *CONFIGURED_ROLE_NAMES}:
                 continue
             pantheon = config.setdefault('pantheon', {})
             cfg = pantheon.setdefault('hermes', {}) if name == 'hermes' else pantheon.setdefault('roles', {}).setdefault(name, {})
@@ -2887,9 +2910,16 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
             raise HTTPException(status_code=404, detail="memory not found")
         return memory_payload()
 
+    @app.get("/api/memory/clear-preview")
+    def memory_clear_preview():
+        return memory_store.clear_preview()
+
     @app.delete("/api/memory")
-    async def memory_clear() -> dict[str, Any]:
-        removed = memory_store.clear()
+    async def memory_clear(revision: str) -> dict[str, Any]:
+        try:
+            removed = memory_store.clear(revision=revision)
+        except MemoryScopeConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         payload = memory_payload()
         payload["removed"] = removed
         return payload
@@ -2925,6 +2955,9 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                 settings = workspace_services.media.settings()
                 provider, model = settings['image_provider'], settings['image_model']
                 note = 'One image per brief. Choose the image provider in Settings → Media.'
+            if name == "mnemosyne":
+                provider, model = 'none', 'none'
+                note = 'Search local workspace memories without a model or API key.'
             if name == "chronos":
                 note = "⏰ scheduling role — handles cron / recurring tasks. No LLM by design."
             roles.append({
@@ -2987,11 +3020,12 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
         mode = req.mode
         if req.role:
             mode = f"role:{req.role}"
-        memory_events = process_user_memory(req.user_task or req.task)
+        mode = route_mode(req.user_task or req.task, mode)
+        memory_events = process_user_memory(req.user_task or req.task, mode)
 
         try:
             result = await asyncio.to_thread(
-                ask_with_memory, req.task, mode=mode, skill=req.skill, overrides=req.overrides,
+                ask_with_memory, req.task, mode=mode, skill=req.skill, overrides=req.overrides, effort=req.effort,
                 attachments=req.attachments, history=[item.model_dump() for item in req.history], acceptance=acceptance
             )
         except Exception as e:
@@ -3081,11 +3115,13 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
 
     async def stream_request(req: AskRequest, effort="auto"):
         acceptance = check_project_review(req)
-        mode = f"role:{req.role}" if req.role else req.mode
+        mode = route_mode(req.user_task or req.task, f"role:{req.role}" if req.role else req.mode)
+        if effort == "auto":
+            effort = req.effort
         try:
-            p = request_pantheon(None if mode == 'role:iris' else req.overrides)
+            p = request_pantheon(None if mode in {'role:iris', 'role:mnemosyne'} else req.overrides)
             if effort != "auto":
-                from pantheon.desktop.composer import configure_effort
+                from pantheon.core.effort import configure_effort
                 configure_effort(p, effort)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) from e
@@ -3118,7 +3154,7 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                         "role": "hermes",
                         "detail": "Preparing memory, Skills, and task context",
                     })
-                    memory_events = process_user_memory(req.user_task or req.task)
+                    memory_events = process_user_memory(req.user_task or req.task, mode)
                     hermes = p.hermes
                     streamed = {"plan": False, "step": False, "summary": False}
                     streamed_chunks = set()
@@ -3223,7 +3259,9 @@ def create_app(config_path: str | None = None, bind_host: str = "127.0.0.1", bin
                         })
                         emit("step_done" if result["success"] else "step_error", fallback)
 
+                    steps = result.get("steps") or []
                     emit("done", {
+                        "speaker": steps[-1].get("role", "hermes") if len(steps) == 1 else "hermes",
                         "task_id": result["task_id"] or task.task_id,
                         "error": result["error"],
                         "mode": result.get("mode", "single"),

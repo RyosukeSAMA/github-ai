@@ -2,13 +2,13 @@
 
 [简体中文](desktop.zh-CN.md) · [Home](../README.md) · [Web](web.md) · [CLI](cli.md)
 
-**Desktop v0.5.0-beta.29** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
+**Desktop v0.5.0-beta.30** includes Python. You can start with just the app and a project folder. Installing or updating Desktop leaves any separately installed `pantheon` command at its own version.
 
 ## 1. Install the app
 
-Download the [beta.29 installer](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) for your computer. Compare its SHA-256 with the matching entry in `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). The Windows installer is unsigned.
+Download the [beta.30 installer](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.30) for your computer. Compare its SHA-256 with the matching entry in `SHA256SUMS.txt` using the [download instructions](../desktop/downloads.md#verify-a-manual-download). The Windows installer is unsigned.
 
-**Mac first launch** — Beta.29 uses an ad-hoc signature without Apple notarization. Skip the withdrawn beta.28 Mac files. Quit Pantheon, open the verified DMG, drag Pantheon to Applications and eject the disk image. Open the copy in Applications. If macOS cannot verify the developer and you trust the download, use **System Settings → Privacy & Security → Open Anyway** for Pantheon if offered. Authenticate if prompted. For a damaged app, malware warning or mismatched checksum, stop and report the version and message. Keep Gatekeeper enabled. [Apple guidance](https://support.apple.com/en-us/102445)
+**Mac first launch** — Beta.30 uses an ad-hoc signature without Apple notarization. Skip the withdrawn beta.28 Mac files. Quit Pantheon, open the verified DMG, drag Pantheon to Applications and eject the disk image. Open the copy in Applications. If macOS cannot verify the developer and you trust the download, use **System Settings → Privacy & Security → Open Anyway** for Pantheon if offered. Authenticate if prompted. For a damaged app, malware warning or mismatched checksum, stop and report the version and message. Keep Gatekeeper enabled. [Apple guidance](https://support.apple.com/en-us/102445)
 
 | System | File suffix | Action |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Download the [beta.29 installer](https://github.com/RyosukeSAMA/github-ai/releas
 
 ## 4. Upgrade or recover
 
-Open **Service & updates** to check the installed version. Select **Beta + Stable** for preview releases. After tasks finish, choose **Back up & open installer**, quit, install, reopen and verify the version. Back up project files separately. The default workspace backup excludes credentials and configuration.
+Open **Service & updates** to check the installed version. Select **Beta + Stable** for preview releases. After tasks finish, choose **Update and restart** on compatible builds. If the button says **Back up & open installer**, quit, install, reopen and verify the version. Back up project files separately. The default workspace backup excludes credentials and configuration.
 
 **Version recovery** changes the app version. For a data restore, first use **Backups & recovery → Inspect backup** and check the workspace. Review paused jobs before restarting them. Manage remote services on their host. [Detailed controls (中文)](desktop/controls.zh-CN.md)
 
@@ -54,3 +54,11 @@ These controls are available on Windows, macOS and Ubuntu. Standalone Web and CL
 - **Plugins** open from the plug button or `/plugins`. Choose **Add plugin** for role instructions or **Connect server** for a trusted local program or remote HTTP MCP service. Inspecting a local program launches it on the project host. Use `/mcp` to inspect tools and review role and approval policies. Removing a server leaves separately stored credentials intact.
 - **Voice** requires OpenAI audio transcription in **Capabilities → Media**. Click the microphone or type `/voice` and allow microphone access. Click again to review a recording of up to two minutes or press Esc to discard it. Confirming saves the audio and transcript on the project host and sends audio to the configured transcription service. Charges may apply. Edit the resulting draft before sending. Use `/read` to play the last reply with a compatible installed local voice. Esc stops playback.
 - **Thinking effort** is available through `/think` and the dropdown. Auto keeps model defaults. DeepSeek V4 supports switching thinking off. OpenAI Responses, Gemini and DeepSeek V4 receive supported effort parameters. Other settings provide instructions without guaranteeing a different reasoning budget. This control does not apply to Iris or Chronos.
+
+## Eight roles in this source build
+
+Select `/mnemosyne`, then send `/notes launch` to find Markdown or `/decisions` to list decisions. Select `/themis` and put `git diff` or `read README.md` on a separate line. Check that the evidence is safe to share with your configured review model. Effort controls the number of local recall results for Mnemosyne and evidence length and supported model reasoning for Themis.
+
+[Vault commands](roles/mnemosyne.md) · [Read-only checks](roles/themis.md)
+
+Compatible clients verify the installer and back up the workspace before quitting, installing and relaunching. The OS may ask for approval. Upgrading from beta.29 still requires its manual installer step.

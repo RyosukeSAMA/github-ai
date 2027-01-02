@@ -106,7 +106,7 @@ def test_setup_save_writes_env_and_config_without_leaking_key(tmp_path, monkeypa
     assert data["key_configured"] is True
     assert data["masked_key"] == "sk-t••••1234"
     assert data["setup_ready"] is True
-    assert data["summary_title"] == "DeepSeek · 4/4 configured · 0 verified"
+    assert data["summary_title"] == "DeepSeek · 5/5 configured · 0 verified"
     providers = {item["id"]: item for item in data["providers"]}
     assert providers["deepseek"]["model"] == "deepseek-flash"
     assert any(model["id"] == "deepseek-v4-pro" for model in providers["deepseek"]["models"])
@@ -114,12 +114,14 @@ def test_setup_save_writes_env_and_config_without_leaking_key(tmp_path, monkeypa
         "deepseek-flash",
         "deepseek-v4-pro",
     }
-    assert providers["openai"]["model"] == "gpt-6-astra"
+    assert providers["openai"]["model"] == "gpt-6.3-astra"
     assert {item["role"] for item in data["role_statuses"]} == {
         "hermes",
         "hephaestus",
         "athena",
         "apollo",
+        "themis",
+        "mnemosyne",
         "chronos",
     }
     assert all(
@@ -136,7 +138,7 @@ def test_setup_save_writes_env_and_config_without_leaking_key(tmp_path, monkeypa
     assert saved["pantheon"]["hermes"]["model"] == "deepseek-flash"
     assert saved["llm_providers"]["openai"]["api_key"] == "${DEEPSEEK_API_KEY}"
     assert saved["llm_providers"]["openai"]["base_url"] == "https://api.deepseek.com"
-    for role_name in ("hephaestus", "athena", "apollo"):
+    for role_name in ("hephaestus", "athena", "apollo", "themis"):
         role = saved["pantheon"]["roles"][role_name]
         assert role["provider"] == "openai"
         assert role["model"] == "deepseek-flash"
@@ -214,7 +216,7 @@ def test_setup_status_reports_existing_env_secret_as_masked(tmp_path, monkeypatc
     assert data["key_configured"] is True
     assert data["masked_key"] == "sk-e••••9999"
     assert data["setup_ready"] is True
-    assert data["summary_title"] == "OpenAI · 4/4 configured · 0 verified"
+    assert data["summary_title"] == "OpenAI · 5/5 configured · 0 verified"
 
 
 def test_setup_catalog_keeps_latest_official_models(tmp_path, monkeypatch) -> None:
@@ -238,28 +240,21 @@ def test_setup_catalog_keeps_latest_official_models(tmp_path, monkeypatch) -> No
     assert any(model["id"] == "claude-opus-5-5" for model in anthropic["models"])
     assert any(model["id"] == "claude-opus-5" for model in anthropic["models"])
     openai = next(provider for provider in providers if provider["id"] == "openai")
-    assert openai["model"] == "gpt-6-astra"
+    assert openai["model"] == "gpt-6.3-astra"
     openai_models = {model["id"]: model for model in openai["models"]}
-    assert openai_models["gpt-6-astra"] == {
-        "id": "gpt-6-astra",
-        "label": "GPT-6 Astra",
+    assert openai_models["gpt-6.3-astra"] == {
+        "id": "gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
         "source": "recommended",
         "available": None,
     }
-    assert openai_models["gpt-6-sol"]["label"] == "GPT-6 Sol"
+    assert openai_models["gpt-6.2-sol"]["label"] == "GPT-6.2 Sol"
     assert openai_models["gpt-6-luna"]["label"] == "GPT-6 Luna"
     assert openai["models"][0]["id"] == "old-model"
     assert openai["models"][0]["source"] == "current"
     assert openai["key_configured"] is False
     assert response.json()["model"] == "old-model"
-    assert {
-        "gpt-6-sol",
-        "gpt-6-luna",
-        "gpt-5.6",
-        "gpt-5.6-sol",
-        "gpt-5.6-terra",
-        "gpt-5.6-luna",
-    }.issubset({model["id"] for model in openai["models"]})
+    assert list(openai_models) == ["old-model", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-luna"]
 
 
 def test_setup_test_api_uses_form_values_without_network(tmp_path, monkeypatch) -> None:
@@ -291,7 +286,7 @@ def test_setup_test_api_uses_form_values_without_network(tmp_path, monkeypatch) 
         "/api/setup/test",
         json={
             "provider": "openai",
-            "model": "gpt-6-astra",
+            "model": "gpt-6.3-astra",
             "base_url": "https://api.openai.com/v1",
             "api_key": "sk-test-secret-1234",
         },
@@ -303,11 +298,11 @@ def test_setup_test_api_uses_form_values_without_network(tmp_path, monkeypatch) 
     assert data["ok"] is True
     assert data["tested"] is True
     assert data["tested_provider"] == "openai"
-    assert data["tested_model"] == "gpt-6-astra"
+    assert data["tested_model"] == "gpt-6.3-astra"
     assert calls["provider"] == "openai"
     assert calls["api_key"] == "sk-test-secret-1234"
     assert calls["base_url"] == "https://api.openai.com/v1"
-    assert calls["model"] == "gpt-6-astra"
+    assert calls["model"] == "gpt-6.3-astra"
     assert calls["kwargs"] == {"max_output_tokens": 8}
 
 
@@ -452,7 +447,7 @@ def test_setup_model_refresh_discovers_new_models_without_changing_saved_model(
         assert base_url == "https://api.openai.com/v1"
         assert api_key == "sk-refresh-secret"
         return [
-            {"id": "gpt-6-astra", "label": "gpt-6-astra"},
+            {"id": "gpt-6.3-astra", "label": "gpt-6.3-astra"},
             {"id": "gpt-5.6", "label": "gpt-5.6"},
         ]
 
@@ -478,8 +473,8 @@ def test_setup_model_refresh_discovers_new_models_without_changing_saved_model(
     assert models["gpt-5.6"]["source"] == "current"
     assert models["gpt-5.6"]["available"] is True
     assert "gpt-5.6-sol" not in models
-    assert models["gpt-6-astra"]["source"] == "recommended"
-    assert models["gpt-6-astra"]["available"] is True
+    assert models["gpt-6.3-astra"]["source"] == "recommended"
+    assert models["gpt-6.3-astra"]["available"] is True
     assert yaml.safe_load(config_path.read_text(encoding="utf-8"))["pantheon"]["hermes"][
         "model"
     ] == "old-model"
@@ -490,7 +485,7 @@ def test_setup_model_refresh_keeps_unlisted_current_model(tmp_path, monkeypatch)
     _write_minimal_config(tmp_path / "config" / "pantheon.yaml")
 
     async def fake_discover(provider, base_url, api_key):
-        return [{"id": "gpt-6-astra", "label": "gpt-6-astra"}]
+        return [{"id": "gpt-6.3-astra", "label": "gpt-6.3-astra"}]
 
     monkeypatch.setattr("pantheon.web.app.discover_provider_models", fake_discover)
     client = TestClient(create_app())
@@ -513,18 +508,18 @@ def test_setup_model_refresh_keeps_unlisted_current_model(tmp_path, monkeypatch)
     }
     model_map = {item["id"]: item for item in models}
     assert "gpt-5.6" not in model_map
-    assert model_map["gpt-6-astra"]["source"] == "recommended"
-    assert model_map["gpt-6-astra"]["available"] is True
+    assert model_map["gpt-6.3-astra"]["source"] == "recommended"
+    assert model_map["gpt-6.3-astra"]["available"] is True
 
 
-def test_setup_model_refresh_keeps_unlisted_recommended_model_only_when_current(
+def test_setup_model_refresh_distinguishes_recommendations_from_account_access(
     tmp_path, monkeypatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
     _write_minimal_config(tmp_path / "config" / "pantheon.yaml")
 
     async def fake_discover(provider, base_url, api_key):
-        return [{"id": "gpt-6-sol", "label": "gpt-6-sol"}]
+        return [{"id": "gpt-6.2-sol", "label": "gpt-6.2-sol"}]
 
     monkeypatch.setattr("pantheon.web.app.discover_provider_models", fake_discover)
     response = TestClient(create_app()).post(
@@ -532,23 +527,24 @@ def test_setup_model_refresh_keeps_unlisted_recommended_model_only_when_current(
         json={
             "provider": "openai",
             "api_key": "sk-refresh-secret",
-            "current_model": "gpt-6-astra",
+            "current_model": "gpt-6.3-astra",
         },
     )
 
     assert response.status_code == 200
     models = {item["id"]: item for item in response.json()["provider"]["models"]}
-    assert set(models) == {"gpt-6-astra", "gpt-6-sol"}
-    assert models["gpt-6-astra"]["source"] == "current"
-    assert models["gpt-6-astra"]["available"] is False
-    assert models["gpt-6-sol"]["available"] is True
+    assert set(models) == {"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6-luna"}
+    assert models["gpt-6.2-astra"]["available"] is False
+    assert models["gpt-6.3-astra"]["source"] == "current"
+    assert models["gpt-6.3-astra"]["available"] is False
+    assert models["gpt-6.2-sol"]["available"] is True
 
 
 def test_setup_model_refresh_uses_cache_after_provider_failure(tmp_path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     _write_minimal_config(tmp_path / "config" / "pantheon.yaml")
     outcomes = iter([
-        [{"id": "gpt-6-astra", "label": "gpt-6-astra"}],
+        [{"id": "gpt-6.3-astra", "label": "gpt-6.3-astra"}],
         RuntimeError("provider unavailable sk-refresh-secret"),
     ])
 
@@ -577,12 +573,12 @@ def test_setup_model_refresh_uses_cache_after_provider_failure(tmp_path, monkeyp
     assert "sk-refresh-secret" not in second.text
     cached_models = {item["id"]: item for item in second.json()["provider"]["models"]}
     assert cached_models["gpt-5.6"]["source"] == "current"
-    assert cached_models["gpt-6-astra"]["source"] == "recommended"
-    assert cached_models["gpt-6-astra"]["available"] is True
+    assert cached_models["gpt-6.3-astra"]["source"] == "recommended"
+    assert cached_models["gpt-6.3-astra"]["available"] is True
 
 
 @pytest.mark.parametrize(("provider", "endpoint", "model"), [
-    ("openai", "https://api.openai.com/v1", "gpt-6-astra"),
+    ("openai", "https://api.openai.com/v1", "gpt-6.3-astra"),
     ("gemini", GEMINI_BASE_URL, "gemini-4-neon"),
 ])
 def test_background_model_refresh_checks_configured_official_catalog_once_per_ttl(
@@ -677,7 +673,7 @@ def test_setup_status_reports_mixed_provider_matrix(tmp_path, monkeypatch) -> No
     assert status_resp.status_code == 200
     data = status_resp.json()
     assert data["setup_ready"] is False
-    assert data["summary_title"] == "Mixed providers · 3/4 configured · 0 verified"
+    assert data["summary_title"] == "Mixed providers · 4/5 configured · 0 verified"
     roles = {item["role"]: item for item in data["role_statuses"]}
     assert roles["hermes"]["provider_label"] == "OpenAI"
     assert roles["hephaestus"]["provider_label"] == "Anthropic"
@@ -860,7 +856,9 @@ def test_keyless_public_sync_updates_recommendations_without_claiming_access(tmp
         assert provider['catalog_source'] == 'documented'
         assert not provider['key_configured']
         assert provider['models'][0]['available'] is None
-        assert provider['models'][0]['label'] == 'new release'
+        assert any(model['label'] == 'new release' for model in provider['models'])
+        if provider_id == 'openai':
+            assert provider['models'][0]['id'] == 'gpt-6.3-astra'
 
 
 def test_gemini_verified_choice_is_independent_of_other_role_keys(tmp_path, monkeypatch):
@@ -884,3 +882,29 @@ def test_gemini_verified_choice_is_independent_of_other_role_keys(tmp_path, monk
     assert resp.status_code == 400
     assert "Athena" in resp.text and "OpenAI" in resp.text
     assert client.post("/api/media/settings", json={"vision_provider": "gemini"}).json()["health"]["vision"]["state"] == "untested"
+
+
+def test_openai_live_and_cached_menus_hide_legacy_preserve_current(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    _write_minimal_config(tmp_path / 'config/pantheon.yaml')
+    (tmp_path / '.env').write_text('OPENAI_API_KEY=local-catalog-test\n')
+
+    async def discover(*args, **kwargs):
+        return [{'id': name} for name in ('gpt-5.4-nano', 'gpt-5.4-mini-2026-03-17', 'gpt-4o',
+                                          'gpt-6.2-astra', 'gpt-6.4-preview')]
+
+    monkeypatch.setattr('pantheon.web.app.discover_provider_models', discover)
+    client = TestClient(create_app())
+    live = client.post('/api/setup/models', json={'provider': 'openai', 'current_model': 'gpt-5.4-nano'})
+    cached = next(p for p in client.get('/api/setup/status').json()['providers'] if p['id'] == 'openai')
+    assert cached['catalog_source'] == 'cache'
+    for source in [live.json()['provider'], cached]:
+        models = {item['id']: item for item in source['models']}
+        assert models['gpt-6.3-astra']['available'] is False
+        assert models['gpt-6.2-astra']['available'] is True
+        assert 'gpt-6.4-preview' in models
+        assert 'gpt-5.4-mini-2026-03-17' not in models and 'gpt-4o' not in models
+        if source is cached:
+            assert 'gpt-5.4-nano' not in models
+        else:
+            assert models['gpt-5.4-nano']['source'] == 'current'

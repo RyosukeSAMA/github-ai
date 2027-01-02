@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MEMORY_KINDS = {"note", "user_profile", "project", "agent", "task"}
-DEFAULT_MEMORY_ROLES = {"", "global", "hermes", "hephaestus", "athena", "apollo", "chronos"}
+DEFAULT_MEMORY_ROLES = {"", "global", "hermes", "hephaestus", "athena", "apollo", "chronos", "mnemosyne", "themis"}
 DEFAULT_SUGGESTION_STATUSES = {"pending", "saved", "ignored"}
 
 # A role scope affects who receives a memory. Ordinary verbs and the pronoun
@@ -22,6 +23,8 @@ ROLE_ALIASES = {
     "hephaestus": ("hephaestus", "赫菲斯托斯", "火神"),
     "athena": ("athena", "雅典娜"),
     "apollo": ("apollo", "阿波罗"),
+    "mnemosyne": ("mnemosyne", "谟涅摩绪涅", "记忆女神"),
+    "themis": ("themis", "忒弥斯"),
     "chronos": ("chronos", "克洛诺斯"),
 }
 
@@ -178,7 +181,7 @@ def _merge_pending_suggestions(conn: sqlite3.Connection) -> None:
         else:
             first[key] = row["id"]
     if first:
-        for row in conn.execute("SELECT role, content FROM memories"):
+        for row in conn.execute("SELECT role, content FROM memories WHERE id NOT IN (SELECT memory_id FROM memory_archive)"):
             matched = first.pop(_scoped_suggestion_key(row), None)
             if matched is not None:
                 redundant.append(matched)
@@ -341,6 +344,12 @@ class MemoryStore:
         return conn
 
     def _ensure_schema(self, conn: sqlite3.Connection) -> None:
+        conn.execute("""CREATE TABLE IF NOT EXISTS memory_actions (
+            seq INTEGER PRIMARY KEY, memory_id TEXT NOT NULL, action TEXT NOT NULL,
+            target TEXT NOT NULL, created REAL NOT NULL)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS memory_archive (
+            memory_id TEXT PRIMARY KEY REFERENCES memories(id) ON DELETE CASCADE,
+            action TEXT NOT NULL, target TEXT NOT NULL)""")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS memories (
@@ -514,7 +523,7 @@ class MemoryStore:
     ) -> tuple[list[dict[str, Any]], bool]:
         """Filter before pagination. Read one extra match to detect another page."""
         query = query.strip().lower()
-        clauses = []
+        clauses = ["id NOT IN (SELECT memory_id FROM memory_archive)"]
         params: list[Any] = []
         if kind:
             clauses.append("kind = ?")
@@ -534,7 +543,7 @@ class MemoryStore:
         # handles ASCII only, so leave other terms to the Python matcher.
         anchor = max((t for t in terms if t.isascii()), key=len, default="")
         if anchor:
-            clauses.append("instr(lower(content), ?) > 0")
+            clauses.append("instr(lower(content || ' ' || tags), ?) > 0")
             params.append(anchor)
         limit = max(1, min(limit, 200))
         offset = max(0, offset)
@@ -548,7 +557,7 @@ class MemoryStore:
         with self._connect() as conn:
             if query:
                 conn.create_function("matches_query", 1, matches)
-                clauses.append("matches_query(content)")
+                clauses.append("matches_query(content || ' ' || tags)")
             where = "WHERE " + " AND ".join(clauses) if clauses else ""
             rows = conn.execute(
                 f"SELECT * FROM memories {where} ORDER BY updated_at DESC, rowid DESC "
@@ -569,14 +578,14 @@ class MemoryStore:
         normalized_role = normalize_memory_role(role)
         with self._connect() as conn:
             rows = conn.execute(
-                "SELECT * FROM memories WHERE role IN ('', 'global', ?) "
+                "SELECT * FROM memories WHERE id NOT IN (SELECT memory_id FROM memory_archive) AND role IN ('', 'global', ?) "
                 "ORDER BY updated_at DESC, rowid DESC LIMIT 200",
                 (normalized_role,),
             ).fetchall()
         scored: list[tuple[float, dict[str, Any]]] = []
         now = _now()
         for row in rows:
-            content = row["content"].lower()
+            content = (row["content"] + " " + " ".join(map(str, _row_to_record(row)["tags"]))).lower()
             if identifiers and not any(pattern.search(content) for pattern in identifiers):
                 continue
             overlap = sum(bool(pattern.search(content)) for pattern in terms.values())
@@ -634,7 +643,7 @@ class MemoryStore:
             # Serialize lookup and insertion across independent Web/Desktop connections.
             conn.execute("BEGIN IMMEDIATE")
             existing_memory = conn.execute(
-                f"SELECT * FROM memories WHERE {match} LIMIT 1", params
+                f"SELECT * FROM memories WHERE {match} AND id NOT IN (SELECT memory_id FROM memory_archive) LIMIT 1", params
             ).fetchone()
             if existing_memory:
                 # A manual save may have superseded a suggestion since it was queued.
@@ -729,7 +738,7 @@ class MemoryStore:
             ).fetchone()
             role = checked_memory_role(row["role"])
             match, params = _suggestion_match(role, row["content"])
-            saved = conn.execute(f"SELECT * FROM memories WHERE {match} LIMIT 1", params).fetchone()
+            saved = conn.execute(f"SELECT * FROM memories WHERE {match} AND id NOT IN (SELECT memory_id FROM memory_archive) LIMIT 1", params).fetchone()
             if saved:
                 item = _row_to_record(saved)
             else:
@@ -752,6 +761,63 @@ class MemoryStore:
             conn.commit()
             return cur.rowcount > 0
 
+    def organize(self, action: str, identity: str, value: str = "") -> str:
+        """Explicit, scoped operations. A merged copy can always be restored by id."""
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            def lookup(key):
+                row = db.execute("SELECT * FROM memories WHERE id=? AND role IN ('','global','mnemosyne')",
+                                 (key,)).fetchone()
+                if not row:
+                    raise ValueError("Unknown local or global memory")
+                return _row_to_record(row)
+            item = lookup(identity)
+            if action == "restore":
+                if not db.execute("DELETE FROM memory_archive WHERE memory_id=?", (identity,)).rowcount:
+                    raise ValueError("Not archived")
+            elif action in {"tag", "alias"} and value:
+                tags = list(dict.fromkeys([*item["tags"], value[:200]]))
+                db.execute("UPDATE memories SET tags=?,updated_at=? WHERE id=?",
+                           (json.dumps(tags, ensure_ascii=False), _now(), identity))
+            elif action in {"archive", "expire", "merge"}:
+                if db.execute("SELECT 1 FROM memory_archive WHERE memory_id=? OR target=?",
+                              (identity, identity)).fetchone():
+                    raise ValueError("Restore archived copies first")
+                if action == "merge":
+                    target = lookup(value)
+                    if (value == identity or normalize_memory_role(target["role"]) != normalize_memory_role(item["role"])
+                            or _suggestion_key(target["content"]) != _suggestion_key(item["content"])
+                            or db.execute("SELECT 1 FROM memory_archive WHERE memory_id=?", (value,)).fetchone()):
+                        raise ValueError("Choose a different, active duplicate in the same scope")
+                else:
+                    value = ""
+                db.execute("INSERT INTO memory_archive VALUES(?,?,?)", (identity, action, value))
+                if action == "merge":
+                    # Keep the surviving record searchable by both sets of labels.
+                    tags = list(dict.fromkeys([*target["tags"], *item["tags"]]))
+                    db.execute("UPDATE memories SET tags=?,updated_at=? WHERE id=?",
+                               (json.dumps(tags, ensure_ascii=False), _now(), value))
+            else:
+                raise ValueError("Expected archive, expire, merge, restore, tag or alias with arguments")
+            db.execute("INSERT INTO memory_actions(memory_id,action,target,created) VALUES(?,?,?,?)",
+                       (identity, action, value, _now()))
+            return f"{action} {identity} {value}".strip()
+
+    def organization(self, archived=False):
+        with self._connect() as db:
+            if archived:
+                return [dict(row) for row in db.execute(
+                    "SELECT id,content,action,target FROM memories JOIN memory_archive ON id=memory_id "
+                    "WHERE role IN ('','global','mnemosyne')")]
+            seen, duplicates = {}, []
+            for row in db.execute("SELECT * FROM memories WHERE role IN ('','global','mnemosyne') "
+                                  "AND id NOT IN (SELECT memory_id FROM memory_archive) ORDER BY created_at"):
+                key = _scoped_suggestion_key(row)
+                if key in seen:
+                    duplicates.append(dict(id=row["id"], target=seen[key], content=row["content"]))
+                seen.setdefault(key, row["id"])
+            return duplicates
+
     def mark_used(self, memory_ids: list[str]) -> None:
         if not memory_ids:
             return
@@ -773,17 +839,30 @@ class MemoryStore:
             conn.commit()
             return cur.rowcount > 0
 
-    def clear(self) -> int:
+    @staticmethod
+    def _clear_preview(conn):
+        rows = [dict(row) for row in conn.execute(
+            "SELECT id,role,content FROM memories WHERE id NOT IN (SELECT memory_id FROM memory_archive) ORDER BY id")]
+        return {"items": rows, "revision": hashlib.sha256(json.dumps(rows).encode()).hexdigest()}
+
+    def clear_preview(self):
         with self._connect() as conn:
-            cur = conn.execute("DELETE FROM memories")
+            return self._clear_preview(conn)
+
+    def clear(self, *, revision=None) -> int:
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if revision is not None and self._clear_preview(conn)["revision"] != revision:
+                raise MemoryScopeConflictError("Memory changed. Review the list again.")
+            cur = conn.execute("DELETE FROM memories WHERE id NOT IN (SELECT memory_id FROM memory_archive)")
             conn.commit()
             return cur.rowcount
 
     def stats(self) -> dict[str, Any]:
         with self._connect() as conn:
-            total = conn.execute("SELECT COUNT(*) AS c FROM memories").fetchone()["c"]
+            total = conn.execute("SELECT COUNT(*) AS c FROM memories WHERE id NOT IN (SELECT memory_id FROM memory_archive)").fetchone()["c"]
             rows = conn.execute(
-                "SELECT kind, COUNT(*) AS c FROM memories GROUP BY kind ORDER BY kind"
+                "SELECT kind, COUNT(*) AS c FROM memories WHERE id NOT IN (SELECT memory_id FROM memory_archive) GROUP BY kind ORDER BY kind"
             ).fetchall()
             pending = conn.execute(
                 "SELECT COUNT(*) AS c FROM memory_suggestions WHERE status = 'pending'"

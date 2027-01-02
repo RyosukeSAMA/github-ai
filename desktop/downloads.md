@@ -1,10 +1,10 @@
 # Download and install Pantheon Desktop
 
-[Desktop guide](../docs/desktop.md) · [中文桌面指南](../docs/desktop.zh-CN.md) · [Download beta.29](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29)
+[Desktop guide](../docs/desktop.md) · [中文桌面指南](../docs/desktop.zh-CN.md) · [Download beta.30](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.30)
 
 Desktop is a separate native app. The stable `pantheon` one-line installer installs Web/CLI; it does not install Desktop. Desktop bundles its Python runtime: no Python, Node, Ubuntu or WSL installation is required to use its packaged app.
 
-**Mac first launch** — Beta.29 uses an ad-hoc signature without Apple notarization. Skip the withdrawn beta.28 Mac files. Quit Pantheon, open the verified DMG, drag Pantheon to Applications and eject the disk image. Open the copy in Applications. If macOS cannot verify the developer and you trust the download, use **System Settings → Privacy & Security → Open Anyway** for Pantheon if offered. Authenticate if prompted. For a damaged app, malware warning or mismatched checksum, stop and report the version and message. Keep Gatekeeper enabled. [Apple guidance](https://support.apple.com/en-us/102445)
+**Mac first launch** — Beta.30 uses an ad-hoc signature without Apple notarization. Skip the withdrawn beta.28 Mac files. Quit Pantheon, open the verified DMG, drag Pantheon to Applications and eject the disk image. Open the copy in Applications. If macOS cannot verify the developer and you trust the download, use **System Settings → Privacy & Security → Open Anyway** for Pantheon if offered. Authenticate if prompted. For a damaged app, malware warning or mismatched checksum, stop and report the version and message. Keep Gatekeeper enabled. [Apple guidance](https://support.apple.com/en-us/102445)
 
 ## Choose the installer for your computer
 
@@ -17,13 +17,13 @@ Open the [official Desktop beta releases](https://github.com/RyosukeSAMA/github-
 | Ubuntu 24.04 on Intel/AMD 64-bit | `linux-amd64.deb` | Open the package manager, or run `sudo apt install ./Pantheon-*-linux-amd64.deb` from the download directory. |
 | Linux 64-bit with AppImage support | `linux-x86_64.AppImage` | Mark the file executable, then open it. This format requires the desktop's AppImage/FUSE support. |
 
-macOS Intel, Windows ARM64 and Linux ARM64 installers are not currently published or established by the release matrix. Automated packaging on the three listed CI hosts does not establish every desktop environment or native permission behavior. Beta.29 lacks Apple notarization and Windows Authenticode signing.
+macOS Intel, Windows ARM64 and Linux ARM64 installers are not currently published or established by the release matrix. Automated packaging on the three listed CI hosts does not establish every desktop environment or native permission behavior. Beta.30 lacks Apple notarization and Windows Authenticode signing.
 
 For macOS, **Apple menu → About This Mac** shows the chip. On Windows, **Settings → System → About → System type** shows the CPU architecture. On Linux, `uname -m` should show `x86_64` for these Linux builds.
 
 ## Finding Iris
 
-[Desktop beta.29](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) includes Iris. Check the version of the actual release asset before downloading. Earlier builds can have a different set of roles. In a compatible build, choose **Capabilities → Media → Iris · Art studio** to select the image provider. [Image setup and costs](../docs/roles/iris.md)
+[Desktop beta.30](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.30) includes Iris. Check the version of the actual release asset before downloading. Earlier builds can have a different set of roles. In a compatible build, choose **Capabilities → Media → Iris · Art studio** to select the image provider. [Image setup and costs](../docs/roles/iris.md)
 
 ## Continue a project (beta.22 and later)
 

@@ -32,7 +32,7 @@
 #
 #   OpenAI (broad capabilities, US-based):
 #     provider: openai, base_url: https://api.openai.com/v1
-#     model: gpt-5.5
+#     model: gpt-6.2-sol
 #
 #   Anthropic Claude (strong reasoning + code):
 #     provider: anthropic, base_url: https://api.anthropic.com
@@ -60,7 +60,7 @@ pantheon:
     max_tokens: 4096
 
   # --------------------------------------------------------------------------
-  # Five specialists work with Hermes. Iris uses Media and Chronos runs locally.
+  # Seven specialists work with Hermes. Iris uses Media. Chronos and Mnemosyne run locally.
   # --------------------------------------------------------------------------
   roles:
     hephaestus:
@@ -75,7 +75,7 @@ pantheon:
     athena:
       name: "Athena (智慧之神)"
       description: "Researches and gathers information"
-      model: gpt-5.5                        # broad knowledge
+      model: gpt-6.2-sol                        # broad knowledge
       provider: openai
       temperature: 0.3
       tools: []
@@ -84,7 +84,7 @@ pantheon:
     apollo:
       name: "Apollo (艺术之神)"
       description: "Writes image prompts, lyrics, and storyboards"
-      model: gpt-5.4-mini                   # creative text / drafting
+      model: gpt-6-luna                   # creative text / drafting
       provider: openai
       temperature: 0.7
       tools: []
@@ -95,9 +95,26 @@ pantheon:
       description: "Generates an image from a visual brief"
       enabled: true  # Select an independent image model under Media.
 
+    mnemosyne:
+      name: "Mnemosyne (谟涅摩绪涅)"
+      effort: auto
+      tools: []
+      description: "Organizes local notes, decisions and SQLite memories"
+      provider: none
+      model: none
+      enabled: true
+
+    themis:
+      name: "Themis (忒弥斯)"
+      effort: auto
+      tools: []
+      description: "Reviews evidence, factual claims and security risks"
+      temperature: 0.1
+      enabled: true  # Inherits Athena's model until configured separately.
+
     chronos:
       name: "Chronos (时间之神)"
-      description: "Schedules and runs periodic tasks (no LLM)"
+      description: "Schedules reminders, timers and recurring checks"
       model: none
       provider: none
       tools: []

@@ -17,7 +17,7 @@ def is_responses_api_model(model: str) -> bool:
 class OpenAIClient(BaseLLMClient):
     """Calls OpenAI APIs. Uses Chat Completions for compatible endpoints."""
 
-    default_model = "gpt-5.5"
+    default_model = "gpt-6.3-astra"
     provider_name = "openai"
 
     def __init__(self, api_key: str = "", base_url: str | None = None) -> None:

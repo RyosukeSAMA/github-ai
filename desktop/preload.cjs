@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld('pantheonDesktop', Object.freeze({
   setUpdateChannel: value => ipcRenderer.invoke('desktop:update-channel',value),
   downloadUpdate: value => ipcRenderer.invoke('desktop:update-download',value),
   cancelUpdate: () => ipcRenderer.invoke('desktop:update-cancel'),
-  openUpdateInstaller: id => ipcRenderer.invoke('desktop:update-install',id),
+  openUpdateInstaller: (id,restart=false) => ipcRenderer.invoke('desktop:update-install',id,restart),
   revealUpdateInstaller: id => ipcRenderer.invoke('desktop:update-reveal',id),
   backups: () => ipcRenderer.invoke('desktop:backups'),
   backupWorkspace: options => ipcRenderer.invoke('desktop:backup',options),

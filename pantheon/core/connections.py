@@ -62,6 +62,15 @@ def normalized_config(config: dict) -> dict:
     for role in roles:
         if role.get('provider'):
             role['provider'] = role.get('provider_id') or provider_identity(role['provider'], old)
+    # Existing workspaces inherit the research model until a reviewer is assigned.
+    specialists = pantheon.get('roles') or {}
+    reviewer = specialists.get('themis', {})
+    if not reviewer.get('model') and not reviewer.get('provider'):
+        for source in (specialists.get('athena'), pantheon.get('hermes')):
+            if source and source.get('model') and source.get('provider'):
+                specialists['themis'] = {**reviewer, 'provider': source['provider'], 'model': source['model']}
+                pantheon['roles'] = specialists
+                break
     legacy_default = provider_identity('openai', old)
     if legacy_default != 'openai':
         for name in ('hephaestus', 'athena', 'apollo'):

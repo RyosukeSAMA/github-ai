@@ -2,13 +2,13 @@
 
 [English](desktop.md) · [首页](../README.zh-CN.md) · [Web](web.zh-CN.md) · [CLI](cli.zh-CN.md)
 
-**Desktop v0.5.0-beta.29** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
+**Desktop v0.5.0-beta.30** 内置 Python。装好应用，选一个项目文件夹，就可以开始配置。安装或更新 Desktop 不会升级单独安装的 `pantheon` 命令。
 
 ## 1. 安装应用
 
-从 [beta.29 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) 下载对应的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对 SHA-256。Windows 安装包尚未签名。
+从 [beta.30 发布页](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.30) 下载对应的安装包，按[下载说明](../desktop/downloads.md#verify-a-manual-download)对照 `SHA256SUMS.txt` 核对 SHA-256。Windows 安装包尚未签名。
 
-**Mac 首次打开**　beta.29 采用临时签名，未经 Apple 公证。请跳过已停用的 beta.28 Mac 安装包。退出 Pantheon，打开核对过的 DMG，将应用拖到“应用程序”，推出磁盘映像，再从“应用程序”启动。如果系统表示无法验证开发者，且你确认来源可信，可在“系统设置 → 隐私与安全性”中查找 Pantheon 对应的“仍要打开”，按提示验证身份。若提示“已损坏”、恶意软件或校验值不符，请停止安装并反馈版本及提示信息。保持系统安全检查开启。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
+**Mac 首次打开**　beta.30 采用临时签名，未经 Apple 公证。请跳过已停用的 beta.28 Mac 安装包。退出 Pantheon，打开核对过的 DMG，将应用拖到“应用程序”，推出磁盘映像，再从“应用程序”启动。如果系统表示无法验证开发者，且你确认来源可信，可在“系统设置 → 隐私与安全性”中查找 Pantheon 对应的“仍要打开”，按提示验证身份。若提示“已损坏”、恶意软件或校验值不符，请停止安装并反馈版本及提示信息。保持系统安全检查开启。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
 
 | 系统 | 文件名后缀 | 安装方式 |
 | --- | --- | --- |
@@ -34,7 +34,7 @@
 
 ## 4. 更新与恢复
 
-在 **Service & updates** 核对已装版本。接收预览版更新请选择 **Beta + Stable**。等任务结束后点 **Back up & open installer**，退出应用，安装后重新打开并核对版本。项目文件请另行备份。默认工作区备份不含凭据和配置。
+在 **Service & updates** 核对已装版本。接收预览版更新请选择 **Beta + Stable**。等任务结束后，支持自动更新的版本可点 **Update and restart**。若显示 **Back up & open installer**，请在备份后退出应用，安装后重新打开并核对版本。项目文件请另行备份。默认工作区备份不含凭据和配置。
 
 **Version recovery** 用于回退应用版本。恢复数据前，先用 **Backups & recovery → Inspect backup** 核对备份所属工作区。恢复后请检查暂停的任务再启用。远程服务需在所在主机上管理。[查看完整按钮说明](desktop/controls.zh-CN.md)
 
@@ -54,3 +54,11 @@
 - **插件**　点击插头或输入 `/plugins`。用 **Add plugin** 添加角色指令，用 **Connect server** 配置可信的本机程序或远程 HTTP MCP 服务。检查本机程序会在项目所在主机上启动它。连接后通过 `/mcp` 检查工具、角色范围和审批策略。移除连接会保留独立保存的凭据。
 - **语音**　在 **Capabilities → Media** 配置 OpenAI 音频转写。点击麦克风或输入 `/voice`，允许系统使用麦克风。再次点击停止并确认转写，录音最长两分钟。按 Esc 放弃录音。确认后音频和转写保存在项目所在主机，音频会发送到配置的转写服务，可能计费。文字插入草稿后可继续编辑。`/read` 用系统本地语音朗读最近的回复，Esc 停止。需要安装匹配的系统语音。
 - **思考强度**　输入 `/think` 或使用下拉菜单。Auto 沿用模型默认设置。DeepSeek V4 支持关闭思考，OpenAI Responses、Gemini 和 DeepSeek V4 按模型支持程度使用原生参数。其余选项通过任务指令引导，不能保证改变模型的推理预算。Iris 和 Chronos 不使用此设置。
+
+## 本版源码中的八神议会
+
+输入 `/mnemosyne` 选择本地知识库，再发送 `/notes 项目名` 检索 Markdown，或用 `/decisions` 查看决策。输入 `/themis` 选择独立审校，另起一行写 `git diff` 或 `read README.md` 提供证据。审校证据会发给你为 Themis 选择的模型，请先确认资料可分享。思考强度对 Mnemosyne 调节本地召回数量，对 Themis 调节证据长度和模型支持的推理强度。
+
+[本地知识库命令](roles/mnemosyne.md) · [只读验证范围](roles/themis.md)
+
+支持自动重启的客户端会先核验安装包、备份工作区，等旧进程退出再安装并重启。系统可能要求确认。beta.29 仍需按旧流程完成一次手动安装。

@@ -251,7 +251,7 @@ function createDesktopComposer() {
     const version = revision;
     const suffix = localDraftSuffix(draft,state.detail?.messages||[]);
     if (suffix) return suggest(draft,suffix,version);
-    if (preference!=='model' || state.offline || state.sending) return;
+    if (['role:mnemosyne','role:themis'].includes($('#mode').value) || preference!=='model' || state.offline || state.sending) return;
     timer = setTimeout(async()=>{
       if (revision!==version || !selection || state.offline || !inTask() || input().value!==draft || input()!==document.activeElement) return;
       if (busy) {timer=setTimeout(update,500);return;}
@@ -272,6 +272,7 @@ function createDesktopComposer() {
   }
   function intercept() {
     if (voiceDraft.busy()) {toast('Finish dictation before sending.');return true;}
+    if ($('#mode').value==='role:mnemosyne' && /^\/(notes|index|pending|extract|decisions|duplicates|archived)$/.test(input().value)) return false;
     if (!commandPattern.test(input().value)) return false;
     const name = input().value.slice(1).toLowerCase();
     const item = commands.find(([key])=>key===name);

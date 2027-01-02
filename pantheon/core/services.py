@@ -42,7 +42,9 @@ class WorkspaceServices:
     def memory_context(self, content: str, role: str):
         return self.memory.context_block(content, role=role)
 
-    def process_input(self, content: str) -> dict[str, list]:
+    def process_input(self, content: str, mode="auto") -> dict[str, list]:
+        if mode == 'role:themis' or (mode == 'role:mnemosyne' and content.startswith('/')):
+            return {'saved': [], 'suggestions': []}
         detected = detect_memory_candidate(content)
         if not detected:
             return {'saved': [], 'suggestions': []}
@@ -53,13 +55,18 @@ class WorkspaceServices:
         return {'saved': [], 'suggestions': [suggestion] if suggestion.get('status') == 'pending' else []}
 
     def capture_result(self, task: str, result: dict, mode: str) -> None:
+        if mode in {'role:themis', 'role:mnemosyne'} or any(
+            (s.get('role') if isinstance(s, dict) else getattr(s, 'role', None)) in {'themis','mnemosyne'}
+            for s in result.get('steps', [])
+        ):
+            return
         settings = self.memory.settings()
         content = str(result.get('content') or '').strip()
         if not settings['enabled'] or not settings['auto_capture'] or not content:
             return
         clean_mode = (mode or '').strip().lower()
         role = clean_mode.removeprefix('role:').strip()
-        if role in {'chronos', 'iris'}:
+        if role in {'chronos', 'iris', 'mnemosyne'}:
             return
         scope = normalize_memory_role(role)
         # Only orchestration modes may publish summaries to every role.
@@ -97,6 +104,14 @@ class WorkspaceServices:
         hermes.parallel_workers = self.readiness.preference('parallel_workers', 3)
         hermes.replan_attempts = self.readiness.preference('replan_attempts', 1)
         hermes.parallel_policy = self.parallel_safe
+        vault = pantheon.get_role('mnemosyne')
+        if vault is not None:
+            vault.memory = self.memory
+            vault.project = self.project
+        review = pantheon.get_role('themis')
+        if review is not None:
+            review.project = self.project
+            review.paths = self.paths
         chronos = pantheon.get_role('chronos')
         if chronos is not None:
             chronos.config['scheduler'] = self.scheduler

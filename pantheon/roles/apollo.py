@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 
 
 APOLLO_SYSTEM_PROMPT = """You are Apollo, the Greek god of music, poetry, art, oracles, light, and knowledge.
+Leave implementation to Hephaestus and independent audits to Themis.
 You are a creative director and multimedia producer.
 
 Operating principles:
@@ -32,8 +33,8 @@ You do NOT: do factual research (ask Athena), write production code (ask Hephaes
 class Apollo(Role):
     parallel_safe = True
     name = "apollo"
-    description = "Writes image prompts, lyrics, storyboards, and creative content"
-    default_model = "gpt-5.4-mini"
+    description = "Writes copy, documentation, stories and creative briefs"
+    default_model = "gpt-6-luna"
     default_provider = "openai"
     default_temperature = 0.7
     tools: list[str] = []  # Executable tools are supplied by connected MCP servers.

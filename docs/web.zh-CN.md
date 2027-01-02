@@ -28,7 +28,7 @@ pantheon web
 | v0.4.0 | Use one model for all AI roles | **Apply to all AI roles → Save new chat defaults** |
 | main | Use one model for all chat roles | **Apply to all chat roles → Save new chat defaults** |
 
-一个连接就能供 Hermes、Hephaestus、Athena 和 Apollo 使用。Chronos 在本机调度。**Current chat only** 仅改当前会话。保存默认值后，新会话和读取同一配置的后续 CLI 任务会使用新设置。已有会话保留原来的选择。
+一个连接就能供 Hermes、Hephaestus、Athena、Apollo 和 Themis 使用。Chronos 和 Mnemosyne 在本机运行。**Current chat only** 仅改当前会话。保存默认值后，新会话和读取同一配置的后续 CLI 任务会使用新设置。已有会话保留原来的选择。
 
 [查看连接示例](images/pantheon-connections.png) · [查看 main 模型分配示例](images/pantheon-role-models.png)
 
@@ -47,3 +47,9 @@ pantheon web
 ## 纠正历史记忆（main 构建版本）
 
 打开 **Settings → Memory**，在筛选区选择 **Global** 和 **Task summaries**，检查旧版本保存的全局任务摘要。检查误归火神的笔记可选 **Hephaestus** 和 **Remember requests**。逐条核对内容，选择正确的角色，点击 **Change scope**。改为 **Global** 后所有角色都能使用这条记忆。修改保留原文和使用记录，升级不会批量迁移旧数据。
+
+## 本版源码中的八神议会
+
+输入 `/mnemosyne` 选择本地知识库，再发送 `/notes 项目名` 检索 Markdown，或用 `/decisions` 查看决策。输入 `/themis` 选择独立审校，另起一行写 `git diff` 或 `read README.md` 提供证据。审校证据会发给你为 Themis 选择的模型，请先确认资料可分享。思考强度对 Mnemosyne 调节本地召回数量，对 Themis 调节证据长度和模型支持的推理强度。
+
+[本地知识库命令](roles/mnemosyne.md) · [只读验证范围](roles/themis.md)

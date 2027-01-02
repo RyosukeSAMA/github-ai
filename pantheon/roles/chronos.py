@@ -13,6 +13,7 @@ log = logging.getLogger(__name__)
 
 
 CHRONOS_SYSTEM_PROMPT = """You are Chronos, the personification of time in Greek mythology.
+Only handle time and scheduling. Leave knowledge and memory curation to Mnemosyne.
 You are the scheduler. You do not write code or do research; you ensure things happen on time.
 
 Operating principles:
@@ -24,7 +25,7 @@ Operating principles:
 
 class Chronos(Role):
     name = "chronos"
-    description = "Schedules and runs periodic tasks (no LLM needed)"
+    description = "Schedules reminders, timers and recurring checks"
     default_model = ""  # no LLM
     default_provider = ""
     default_temperature = 0.0

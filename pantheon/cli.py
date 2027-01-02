@@ -56,6 +56,8 @@ ROLE_COLORS = {
     "apollo": "#a13bb2",
     "iris": "#8961d6",
     "chronos": "#238636",
+    "mnemosyne": "#229b98",
+    "themis": "#cd5163",
     "hermes": BRAND_COLOR,
 }
 
@@ -694,6 +696,7 @@ def chat(session: str | None = typer.Option(None, '--session', help='Explicit sa
          role: str | None = typer.Option(None, '--role'),
          multi: bool = typer.Option(False, '--multi'),
          config: str | None = typer.Option(None, '--config'),
+         effort: str = typer.Option('auto', '--effort', help='auto, off, low, medium or high'),
          stream: bool = typer.Option(True, '--stream/--no-stream')):
     """Continue an explicit terminal conversation. /exit, /clear, /mode, /help."""
     from pantheon.core.cli_sessions import CliSessions
@@ -727,7 +730,7 @@ def chat(session: str | None = typer.Option(None, '--session', help='Explicit sa
             if prompt.strip() in {'/exit','/quit'}:
                 break
             if prompt.strip() == '/help':
-                console.print('/exit · /clear (clear this CLI history) · /mode auto|multi|role:NAME', markup=False)
+                console.print('/exit · /clear (clear this CLI history) · /mode auto|multi|role:NAME · /mnemosyne · /themis', markup=False)
                 continue
             with store.lock(identity):
                 value = store.load(identity)  # Another process may have completed a turn.
@@ -736,6 +739,14 @@ def chat(session: str | None = typer.Option(None, '--session', help='Explicit sa
                         value['messages'] = []
                         store.save(value)
                     continue
+                turn_mode = value['mode']
+                command, _, rest = prompt.partition(' ')
+                if command in {'/themis', '/mnemosyne'}:
+                    turn_mode = 'role:' + command[1:]
+                    if rest.strip():
+                        prompt = rest.strip()
+                    else:
+                        prompt = '/mode ' + turn_mode
                 if prompt.startswith('/mode '):
                     mode = prompt[6:].strip()
                     if mode not in {'auto','multi'} and mode not in {'role:'+name for name in p.list_roles()}:
@@ -748,7 +759,8 @@ def chat(session: str | None = typer.Option(None, '--session', help='Explicit sa
                     raise ValueError('This session is full. Start another --session.')
                 history = bounded_history([item for item in value['messages'] if item.get('success', True)])
                 try:
-                    result = p.ask(prompt, mode=value['mode'], history=history,
+                    result = p.ask(prompt, mode=turn_mode, history=history,
+                                   **({'effort': effort} if effort != 'auto' else {}),
                                    on_event=_text_stream_event if stream else None)
                 except KeyboardInterrupt:
                     console.print('Turn interrupted. Earlier history is retained; inspect Task history before retrying.')
@@ -777,7 +789,7 @@ def ask(
         None,
         "--role",
         "-r",
-        help="Force a specific role (hephaestus, athena, apollo, iris, chronos).",
+        help="Force a specific role (hephaestus, athena, apollo, iris, chronos, mnemosyne, themis).",
     ),
     multi: bool = typer.Option(
         False,
@@ -798,6 +810,7 @@ def ask(
     raw: bool = typer.Option(False, "--raw", help="Output raw JSON instead of formatted text."),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Verbose logging."),
     stream: bool = typer.Option(False, "--stream", help="Print incremental text as it arrives."),
+    effort: str = typer.Option("auto", "--effort", help="auto, off, low, medium or high"),
     file: list[Path] | None = typer.Option(None, '--file', help='Attach an image or PDF; repeat for multiple files.', exists=True, dir_okay=False),
 ) -> None:
     """Ask the Pantheon to do something."""
@@ -851,6 +864,8 @@ def ask(
             fail(ValueError('Acceptance contract not found in this workspace.'))
         acceptance = p.services.delivery.acceptance_context({'id': saved['id'], 'version': saved['version']})
     delivery_options = {'acceptance': acceptance} if acceptance else {}
+    if isinstance(effort, str) and effort != 'auto':
+        delivery_options['effort'] = effort
     started_at = time.perf_counter()
     try:
         if raw:
@@ -1128,7 +1143,7 @@ def list_roles(
     for name in role_names:
         role = p.get_role(name)
         desc = role.config.get("description") or role.description
-        if name == "chronos":
+        if name in {"chronos", "mnemosyne"}:
             add_role(name, "", "", "No model required", desc, "local")
         elif name == "iris":
             media = p.services.media.status()

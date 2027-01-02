@@ -214,7 +214,7 @@ def test_connection_disable_remove_and_reenable_do_not_retarget_roles(chat_runti
     runtime, client, calls = chat_runtime
     original = client.get('/api/setup/status').json()['role_statuses']
     refs = client.get('/api/connections/deepseek/references').json()
-    assert set(refs['saved_roles']) == {'hermes','hephaestus','athena','apollo'}
+    assert set(refs['saved_roles']) == {'hermes','hephaestus','athena','apollo','themis'}
     assert client.post('/api/connections/deepseek/manage', json={'action':'disable'}).status_code == 409
     assert client.post('/api/connections/deepseek/manage', json={'action':'disable','acknowledge_references':True}).status_code == 200
     failed = client.post('/api/ask', json={'task':'blocked', 'overrides':{'hermes':{'provider':'deepseek','model':'test'}}})

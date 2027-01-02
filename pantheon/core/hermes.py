@@ -17,6 +17,7 @@ from pantheon.core.calls import call_scope
 from pantheon.core.context import bounded_history, conversation_task
 from pantheon.core.results import result_payload
 from pantheon.core.router import Router
+from pantheon.core.specialists import needs_review, route_mode
 from pantheon.roles.iris import requests_image
 
 CURRENT_STEP: ContextVar[int] = ContextVar('pantheon_step', default=1)
@@ -62,7 +63,7 @@ class Hermes:
 
     def dispatch(self, task: Task, on_event=None, *, resume_checkpoint: dict | None = None) -> dict[str, Any]:
         from pantheon.core.budgets import TASK_ID
-        task = replace(task, history=bounded_history(task.history))
+        task = replace(task, history=bounded_history(task.history), mode=route_mode(task.content, task.mode))
         budget_token = TASK_ID.set(task.task_id)
         store = self.task_store
         self.active_task_id = task.task_id
@@ -84,7 +85,9 @@ class Hermes:
             raise
         try:
             self.active_acceptance_context = task.acceptance
-            self.active_project_context = self.project_context_provider(task.content, 'hermes') if callable(self.project_context_provider) else ''
+            self.active_project_context = self.project_context_provider(task.content, 'hermes') if task.mode not in {'role:themis','role:mnemosyne'} and callable(self.project_context_provider) else ''
+            if task.attachments and task.mode in {"role:mnemosyne", "role:themis"}:
+                raise ValueError("This specialist only accepts text. Remove the attachments.")
             if task.attachments:
                 self._checkpoint()
                 media_context = (resume_checkpoint or {}).get('media_context')
@@ -147,6 +150,11 @@ class Hermes:
         if task.skill and requested_skill is None:
             return self._skill_error(task.skill, "is not installed or is disabled")
 
+        if task.mode in {"auto", "multi", "role:hephaestus"} and needs_review(task.content):
+            return self._run_multi(task, Plan(reasoning="Engineering with independent release review", steps=[
+                PlanStep("hephaestus", task.content, skill=task.skill or ""),
+                PlanStep("themis", "Verify the change against the request and local diff.", kind="review", depends_on=[1]),
+            ]), on_event)
         if task.mode.startswith("role:"):
             role_name = task.mode.split(":", 1)[1]
             if requested_skill and not self._skill_applies_to_role(requested_skill, role_name):
@@ -338,6 +346,8 @@ class Hermes:
             role_name=role_name,
             on_event=on_event,
         )
+        if role_name == "mnemosyne":
+            memories = result.metadata.get("memory_matches", [])
         if memories:
             result.metadata["memory_matches"] = memories
         if skills:
@@ -429,7 +439,7 @@ class Hermes:
                 collect(step.depends_on)
                 context = list(task.context) + [context_entry(dependency - 1, outputs[dependency - 1]) for dependency in sorted(ancestors)]
                 compact = getattr(self.router, 'compact_context', None)
-                if callable(compact):
+                if callable(compact) and step.role != "themis":
                     compacted = compact(context, checkpoint=self._checkpoint)
                     if compacted is not context:
                         context = compacted
@@ -442,6 +452,12 @@ class Hermes:
                     step_index=index + 1, total_steps=total, step_kind=step.kind, deliverable=step.deliverable,
                     acceptance_criteria=step.acceptance_criteria, incoming_messages=[item.to_dict() for item in incoming]),
                     mode='role:' + step.role, skill=step.skill or task.skill, context=context, history=list(task.history), task_id=task.task_id)
+                if step.role == 'mnemosyne' or (step.role == 'themis' and (
+                    step.kind != 'review' or not step.depends_on
+                    or any(plan.steps[n-1].role == 'themis' for n in step.depends_on)
+                )):
+                    return TaskResult(step.role, 'Local recall requires direct selection. Themis only reviews.',
+                                      success=False, error='invalid_plan')
                 if step.role == 'iris':
                     if step.kind in {'review', 'revision'}:
                         return TaskResult('iris', 'Iris only generates images.', success=False, error='invalid_plan')
@@ -572,7 +588,7 @@ class Hermes:
             self.task_store.update_checkpoint(self.active_task_id, phase='synthesizing')
         context = [context_entry(index, result) for index, result in enumerate(outputs)]
         compact = getattr(self.router, 'compact_context', None)
-        if callable(compact):
+        if callable(compact) and not any(item.role == "themis" for item in outputs):
             context = compact(context, checkpoint=self._checkpoint)
         self._emit(on_event, 'summary_start', {'role': 'hermes', 'task': 'Synthesize completed results',
                                               'description': 'Preparing the final answer', 'total': total})
@@ -582,7 +598,10 @@ class Hermes:
             self._checkpoint()
             self._emit(on_event, 'summary_chunk', {'role':'hermes', 'text':text})
         with call_scope('hermes', 'synthesis', sink=summary_delta if callable(on_event) else None):
-            summary = self.router.summarize(conversation_task(task.content, task.history), successful) if successful else 'No steps completed successfully.'
+            if any(item.role == "themis" for item in outputs):
+                summary = "\n\n".join(f"## {item.role.title()}\n{item.content}" for item in outputs)
+            else:
+                summary = self.router.summarize(conversation_task(task.content, task.history), successful) if successful else 'No steps completed successfully.'
         for output in outputs:
             if output.success and output.metadata.get('media') and output.content not in summary:
                 summary += '\n\n' + output.content
@@ -728,6 +747,8 @@ Workflow rules:
             name: {"description": getattr(role, "description", "")}
             for name, role in self.roles.items()
         }
+        # Local notes must never become a planner-selected handoff to another model.
+        descriptions.pop('mnemosyne', None)
         if not self.image_allowed:
             descriptions.pop('iris', None)
         if callable(self.skill_catalog_provider):
@@ -737,7 +758,7 @@ Workflow rules:
         return descriptions
 
     def _force_multi_plan(self, task: Task, single_plan: Plan) -> Plan:
-        runnable_roles = [name for name in self.roles if name not in {'chronos', 'iris'}]
+        runnable_roles = [name for name in self.roles if name not in {'chronos', 'iris', 'mnemosyne'}]
         if single_plan.single_role == 'iris' and 'iris' in self.roles:
             runnable_roles.append('iris')
         if len(runnable_roles) < 2:
@@ -757,6 +778,8 @@ Workflow rules:
             else preferred[0]
         )
 
+        if primary == 'themis':
+            return single_plan
         ordered: list[str] = []
         if "athena" in preferred and primary != "athena":
             ordered.append("athena")
@@ -824,7 +847,7 @@ Workflow rules:
         task: Task,
         role_name: str,
     ) -> tuple[Task, list[dict[str, Any]], list[dict[str, Any]]]:
-        if role_name == 'iris':
+        if role_name in {'iris', 'mnemosyne', 'themis'}:
             return task, [], []
         blocks: list[str] = []
         memories: list[dict[str, Any]] = []
@@ -875,7 +898,7 @@ Workflow rules:
             self._checkpoint()
             self._emit(on_event, 'step_chunk', {'index': CURRENT_STEP.get() - 1,
                        'role': role_name, 'text': text})
-        with call_scope(role_name, 'execution', sink=delta if callable(on_event) else None):
+        with call_scope(role_name, 'execution', sink=delta if callable(on_event) and role_name != "themis" else None):
             return self._run_role_inner(role, task, context, role_name, on_event)
 
     def _run_role_inner(
@@ -923,6 +946,8 @@ Workflow rules:
                     result = TaskResult(role_name, message, success=False, error=str(exc) if isinstance(exc, ValueError) else message)
                 self._checkpoint()
                 return result
+        if role_name in {'mnemosyne', 'themis'}:
+            return result
         executor = self.mcp_tool_executor
         if not callable(executor):
             return result

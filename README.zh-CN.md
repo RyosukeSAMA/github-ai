@@ -29,7 +29,7 @@
 
 </div>
 
-![Pantheon Web UI 的月光神殿与 Iris 绘图入口](docs/images/pantheon-web-temple-v2-dark.png)
+![Pantheon Web 的月光神殿与八神议会](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">晨光浅色</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">月光暗色</a> · <a href="docs/web-appearance.md">更多截图与验证说明</a></p>
 
@@ -37,15 +37,17 @@
 
 Pantheon 把一个需求变成可观察、可控制的本地协作流程。使用 **Auto** 让 Hermes 自动选择合适的神，切换到 **Multi-role** 发起明确的多角色协作，也可以直接与某位神对话。桌面端、Web UI、CLI 和 Python SDK 共用同一套核心。
 
-### Iris 加入 Pantheon
+### 认识八神议会
 
-为旅行网站做封面时，可以先让 **Apollo** 写三版构图，选好一版，再交给 **[Iris](docs/roles/iris.md)** 生成图片。Iris 单独使用 Gemini 或 OpenAI 绘图模型，四个聊天角色可以继续用原来的模型。保存设置不调用 API，生成图片可能收费。
+用 **Mnemosyne** 找回项目此前的决策，再让 **Themis** 对照指定文件独立核实相关说法。
 
-![Pantheon 桌面端 beta.26，已选中绘图角色 Iris](docs/desktop/iris-council.png)
+为旅行网站做封面时，可以先让 **Apollo** 写三版构图，选好一版，再交给 **[Iris](docs/roles/iris.md)** 生成图片。Iris 单独使用 Gemini 或 OpenAI 绘图模型，五个聊天角色可以继续用原来的模型。保存设置不调用 API，生成图片可能收费。
+
+![Pantheon 桌面端的八神议会，已选中 Mnemosyne](docs/desktop/eight-council.png)
 
 [Web 绘图设置](docs/images/pantheon-media.jpg) · [桌面端绘图设置](docs/desktop/iris-media.png) · [CLI 配置与测试](docs/workflows.zh-CN.md)
 
-> **版本提示**　以上截图来自当前源码和桌面端 beta.26。下方一行安装使用稳定版 v0.4.0，不包含 Iris。要在 Web 或 CLI 试用，请按[源码安装步骤](#source-install)操作。桌面安装包以 [Releases](https://github.com/RyosukeSAMA/github-ai/releases) 实际附件为准。
+> **版本提示**　八神议会截图来自本版源码。Desktop beta.29 尚不含两位新角色。下方一行安装使用稳定版 v0.4.0，不包含 Iris。要在 Web 或 CLI 试用，请按[源码安装步骤](#source-install)操作。桌面安装包以 [Releases](https://github.com/RyosukeSAMA/github-ai/releases) 实际附件为准。
 
 ## 当前能力
 
@@ -79,12 +81,12 @@ Pantheon 按工作区在本机保存会话、记忆和定时任务。多个工�
 
 | 使用指南 | 安装方式 | 第一步 |
 | --- | --- | --- |
-| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.29](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
+| [Desktop](docs/desktop.zh-CN.md) | [v0.5.0-beta.30](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.30) · 内置 Python | 选择项目文件夹，打开 **Models & connections** |
 | [Web](docs/web.zh-CN.md) | 稳定版 v0.4.0 或 main | `pantheon web` → **Settings → Setup** → **Models** |
 | [CLI](docs/cli.zh-CN.md) | 稳定版 v0.4.0 | 先在 Web 保存默认模型，再运行 `pantheon roles` |
 | [CLI](docs/cli.zh-CN.md) | 源码版 main | `pantheon setup` → `pantheon roles` |
 
-Desktop 与单独安装的 Web/CLI 分别更新。Web 和 CLI 命令请在目标项目文件夹内执行。四个聊天角色可共用一个云端 API 密钥或本地 Ollama 模型。真实测试和云端任务可能计费。
+Desktop 与单独安装的 Web/CLI 分别更新。Web 和 CLI 命令请在目标项目文件夹内执行。五个聊天角色可共用一个云端 API 密钥或本地 Ollama 模型。真实测试和云端任务可能计费。
 
 ### Web 与 CLI 稳定版
 
@@ -161,10 +163,10 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 | **[Iris](docs/roles/iris.md)** | 视觉与多媒体设计 | 在 Media 单独选择 Gemini 或 OpenAI 绘图模型 | 每次生成一张，受账户权限和预算限制 |
 | **[Hephaestus](docs/roles/hephaestus.md)** | 工程开发、编码与测试 | 按角色配置 | 文件或终端改动通过 Workspace 或已授权 MCP 完成 |
 | **[Chronos](docs/roles/chronos.md)** | 时间、日程与巡检 | 无 LLM | 仅在 Pantheon Web 服务运行时执行 |
-| **[Mnemosyne](docs/roles/mnemosyne.md)** | 内置 Obsidian 式本地知识库与长期记忆 | 已文档化的议会角色 | 当前源码把记忆保存在 `<data>/memory.sqlite`；Mnemosyne 尚未注册为可运行角色 |
-| **[Themis](docs/roles/themis.md)** | 独立审校、事实核查与安全把关 | 已文档化的议会角色 | 只审不产；Themis 尚未注册为可运行角色 |
+| **[Mnemosyne](docs/roles/mnemosyne.md)** | 内置 Obsidian 式本地知识库与长期记忆 | 本地运行，无需模型 | 按作用域召回，支持别名、双向链接与可恢复归档 |
+| **[Themis](docs/roles/themis.md)** | 独立审校、事实核查与安全把关 | 可配置聊天模型 | 只读验证，按证据裁决 |
 
-当前源码注册了 Hermes、Hephaestus、Athena、Apollo、Iris 和 Chronos。Mnemosyne 与 Themis 现已具备角色说明、海报和头像。在这两位神接入运行时之前，Memory 仍是 SQLite 存储服务，审校仍由现有专家和 Skills 完成。
+本版源码支持八位神。输入 `/mnemosyne` 检索本地知识，或用 `/themis` 独立核验。已发布的 Desktop beta.29 和稳定版 v0.4.0 不含这两位角色。
 
 角色 Prompt 本身不会自动获得外部工具。第三方工具必须先连接，再分配给对应神，并通过 MCP 策略授权后，Pantheon 才会执行。
 
@@ -185,7 +187,7 @@ Hermes、Hephaestus、Athena 和 Apollo 都可以在 Settings 中分别设置不
 
 ### Memory
 
-Memory 保存在 `<data>/memory.sqlite`，可以设为全局，或只作用于 Hermes、Hephaestus、Athena、Apollo、Chronos 中的某个角色。在八神议会中，[Mnemosyne](docs/roles/mnemosyne.md) 是这座本地知识库的命名主人。当前源码仍把 Memory 作为工作区服务提供，还不能直接点选 Mnemosyne 对话。
+Mnemosyne 可检索 `<data>/memory.sqlite`、本地 Markdown 和项目决策。直接召回仅包含全局和她自己的记忆，其他角色的专属记忆仍然隔离。Iris 无记忆作用域，Themis 的审校结果不会自动写入记忆。
 
 - 说“记住……”或使用 `/remember` 可以明确保存记忆。
 - Pantheon 可以从普通对话中提出记忆建议，由用户一键确认。
@@ -239,7 +241,7 @@ GitHub、Context7 和 Figma Desktop 是连接表单预设，不是 Pantheon 内�
 
 **Web/CLI 的 main 源码版和 Desktop beta.28** 支持 Iris、Gemini。稳定版 v0.4.0 用 `pantheon media` 查看 JSON 设置，没有 Iris 角色。下方命令以 main 为例，请按需单独执行。
 
-在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。命令行用 `pantheon media status` 查看状态，用 `pantheon media setup` 逐项设置。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。四个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
+在 **Settings → Setup** 保存 Gemini 或 OpenAI 连接，然后打开 **Settings → Media → Iris · Art studio**，选择绘图供应商并点击 **Save Iris settings**。在 **Read images & PDFs** 单独保存读图模型。Gemini 聊天、读图和 Iris 绘图可共用一把 Google AI Studio 密钥，三项能力分别验证。桌面版入口是 **Capabilities → Media**。命令行用 `pantheon media status` 查看状态，用 `pantheon media setup` 逐项设置。选择 Iris 并输入画面描述即可生成一张图片，可能产生费用。五个聊天角色的模型保持不变。只需要提示词时可以选 Apollo。详见[多模态与恢复指南](docs/workflows.zh-CN.md)。
 
 请替换示例路径和 `TASK_ID`。导出时使用新文件名，避免覆盖之前的归档。
 
@@ -257,7 +259,7 @@ pantheon tasks --archive TASK_ID > result.json
 
 ### CLI
 
-![Pantheon 命令行的飞翼神殿图标，以及 Hermes 可调度的五位专家和各自的模型](docs/images/pantheon-cli.svg)
+![Pantheon 命令行的飞翼神殿图标，以及 Hermes 可调度的七位专家和各自的模型](docs/images/pantheon-cli.svg)
 
 *这是配置示意图，并非实时截图。模型可用性取决于版本和提供商；图中的 API 调用尚未测试。*
 
@@ -267,7 +269,7 @@ pantheon tasks --archive TASK_ID > result.json
 
 | 命令 | 用途 |
 | --- | --- |
-| `pantheon setup` | 给四个聊天角色统一选择模型，或只改一个角色 |
+| `pantheon setup` | 给五个聊天角色统一选择模型，或只改一个角色 |
 | `pantheon setup athena` | 只改 Athena，其他角色保持原样 |
 | `pantheon setup iris` | 单独设置当前工作区的绘图模型 |
 | `pantheon roles` | 查看模型名称、API 调用 ID 和本地记录的验证状态 |
@@ -363,7 +365,7 @@ Pantheon 面向本机使用。以下限制对应当前源码。
                               │
             聊天模型   ·   绘图模型   ·   本地调度
 
-议会身份还包括 Mnemosyne（本地知识库）与 Themis（独立审校）。当前运行时注册上表六位角色。
+       Mnemosyne（本地知识库） · Themis（独立审校）
 
 Web 运行时：SSE Activity · Workspace · Preview · Files · Terminal
 本地状态：.env · pantheon.yaml · <data>/ · 浏览器会话
@@ -384,7 +386,7 @@ pantheon/
 │   ├── memory.py          # SQLite Memory
 │   └── scheduler.py       # 持久化 Chronos 任务
 ├── llm/                   # OpenAI-compatible、Gemini、Anthropic、Ollama 客户端
-├── roles/                 # 运行时：Hermes、Hephaestus、Athena、Apollo、Iris、Chronos
+├── roles/                 # 运行时：Hermes、Hephaestus、Athena、Apollo、Iris、Chronos、Mnemosyne、Themis
 ├── skills/                # 6 个内置标准 Skills
 └── web/
     ├── app.py             # FastAPI、SSE、Setup、Auth 与本地 API

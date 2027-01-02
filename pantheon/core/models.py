@@ -27,21 +27,12 @@ SETUP_PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
         "adapter": "openai",
         "env_var": "OPENAI_API_KEY",
         "base_url": "https://api.openai.com/v1",
-        "model": "gpt-6-astra",
+        "model": "gpt-6.3-astra",
         "models": [
-            {"id": "gpt-6-astra", "label": "GPT-6 Astra"},
-            {"id": "gpt-6.1-sol", "label": "GPT-6.1 Sol"},
-            {"id": "gpt-6-sol", "label": "GPT-6 Sol"},
+            {"id": "gpt-6.3-astra", "label": "GPT-6.3 Astra"},
+            {"id": "gpt-6.2-astra", "label": "GPT-6.2 Astra"},
+            {"id": "gpt-6.2-sol", "label": "GPT-6.2 Sol"},
             {"id": "gpt-6-luna", "label": "GPT-6 Luna"},
-            {"id": "gpt-5.6", "label": "GPT-5.6 Sol (alias)"},
-            {"id": "gpt-5.6-sol", "label": "GPT-5.6 Sol"},
-            {"id": "gpt-5.6-terra", "label": "GPT-5.6 Terra"},
-            {"id": "gpt-5.6-luna", "label": "GPT-5.6 Luna"},
-            {"id": "gpt-5.5", "label": "GPT-5.5"},
-            {"id": "gpt-5.4", "label": "GPT-5.4"},
-            {"id": "gpt-5.4-mini", "label": "GPT-5.4 mini"},
-            {"id": "gpt-5.4-nano", "label": "GPT-5.4 nano"},
-            {"id": "gpt-4o", "label": "GPT-4o (legacy compatible)"},
         ],
         "requires_key": True,
         "note": (
@@ -101,7 +92,7 @@ SETUP_PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
         "note": "Local model server. Start Ollama locally before sending requests.",
     },
 }
-CONFIGURED_ROLE_NAMES = ("hephaestus", "athena", "apollo")
+CONFIGURED_ROLE_NAMES = ("hephaestus", "athena", "apollo", "themis")
 
 
 def model_label_from_preset(provider_id: str, model_id: str) -> str:

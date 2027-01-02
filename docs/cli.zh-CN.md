@@ -25,7 +25,7 @@ pantheon setup --help
 ## 2B. main 源码版 · 在终端配置
 
 1. 运行 `pantheon setup`。没有已保存的配置时，在交互终端直接运行 `pantheon` 也会打开向导。先看配置路径，其他项目可能共用此文件。
-2. 选 **One model for all four chat roles**，选择供应商，再选或输入准确的模型 ID。若提示输入密钥，在隐藏输入框中填写。核对摘要并确认保存。新密钥写入向导显示的 `.env`。配置过程不会调用模型。
+2. 选 **One model for all five chat roles**，选择供应商，再选或输入准确的模型 ID。若提示输入密钥，在隐藏输入框中填写。核对摘要并确认保存。新密钥写入向导显示的 `.env`。配置过程不会调用模型。
 3. 运行 `pantheon roles`，核对供应商和 API ID。`untested` 表示当前工作区没有匹配的测试记录。看到 `missing key` 时，补齐对应的密钥。Chronos 在本地调度。
 
 | 后续调整 | main 命令 |
@@ -75,4 +75,16 @@ pantheon memory --source auto --role global
 
 ```sh
 pantheon memory --reassign MEMORY_ID --from-role global --role athena
+```
+
+## 本版源码中的八神议会
+
+输入 `/mnemosyne` 选择本地知识库，再发送 `/notes 项目名` 检索 Markdown，或用 `/decisions` 查看决策。输入 `/themis` 选择独立审校，另起一行写 `git diff` 或 `read README.md` 提供证据。审校证据会发给你为 Themis 选择的模型，请先确认资料可分享。思考强度对 Mnemosyne 调节本地召回数量，对 Themis 调节证据长度和模型支持的推理强度。
+
+[本地知识库命令](roles/mnemosyne.md) · [只读验证范围](roles/themis.md)
+
+```sh
+pantheon ask --role mnemosyne --effort high "/notes launch"
+pantheon ask --role themis --effort medium "git diff"
+pantheon chat
 ```

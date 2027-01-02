@@ -10,13 +10,13 @@
 
 ### GPT-6 系列
 
-- OpenAI 的内置推荐模型包含 `gpt-6-astra`、`gpt-6-sol` 和 `gpt-6-luna`，Setup 和各角色的 Models 下拉框共用这份目录。新配置仍推荐 Astra，已有选择不会自动切换。
-- 即使尚未配置 OpenAI API key，也会显示这三个模型；这表示产品已支持选择，并不表示账户已获得访问权限。
+- OpenAI 的内置推荐模型包含 `gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol` 和 `gpt-6-luna`，Setup 和各角色的 Models 下拉框共用这份目录。新配置仍推荐 Astra，已有选择不会自动切换。
+- 即使尚未配置 OpenAI API key，也会显示这四个选项。账号目录未列出的推荐型号需要单独验证。旧版 GPT-5 系列从推荐列表移除，已有选择保留。
 - 在 Settings → Setup 选择 OpenAI，填写自己的 API key，选择需要的 GPT-6 型号，再运行 `Refresh models` 和 `Test API`。验证后点击 `Save provider connection` 保存；角色分配在 Models 页面独立设置。
 - 当前使用 DeepSeek 时，OpenAI API key 需要单独配置；DeepSeek 的 key 不能用于 OpenAI。
 - 已配置的官方供应商在服务启动时检查目录，之后每小时检查一次，缓存满 24 小时才重新获取。自动刷新只更新可选列表，不切换已保存的模型。
-- 三个 GPT-6 型号都使用现有 Responses API 调用路径；旧会话的角色覆盖和已保存的模型保持原样。
-- 官方模型说明：[Astra](https://developers.openai.com/api/docs/models/gpt-6-astra)、[Sol](https://developers.openai.com/api/docs/models/gpt-6-sol)、[Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)。
+- 四个 GPT-6 型号都使用现有 Responses API 调用路径。旧会话的角色覆盖和已保存的模型保持原样。
+- 官方模型说明：[6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra)、[6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra)、[6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)、[Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)。
 
 ### 整体界面
 
@@ -183,7 +183,7 @@ Setup 是给本地安装用户准备的配置入口，适合不熟悉命令行�
 - 保存连接后后端重载连接；默认角色模型和会话选择不变。每家可单独保存，不再需要恢复 Hermes。
 - Anthropic 模型目录包含 Claude Opus 5.5（`claude-opus-5-5`）和 Opus 5（`claude-opus-5`）。Claude Messages
   兼容网关也选择 `Anthropic`，并按服务商说明修改 Base URL。
-- 在 Setup 查看各家连接，在 Models 查看四个聊天角色的分配，在 Media 查看 Iris 的绘图模型。
+- 在 Setup 查看各家连接，在 Models 查看五个聊天角色的分配，在 Media 查看 Iris 的绘图模型。
 - 顶部摘要区分 configured 与 API verified；仅有 key 不表示模型实际可调用，未验证/过期/失败会分别显示。
 - `4/4` 统计的是聊天相关 agent：Hermes、Hephaestus、Athena、Apollo。Chronos 是调度角色，不需要 API key。
 - `Check setup` 检查本地配置，不会保存表单改动，也不会调用真实模型 API。
@@ -275,7 +275,7 @@ Info 是轻量只读诊断页，不放完整说明书。
 
 ### Models
 
-角色技能与模型供应商独立。只配置一家就可以让 Hermes、Hephaestus、Athena、Apollo 共用模型，也可按角色选择多家。Iris 使用独立绘图模型。Chronos 使用本地调度。
+角色技能与模型供应商独立。只配置一家就可以让 Hermes、Hephaestus、Athena、Apollo、Themis 共用模型，也可按角色选择多家。Iris 使用独立绘图模型。Chronos 使用本地调度。
 
 - **Current chat only**：自动保存当前会话的选择，不影响其他聊天。
 - **New chat defaults**：编辑后点击 **Save new chat defaults**，用于以后创建的会话。已有会话保存自己的模型快照。

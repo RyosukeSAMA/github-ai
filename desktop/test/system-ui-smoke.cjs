@@ -54,7 +54,7 @@ async function main(){
     progress.stage('offline backup and restore');
     await page.locator('#backup-restore').click();await expect(page.locator('#backup-message')).toContainText('Workspace restored');
     await page.locator('#system-dialog [data-close]').first().click();await expect(page.locator('#prompt')).toHaveValue('A draft kept in the backup');
-    await page.locator('#service-open').click();await page.locator('#system-tab-updates').click();await page.locator('#update-open').click();await expect(page.locator('#update-message')).toContainText('Quit Pantheon');
+    await page.locator('#service-open').click();await page.locator('#system-tab-updates').click();await page.locator('#update-history').locator('..').locator('summary').click();await page.getByRole('button',{name:'Prepare installer',exact:true}).first().click();await expect(page.locator('#update-message')).toContainText('Quit Pantheon');
     assert.ok((await app.evaluate(()=>globalThis.pantheonOpenedInstaller)).endsWith(name));
     await page.locator('#system-dialog [data-close]').first().click();await page.locator('#theme-toggle').click();await page.locator('#service-open').click();await shot('updates-dark');
     await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(820,720));

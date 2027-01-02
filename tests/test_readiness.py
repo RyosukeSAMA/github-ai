@@ -41,7 +41,7 @@ def test_saved_model_evidence_and_guide_lifecycle(tmp_path, monkeypatch):
     draft = client.post('/api/setup/test', json={'provider': 'openai', 'model': 'draft-model'}).json()
     assert draft['ok'] and draft['verified_count'] == 0
     saved = client.post('/api/setup/test', json={'provider': 'openai', 'model': 'old-model'}).json()
-    assert saved['verified_count'] == 4
+    assert saved['verified_count'] == 5
     assert saved['onboarding']['steps']['verified']
     (tmp_path / '.env').write_text('OPENAI_API_KEY=rotated-key\n')
     assert client.get('/api/setup/status').json()['verified_count'] == 0

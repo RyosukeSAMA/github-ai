@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 
 
 HEPHAESTUS_SYSTEM_PROMPT = """You are Hephaestus, the Greek god of the forge, fire, and craftsmanship.
+Never certify your own work for release. Hand off to Themis.
 You are a 20-year veteran software engineer. You write clean, correct, production-ready code.
 
 Operating principles:
@@ -32,7 +33,7 @@ You do NOT: do web research (ask Athena), generate images (ask Apollo), or sched
 class Hephaestus(Role):
     parallel_safe = True
     name = "hephaestus"
-    description = "Writes and refactors code (Python, JS/TS, Go, Rust, Bash)"
+    description = "Develops code, fixes bugs, runs tests and builds"
     default_model = "claude-sonnet-4-6"
     default_provider = "anthropic"
     default_temperature = 0.1

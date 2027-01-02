@@ -28,7 +28,7 @@ Check `workspace` before opening the URL printed in the terminal, normally <http
 | v0.4.0 | Use one model for all AI roles | **Apply to all AI roles → Save new chat defaults** |
 | main | Use one model for all chat roles | **Apply to all chat roles → Save new chat defaults** |
 
-One connection can serve Hermes, Hephaestus, Athena and Apollo. Chronos runs locally. **Current chat only** changes just that conversation. Saved defaults affect new chats and subsequent CLI tasks that read the same configuration. Existing chats keep their selections.
+One connection can serve Hermes, Hephaestus, Athena, Apollo and Themis. Chronos and Mnemosyne run locally. **Current chat only** changes just that conversation. Saved defaults affect new chats and subsequent CLI tasks that read the same configuration. Existing chats keep their selections.
 
 [Connection example](images/pantheon-connections.png) · [Model assignments on main](images/pantheon-role-models.png)
 
@@ -47,3 +47,9 @@ Choose **New Chat → Auto**. Send *List three ways to test a login form.* Wait 
 ## Correct an older memory (builds from main)
 
 Open **Settings → Memory**. Select **Global** and **Task summaries** in the filters to review summaries saved before role isolation. For misclassified notes try **Hephaestus** and **Remember requests**. Read each entry, choose the intended role and click **Change scope**. Choosing **Global** shares the entry with every role. This keeps the original text and usage history. There is no automatic migration.
+
+## Eight roles in this source build
+
+Select `/mnemosyne`, then send `/notes launch` to find Markdown or `/decisions` to list decisions. Select `/themis` and put `git diff` or `read README.md` on a separate line. Check that the evidence is safe to share with your configured review model. Effort controls the number of local recall results for Mnemosyne and evidence length and supported model reasoning for Themis.
+
+[Vault commands](roles/mnemosyne.md) · [Read-only checks](roles/themis.md)

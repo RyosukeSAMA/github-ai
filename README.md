@@ -29,7 +29,7 @@
 
 </div>
 
-![Pantheon Web UI with Iris in the specialist picker](docs/images/pantheon-web-temple-v2-dark.png)
+![Pantheon Web with eight council members](docs/images/pantheon-web-temple-v2-dark.png)
 
 <p align="center"><a href="docs/images/pantheon-web-temple-v2-light.png">Morning light theme</a> · <a href="docs/images/pantheon-web-temple-v2-dark.png">Moonlit dark theme</a> · <a href="docs/web-appearance.md">More views and verification</a></p>
 
@@ -37,15 +37,17 @@
 
 Pantheon turns a request into an observable, controllable local workflow. Use **Auto** to let Hermes select the right specialist, switch to **Multi-role** for an explicit collaboration plan, or talk directly to one god. The same runtime is available through Desktop, the Web UI, CLI and Python SDK.
 
-### Meet Iris, the illustrator
+### Meet the council
 
-For a travel site, ask **Apollo** for three cover concepts. Pick a favorite and give **[Iris](docs/roles/iris.md)** the brief to render it. Iris uses a separate Gemini or OpenAI image model, so your four chat roles can keep their existing models. Saving settings is free. Generating an image may incur a charge.
+Find the project’s earlier decisions with **Mnemosyne**. Ask **Themis** to check claims against the files you specify.
 
-![Pantheon Desktop beta.26 with Iris selected alongside the other five gods](docs/desktop/iris-council.png)
+For a travel site, ask **Apollo** for three cover concepts. Pick a favorite and give **[Iris](docs/roles/iris.md)** the brief to render it. Iris uses a separate Gemini or OpenAI image model, so your five chat roles can keep their existing models. Saving settings is free. Generating an image may incur a charge.
+
+![Pantheon Desktop with Mnemosyne selected in the eight-member council](docs/desktop/eight-council.png)
 
 [Web image settings](docs/images/pantheon-media.jpg) · [Desktop image settings](docs/desktop/iris-media.png) · [CLI setup and checks](docs/workflows.md)
 
-> **Version note** — These screenshots show the current source and Desktop beta.26. The one-line Web/CLI installer targets stable v0.4.0, which predates Iris. To try Iris on Web or CLI, [install from source](#source-install). For desktop installers, check the assets listed under [Releases](https://github.com/RyosukeSAMA/github-ai/releases).
+> **Version note** — The council screenshots show this source build. Desktop beta.29 predates Mnemosyne and Themis. The one-line Web/CLI installer targets stable v0.4.0, which predates Iris. To try Iris on Web or CLI, [install from source](#source-install). For desktop installers, check the assets listed under [Releases](https://github.com/RyosukeSAMA/github-ai/releases).
 
 ## What Works Today
 
@@ -80,12 +82,12 @@ Project continuity and website checks are also available in this source tree for
 
 | Guide | Installation | First action |
 | --- | --- | --- |
-| [Desktop](docs/desktop.md) | [v0.5.0-beta.29](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.29) · Python included | Choose a project folder, then open **Models & connections** |
+| [Desktop](docs/desktop.md) | [v0.5.0-beta.30](https://github.com/RyosukeSAMA/github-ai/releases/tag/v0.5.0-beta.30) · Python included | Choose a project folder, then open **Models & connections** |
 | [Web](docs/web.md) | Stable v0.4.0 or main | `pantheon web` → **Settings → Setup** → **Models** |
 | [CLI](docs/cli.md) | Stable v0.4.0 | Save defaults in Web, then run `pantheon roles` |
 | [CLI](docs/cli.md) | Source main | `pantheon setup` → `pantheon roles` |
 
-Desktop and the Web/CLI installer update independently. For Web or CLI, run commands from your project folder. One cloud API key or a local Ollama model can serve all four chat roles. Live tests and cloud tasks may incur charges.
+Desktop and the Web/CLI installer update independently. For Web or CLI, run commands from your project folder. One cloud API key or a local Ollama model can serve all five chat roles. Live tests and cloud tasks may incur charges.
 
 ### Stable Web and CLI
 
@@ -162,10 +164,10 @@ Hermes, Hephaestus, Athena, and Apollo can each use a different provider and mod
 | **[Iris](docs/roles/iris.md)** | Visuals and media design | Separate Gemini or OpenAI image model in Media | One image per request, subject to provider access and budget |
 | **[Hephaestus](docs/roles/hephaestus.md)** | Engineering, coding, and testing | Configured per role | File or terminal changes go through Workspace or approved MCP tools |
 | **[Chronos](docs/roles/chronos.md)** | Scheduling, timelines, and routines | No LLM required | Runs only while the Pantheon Web service is active |
-| **[Mnemosyne](docs/roles/mnemosyne.md)** | Local knowledge vault and SQLite memory | Documented council role | Current source stores memory in `<data>/memory.sqlite`; Mnemosyne is not yet a registered runtime agent |
-| **[Themis](docs/roles/themis.md)** | Independent review, fact-checking, and security audit | Documented council role | Reviews only and does not produce the deliverable; Themis is not yet a registered runtime agent |
+| **[Mnemosyne](docs/roles/mnemosyne.md)** | Local knowledge vault and SQLite memory | Local, no model | Scoped notes, aliases, links and reversible archives |
+| **[Themis](docs/roles/themis.md)** | Independent review, fact-checking, and security audit | Configurable chat model | Evidence-based verdicts and read-only checks |
 
-Current source registers Hermes, Hephaestus, Athena, Apollo, Iris and Chronos. Mnemosyne and Themis now have role guides, posters and avatars. Until those two roles are registered in the runtime, Memory remains the SQLite store and review still runs through the existing specialists and Skills.
+Select all eight roles in this source build. Use `/mnemosyne` for local recall or `/themis` for independent checks. Desktop beta.29 and the stable v0.4.0 installer predate this change.
 
 A role prompt does not grant external capabilities by itself. Third-party tools must be connected, assigned to a god, and allowed by an MCP policy before Pantheon can execute them.
 
@@ -186,7 +188,7 @@ For Web and CLI, `<data>` below means the `data` directory reported by `pantheon
 
 ### Memory
 
-Memory is stored in `<data>/memory.sqlite` and can be global or scoped to Hermes, Hephaestus, Athena, Apollo, or Chronos. In the eight-god council, [Mnemosyne](docs/roles/mnemosyne.md) is the named owner of this local knowledge vault. Current source still exposes Memory as a workspace service rather than a selectable Mnemosyne agent.
+Mnemosyne searches `<data>/memory.sqlite`, local Markdown and project decisions. Direct recall includes global and Mnemosyne records. Other specialists retain their own scopes. Iris has no memory scope. Themis never auto-saves a review.
 
 - Say "remember..." or use `/remember` to save something explicitly.
 - Pantheon can suggest useful memories from ordinary conversation for one-click confirmation.
@@ -240,7 +242,7 @@ In **Settings → Info**, set simultaneous independent steps, recovery attempts 
 
 **Web/CLI on main and Desktop beta.28** support Iris and Gemini. Stable v0.4.0 uses `pantheon media` for JSON settings and lacks the Iris role. The examples below target main. Run individual commands as needed.
 
-Save a Gemini or OpenAI connection in **Settings → Setup**. In **Settings → Media → Iris · Art studio**, choose the image provider and click **Save Iris settings**. Save a reader separately under **Read images & PDFs**. A Google AI Studio key can serve both features and Gemini chat. Each has its own access check. On desktop, use **Capabilities → Media**. In the CLI, run `pantheon media status` to review your settings and `pantheon media setup` to change one capability. Select Iris to create one image from a brief. This can incur charges. Your four chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
+Save a Gemini or OpenAI connection in **Settings → Setup**. In **Settings → Media → Iris · Art studio**, choose the image provider and click **Save Iris settings**. Save a reader separately under **Read images & PDFs**. A Google AI Studio key can serve both features and Gemini chat. Each has its own access check. On desktop, use **Capabilities → Media**. In the CLI, run `pantheon media status` to review your settings and `pantheon media setup` to change one capability. Select Iris to create one image from a brief. This can incur charges. Your five chat roles keep their own models. Choose Apollo for creative text and image prompts. See [multimodal and recovery guide](docs/workflows.md).
 
 Replace sample file paths and `TASK_ID` before use. For exports, choose a new file name to avoid overwriting a previous archive.
 
@@ -258,7 +260,7 @@ Completed checkpoints are reused. An unfinished external operation needs review 
 
 ### CLI
 
-![Pantheon CLI with the winged temple and the five specialists available to Hermes](docs/images/pantheon-cli.svg)
+![Pantheon CLI with the winged temple and the seven specialists available to Hermes](docs/images/pantheon-cli.svg)
 
 *Illustrative configuration, not a live capture. Model availability varies by version and provider; the API calls shown have not been tested.*
 
@@ -268,7 +270,7 @@ Completed checkpoints are reused. An unfinished external operation needs review 
 
 | Command | Purpose |
 | --- | --- |
-| `pantheon setup` | Choose one model for all four chat roles or change a single role |
+| `pantheon setup` | Choose one model for all five chat roles or change a single role |
 | `pantheon setup athena` | Change Athena alone |
 | `pantheon setup iris` | Choose the image model for this workspace |
 | `pantheon roles` | View model names, API IDs and local check results |
@@ -364,8 +366,7 @@ Pantheon is designed for local use. These limits describe the current source.
                               |
       Chat models   |   Image model   |   Local scheduler
 
-Council identity also names Mnemosyne (local knowledge vault) and Themis
-(independent review). Current runtime registers the six roles above.
+       Mnemosyne (local vault) | Themis (independent review)
 
 Web runtime: SSE Activity | Workspace | Preview | Files | Terminal
 Local state: .env | pantheon.yaml | <data>/ | browser session
@@ -386,7 +387,7 @@ pantheon/
 |   |-- memory.py          # SQLite Memory
 |   `-- scheduler.py       # Persistent Chronos jobs
 |-- llm/                   # OpenAI-compatible, Gemini, Anthropic, and Ollama clients
-|-- roles/                 # Runtime: Hermes, Hephaestus, Athena, Apollo, Iris, Chronos
+|-- roles/                 # Runtime: Hermes, Hephaestus, Athena, Apollo, Iris, Chronos, Mnemosyne, Themis
 |-- skills/                # 6 bundled standard Skills
 `-- web/
     |-- app.py             # FastAPI, SSE, Setup, Auth, and local APIs

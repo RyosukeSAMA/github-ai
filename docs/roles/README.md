@@ -10,11 +10,11 @@ Hermes orchestrates and routes. Seven specialists cover research, writing, visua
 | [Iris](iris.md) | Design visuals and turn a brief into an image file | Gemini or OpenAI image model in Media |
 | [Hephaestus](hephaestus.md) | Build a feature, refactor code, fix a bug or run engineering checks | Chat model |
 | [Chronos](chronos.md) | Schedule one-time and recurring tasks, timelines and routines | Local scheduler |
-| [Mnemosyne](mnemosyne.md) | Keep the local knowledge vault and long-term SQLite memory | Documented council role; current source uses the Memory service |
-| [Themis](themis.md) | Independently review, fact-check and audit security | Documented council role; reviews only and does not produce |
+| [Mnemosyne](mnemosyne.md) | Keep the local knowledge vault and long-term SQLite memory | Local SQLite and Markdown |
+| [Themis](themis.md) | Independently review, fact-check and audit security | Chat model and read-only checks |
 
-The four chat roles can share a provider or use different models. [Iris](iris.md) has a separate workspace setting. Chronos can schedule a task without a model, though the task itself may use one.
+The five chat roles can share a provider or use different models. [Iris](iris.md) has a separate workspace setting. Chronos can schedule a task without a model, though the task itself may use one.
 
-Current source registers Hermes, Hephaestus, Athena, Apollo, Iris and Chronos. [Mnemosyne](mnemosyne.md) and [Themis](themis.md) are documented here with posters and avatars. Until those two roles are registered in the runtime, Memory remains the SQLite store and review still runs through the existing specialists and Skills.
+Select all eight roles in this source build. Use `/mnemosyne` for local recall or `/themis` for independent checks. Desktop beta.29 and the stable v0.4.0 installer predate this change.
 
 For example, ask Apollo to draft a cover concept for a travel guide. Review the wording, then send the approved brief to Iris to create the illustration. Image generation may incur charges.

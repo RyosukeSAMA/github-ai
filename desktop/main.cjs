@@ -6,6 +6,7 @@ const {pathToFileURL} = require('node:url');
 const {Backend,remoteURL:remoteURLForCache} = require('./backend.cjs');
 const {randomUUID} = require('node:crypto');
 const {UpdateManager} = require('./updates.cjs');
+const {prepareRestart, verifyCandidate, flushDrafts, installationKind} = require('./restart.cjs');
 const {MaintenanceManager} = require('./maintenance.cjs');
 const {diagnosticSummary}=require('./diagnostics.cjs');
 const {OfflineWorkspace,identityKey,offlineList}=require('./offline.cjs');
@@ -14,7 +15,7 @@ if (process.env.PANTHEON_DESKTOP_USER_DATA) app.setPath('userData', path.resolve
 protocol.registerSchemesAsPrivileged([{scheme:'pantheon', privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
 const windows = new Map(), backends = new Map();
 let preferences = {theme:'system', layout:'professional', fontSize:14, panelWidth:300, notifications:false, background:false, globalShortcut:false,updateChannel:app.getVersion().includes('-')?'beta':'stable'}, recent = [], savedRemote = null, tray, quitting = false;
-let updates,maintenance,installerPreparing=false;const restoreTickets=new Map();
+let updates,maintenance,installerPreparing=false,restartPlan=null;const restoreTickets=new Map();
 const uiRoot = app.isPackaged ? path.join(process.resourcesPath,'ui') : path.join(__dirname,'..','pantheon','desktop','static');
 const preferenceFile = () => path.join(app.getPath('userData'),'desktop.json');
 async function savePreferences() {
@@ -37,7 +38,8 @@ function publicInfo(context) {
   return {version:app.getVersion(),platform:process.platform,workspace:context.backend?.info || null,
           remote:!!context.backend?.remote,remoteOrigin:context.backend?.remote?context.backend.base:'', owned:!!context.backend?.owned, preferences:windowPreferences(context),recent,
           savedRemote: savedRemote ? {url:savedRemote.url,username:savedRemote.username} : null,
-          sync:context.backend?.offlineStore?.status()||null,initialSession:context.initialSession || '', startupError:context.startupError || '', packaged:app.isPackaged};
+          sync:context.backend?.offlineStore?.status()||null,initialSession:context.initialSession || '', startupError:context.startupError || '', packaged:app.isPackaged,updateKind:app.isPackaged ?
+            ['.dmg','.exe','.AppImage','.deb'].map(ext=>installationKind(process.platform,process.execPath,process.env.APPIMAGE,ext)).find(Boolean)||null : null};
 }
 const offlineRoot=()=>path.join(app.getPath('userData'),'offline');
 const offlineStores=new Map();
@@ -122,7 +124,7 @@ async function checkUpdates(){
 function initializeSystem(){
   updates=new UpdateManager({directory:path.join(app.getPath('userData'),'updates'),version:app.getVersion(),onChange:value=>{for(const context of windows.values())if(!context.win.isDestroyed())context.win.webContents.send('desktop:update',value);}});
   maintenance=new MaintenanceManager({directory:path.join(app.getPath('userData'),'backups'),command:coreCommand(),flush:async backend=>{
-    const drafts=await Promise.allSettled([...windows.values()].filter(context=>context.backend===backend).map(context=>context.win.webContents.executeJavaScript('flushDrafts()')));
+    const drafts=await Promise.allSettled([...windows.values()].filter(context=>context.backend===backend).map(context=>flushDrafts(context)));
     if(drafts.some(item=>item.status==='rejected'))throw new Error('Resolve unsaved draft conflicts in this workspace before continuing.');
   },reconnect:async(backend,{restored})=>{
     const replacement=new Backend({...coreCommand(),env:backend.env}).local(backend.workspace);backends.set('local:'+backend.workspace,replacement);
@@ -263,15 +265,33 @@ function installIPC() {
   ipcMain.handle('desktop:update-download',async(event,value)=>{senderContext(event,false);if(!Number.isSafeInteger(value?.id)||typeof value.rollback!=='boolean')throw new Error('Choose a listed installer.');return updates.download(value.id,{rollback:value.rollback});});
   ipcMain.handle('desktop:update-cancel',event=>{senderContext(event,false);updates.cancel();return {cancelled:true};});
   ipcMain.handle('desktop:update-reveal',async(event,id)=>{senderContext(event,false);shell.showItemInFolder(await updates.verifiedFile(id));return {opened:true};});
-  ipcMain.handle('desktop:update-install',async(event,id)=>{
+  ipcMain.handle('desktop:update-install',async(event,id,restart=false)=>{
+    if (restart && (!app.isPackaged || restart !== true)) throw new Error('Use the installed app to restart.');
+    if (app.quitPending || restartPlan || maintenance.busy.size) throw new Error('Wait for workspace operations to finish.');
     if(installerPreparing)throw new Error('Another installer preparation is already running.');installerPreparing=true;
     try{
     const context=senderContext(event,false),file=await updates.verifiedFile(id);
-    const choice=await dialog.showMessageBox(context.win,{type:'question',message:'Prepare this verified installer?',detail:path.basename(file)+'\n\nDesktop will back up each idle local workspace it owns before opening the installer. Remote and reused services are not stopped. Quit Pantheon before replacing the app; your existing data stays outside the app bundle.',buttons:['Cancel','Back up and open installer'],defaultId:0,cancelId:0});
+    const candidate=restart ? await verifyCandidate(updates,id) : null;
+    const choice=restart ? await dialog.showMessageBox(context.win,{
+      type:'question',message:'Install Pantheon '+candidate.version+' and restart?',
+      detail:'Pantheon will save drafts, back up idle local projects, close all Pantheon windows and reopen the updated app. Your system may request permission. Remote services stay running.',
+      buttons:['Cancel','Update and restart'],defaultId:0,cancelId:0
+    }) : await dialog.showMessageBox(context.win,{type:'question',message:'Prepare this verified installer?',detail:path.basename(file)+'\n\nDesktop will back up each idle local workspace it owns before opening the installer. Remote and reused services are not stopped. Quit Pantheon before replacing the app; your existing data stays outside the app bundle.',buttons:['Cancel','Back up and open installer'],defaultId:0,cancelId:0});
     if(choice.response!==1)return {opened:false};
     const owned=(await Promise.all([...backends.values()])).filter(backend=>backend.owned&&!backend.remote);
     const backups=[];for(const backend of new Set(owned))backups.push(await maintenance.automaticBackup(backend));
     // Protect against a changed cache file during the backup operation.
+    if (restart) {
+      await verifyCandidate(updates,id);
+      const plan=await prepareRestart(candidate,app.getPath('userData'));
+      try {
+        await verifyCandidate(updates,id);
+        if (updates.controller || maintenance.busy.size || app.quitPending) throw new Error('Another operation is still running.');
+        restartPlan=plan;
+        setImmediate(()=>app.quit());
+        return {opened:true,restarting:true,backups:backups.length};
+      } catch(error) { await plan.discard();throw error; }
+    }
     await updates.verifiedFile(id);const error=await shell.openPath(file);if(error)throw new Error(error);
     return {opened:true,backups:backups.length,manual_steps:process.platform==='darwin'?'Quit Pantheon, drag the app into Applications, then reopen it.':process.platform==='win32'?'Quit Pantheon and finish the installer, then reopen it.':'Quit Pantheon and install the downloaded package for your Linux distribution.'};
     }finally{installerPreparing=false;}
@@ -320,18 +340,33 @@ function installIPC() {
   });
 }
 app.on('before-quit',event=>{
-  if(maintenance?.busy.size){event.preventDefault();dialog.showMessageBox({type:'info',message:'Backup or restore is still running.',detail:'Wait for workspace maintenance to finish before quitting Pantheon.',buttons:['OK']});return;}
+  if(installerPreparing && !restartPlan){event.preventDefault();return;}
+  if(maintenance?.busy.size && !restartPlan){event.preventDefault();dialog.showMessageBox({type:'info',message:'Backup or restore is still running.',detail:'Wait for workspace maintenance to finish before quitting Pantheon.',buttons:['OK']});return;}
   if(quitting)return;event.preventDefault();if(app.quitPending)return;app.quitPending=true;
   (async()=>{
+    if(restartPlan && maintenance.busy.size)throw new Error('Wait for workspace maintenance to finish.');
     await updates.shutdown();await Promise.allSettled([...windows.values()].map(context=>context.operations?.stop()));
-    const drafts=await Promise.allSettled([...windows.values()].map(context=>context.win.webContents.executeJavaScript('typeof flushDrafts === \"function\" ? flushDrafts() : undefined')));
+    const drafts=await Promise.allSettled([...windows.values()].map(context=>flushDrafts(context)));
+    if(restartPlan && drafts.some(item=>item.status==='rejected')) throw new Error('Resolve draft conflicts before restarting.');
     if(drafts.some(item=>item.status==='rejected')){const choice=await dialog.showMessageBox({type:'warning',message:'Some drafts could not be saved.',detail:'Keep the app open to resolve the conflict, or quit while keeping the local recovery draft.',buttons:['Keep open','Quit'],cancelId:0,defaultId:0});if(choice.response!==1){app.quitPending=false;return;}}
-    const values=await Promise.allSettled([...backends.values()]);const local=values.filter(item=>item.status==='fulfilled').map(item=>item.value).filter(item=>item.owned);
-    let active=0;for(const backend of local){try{active+=(await backend.request('/api/desktop/sessions')).runs.filter(run=>['queued','running','stopping'].includes(run.status)).length;}catch{}}
+    const values=await Promise.allSettled([...backends.values()]);
+    if(restartPlan && values.some(item=>item.status==='rejected'))throw new Error('Reconnect the local service before restarting.');
+    const local=values.filter(item=>item.status==='fulfilled').map(item=>item.value).filter(item=>item.owned);
+    let active=0;for(const backend of local){try{active+=(await backend.request('/api/desktop/sessions')).runs.filter(run=>['queued','running','stopping'].includes(run.status)).length;}catch(error){if(restartPlan)throw error;}}
+    if(restartPlan && active)throw new Error('Wait for active tasks to finish before restarting.');
     if(active){const answer=await dialog.showMessageBox({type:'question',message:'Quit with '+active+' active task(s)?',detail:'Owned local services will stop. Saved results remain, but unfinished work may need recovery. Reused and remote services will keep running.',buttons:['Keep running','Quit'],cancelId:0,defaultId:0});if(answer.response!==1){app.quitPending=false;return;}}
     await Promise.allSettled([...restoreTickets.values()].map(entry=>fs.rm(entry.path,{force:true})));restoreTickets.clear();
+    if(restartPlan) await restartPlan.start();
     quitting=true;globalShortcut.unregisterAll();for(const context of windows.values())context.terminal?.abort();await Promise.allSettled(local.map(backend=>backend.stop()));tray?.destroy();for(const context of windows.values())context.win.destroy();app.exit(0);
-  })().catch(error=>{console.error('Desktop cleanup failed:',error.message);quitting=false;app.quitPending=false;});
+  })().catch(async error=>{
+    console.error('Desktop cleanup failed:',error.message);
+    const plan=restartPlan;restartPlan=null;quitting=false;app.quitPending=false;
+    if(plan){
+      await plan.discard().catch(()=>{});
+      updates.change({phase:'failed',error:'Update paused. '+error.message,available:true});
+      dialog.showErrorBox('Pantheon stayed open',error.message);
+    }
+  });
 });
 app.whenReady().then(async()=>{
   if(!app.requestSingleInstanceLock()){app.exit();return;}
@@ -353,6 +388,10 @@ app.whenReady().then(async()=>{
     {role:'editMenu'}, {label:'View',submenu:[{label:'Command palette',accelerator:'CommandOrControl+K',click:()=>sendCommand('palette')},{role:'reload'},{role:'togglefullscreen'},...(!app.isPackaged?[{role:'toggleDevTools'}]:[])]},
     {role:'windowMenu'}, {label:'Help',submenu:[{label:'Help and diagnostics',click:()=>sendCommand('help')},{label:'Check for updates',click:()=>sendCommand('updates')}]}]));
   const context=createWindow();
+  const ack=process.argv.find(arg=>/^--pantheon-update=[a-f0-9-]{36}$/.test(arg));
+  if(ack)context.win.webContents.once('did-finish-load',()=>{
+    fs.writeFile(path.join(app.getPath('userData'),ack.slice(2)),app.getVersion(),{flag:'wx',mode:0o600}).catch(()=>{});
+  });
   const initial=process.env.PANTHEON_DESKTOP_WORKSPACE || recent[0];
   if(initial){try{await attachLocal(context,initial);context.win.webContents.send('desktop:command','workspace-ready');}catch(error){context.startupError=error.message;}}
 });
