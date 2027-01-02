@@ -471,13 +471,13 @@ def test_model_catalog_updates_on_focus_without_overwriting_setup_draft(page: Pa
     page.goto(live_server_url)
     page.locator('#toggle-settings').click()
     page.locator('#setup-provider').select_option('openai')
-    page.locator('#setup-model').select_option('gpt-6.1-sol')
+    page.locator('#setup-model').select_option('gpt-6.2-astra')
     page.locator('#setup-api-key').fill('unsaved-test-key')
     page.locator('#setup-base-url').fill('https://draft.example/v1')
     changed = True
     page.evaluate('window.dispatchEvent(new Event("focus"))')
     expect(page.locator('#setup-model option[value="gpt-future-release"]')).to_have_count(1)
-    expect(page.locator('#setup-model')).to_have_value('gpt-6.1-sol')
+    expect(page.locator('#setup-model')).to_have_value('gpt-6.2-astra')
     expect(page.locator('#setup-api-key')).to_have_value('unsaved-test-key')
     expect(page.locator('#setup-base-url')).to_have_value('https://draft.example/v1')
     # Focus can leave another catalog request in flight. Drain route callbacks
@@ -497,7 +497,7 @@ def test_late_initial_status_preserves_a_connection_being_edited(page: Page, liv
     for route in pending:
         route.fulfill(json=payload)
     expect(page.locator('#setup-provider')).to_have_value('openai')
-    expect(page.locator('#setup-model option[value="gpt-6.1-sol"]')).to_have_count(1)
+    expect(page.locator('#setup-model option[value="gpt-6.2-astra"]')).to_have_count(1)
     expect(page.locator('#setup-api-key')).to_have_value('unsaved-draft-key')
     expect(page.locator('#setup-base-url')).to_have_value('https://draft-openai.example/v1')
     page.unroute_all(behavior='wait')
@@ -590,7 +590,7 @@ def test_followup_context_and_reply_provenance_survive_model_switch_and_reload(p
     page.locator('[data-tab="models"]').click()
     role = page.locator('.settings-role[data-role="hephaestus"]')
     role.locator('.sr-provider').select_option('openai')
-    role.locator('.sr-model').select_option('gpt-6.1-sol')
+    role.locator('.sr-model').select_option('gpt-6.2-astra')
     page.reload()
     expect(answer.locator('.msg-model')).to_have_attribute('title', 'deepseek-flash')
     expect(answer).to_have_attribute('data-provider', 'deepseek')

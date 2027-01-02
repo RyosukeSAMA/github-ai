@@ -48,6 +48,17 @@ async function main() {
     for (const provider of providers) {
       await page.locator('#provider').selectOption(provider);
       await mark(page.locator('#connection-form'), provider);
+      if (provider === 'openai') {
+        const picker = page.locator('#test-model');
+        await expect(picker).toHaveValue('gpt-6.3-astra');
+        await picker.focus();
+        await page.keyboard.press('ArrowDown');
+        const menu = page.locator('.model-menu:popover-open');
+        await expect(menu.locator('[data-model="gpt-6.3-astra"]')).toBeVisible();
+        await expect(menu.locator('[data-model^="gpt-5.4-"]')).toHaveCount(0);
+        await menu.locator('[data-model="gpt-6.2-astra"]').click();
+        await expect(picker).toHaveValue('gpt-6.2-astra');
+      }
       if (provider === 'gemini') {
         await expect(page.locator('#base-url')).toHaveValue('https://generativelanguage.googleapis.com/v1beta/openai');
         await expect(page.locator('#test-model')).toHaveValue('gemini-4-hydrogen');
